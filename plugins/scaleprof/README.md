@@ -26,12 +26,14 @@ Claude uses these automatically when they fit the conversation; you can also run
 | `/scaleprof:report-bug [symptom]` | Confirm a problem is SCALE's (not undefined behaviour in the program), write a minimal standalone reproducer, and draft the report for you to send |
 | `/scaleprof:scale-tuning [file or question]` | SCALE/AMD specifics: fast-math and strict-aliasing flags, warp size 32/64, compute-capability checks, SCALE extensions, managed memory, error checking |
 
-These only run when you invoke them, because they change system or GPU state, open a browser, or write files:
+These run when you invoke them, or when you explicitly ask Claude for them in your own words (Claude then confirms
+the risk in one line first), because they build or run code, change GPU state, download, open a browser, or write
+files. Claude only suggests them otherwise:
 
 | Skill | What it does |
 |---|---|
-| `/scaleprof:improve [goal]` | The whole loop for a CUDA project new to SCALE: setup, build, correctness, profile, cross-check, optimize, re-measure, report |
-| `/scaleprof:try-repo <git-url> [goal]` | Clone a CUDA project, build and run it with SCALE, cross-check, profile, and optionally improve it, towards your goal |
+| `/scaleprof:improve [goal]` | Autonomous whole loop for a CUDA project new to SCALE: setup, build, correctness, profile, cross-check, optimize, re-measure, report. Runs without interrupting you: it works on its own branch or copy and never uses sudo, touches your branches, uploads or submits anything |
+| `/scaleprof:try-repo <git-url> [goal]` | Autonomously clone a CUDA project into `~/scale-trials/`, build and run it with SCALE (this executes the project's code), cross-check, profile, and optionally improve it, towards your goal |
 | `/scaleprof:setup` | Check SCALE, scaleprof and the GPU; install Perfetto's `trace_processor` (asks first) |
 | `/scaleprof:counters <kernel-regex> <program> [args]` | Collect hardware counters for chosen kernels (serializes them and can fix GPU clocks for all users) |
 | `/scaleprof:view <trace>` | Open a trace in the Perfetto UI, including over SSH |
@@ -43,12 +45,14 @@ conversation. Claude uses it for big investigations.
 
 ## Commands
 
-The plugin puts three helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
+The plugin puts four helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
 
 - `scaleprof-query <trace> <section>...`: tested SQL queries over a trace (kernels, GPU idle time and gaps, what the
   host did during gaps, blocking calls, launch latency, copies, NVTX breakdown, counters, ...). No arguments lists
   them.
 - `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
+- `scaleprof-locate [<dir>...]`: lists SCALE installs and which have a working `scaleprof` (the plugin requires one;
+  the legacy `redscale_profiler` of older SCALE versions is not supported).
 - `scale-bug-info [--full]`: the environment details a SCALE bug report needs (versions, OS, driver, GPUs, relevant
   environment variables), as markdown, with no hostname or user name.
 
@@ -59,7 +63,8 @@ language server plugin `scale-lsp` from [spectral-compute/claude-tools](https://
 
 ## Requirements
 
-- SCALE with `scaleprof`, and an AMD GPU.
+- A SCALE version that includes `scaleprof` (older versions' `redscale_profiler` is not supported; see the
+  [install guide](https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/) to update), and an AMD GPU.
 - For trace queries: Perfetto's `trace_processor` (needs Python 3); `/scaleprof:setup` installs it.
 
 Traces and reports contain kernel names and command lines. Everything stays on your machine: the plugin never

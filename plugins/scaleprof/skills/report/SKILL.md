@@ -1,16 +1,18 @@
 ---
 name: report
-description: Save the current scaleprof performance investigation as a markdown report with findings, evidence and the exact commands and queries to re-run it.
+description: Save the current scaleprof performance investigation as a markdown report with findings, evidence and the exact commands and queries to re-run it. Use only when the user explicitly asks to save the investigation as a report file (or runs /scaleprof:report); never on your own initiative - suggest it instead.
 argument-hint: "[output.md]"
-disable-model-invocation: true
 ---
 
 # Writing a profiling report
 
+> **Explicit request only.** Unless the user ran `/scaleprof:report`, check that they explicitly asked for this, and before acting tell them in one line that it writes a file; continue once they agree (an explicit request that already acknowledges this counts). Agreement to a `/scaleprof:improve` or `/scaleprof:try-repo` run that includes this step also counts. If they
+didn't ask, offer it instead of running it.
+
 Write the report to `$ARGUMENTS`, or `scaleprof-report.md` in the current directory if no path was given. Don't
 overwrite an existing file without asking.
 
-Build it only from what was measured in this conversation; re-run a command if a number isn't in the conversation
+Build it only from what was measured in this conversation; re-run the query or summary (not the program) if a number isn't in the conversation
 verbatim. Mark anything inferred as a hypothesis.
 
 ```markdown

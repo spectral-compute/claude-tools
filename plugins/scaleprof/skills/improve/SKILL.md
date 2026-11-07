@@ -1,60 +1,89 @@
 ---
 name: improve
-description: End-to-end loop for a CUDA project that has never used SCALE - set up SCALE, build it for the AMD GPU, verify correctness, profile, cross-check against other toolchains where available, optimize step by step, re-measure, and report. Builds, runs and edits the project, so only on the user's request.
+description: Autonomous end-to-end loop for a CUDA project that has never used SCALE - set up SCALE, build it for the AMD GPU, verify correctness, profile, cross-check against other toolchains where available, optimize step by step, re-measure, and report, without interrupting the user. Use only when the user explicitly asks to run the whole improve loop on their project (or runs /scaleprof:improve); never on your own initiative - suggest it instead.
 argument-hint: "[goal, e.g. \"make the solver step faster\"]"
-disable-model-invocation: true
 ---
 
-# Improve a CUDA project with SCALE, end to end
+# Improve a CUDA project with SCALE, autonomously
 
-Goal: `$ARGUMENTS`. This skill orchestrates the plugin's other skills; read each one when its stage starts and follow
-it. Keep the user informed with one line per stage, and keep a running log in `scale-improve.md` in the project
-(stages done, commands, key numbers, decisions).
+**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs; `scaleprof` is its profiler. Goal:
+`$ARGUMENTS`. This skill orchestrates the plugin's other skills: load each (`scaleprof:<name>`) when its stage starts
+and follow it, with the defaults below replacing their "ask the user" steps.
 
-## Stage 0: Agree on the target (ask, briefly)
+**Explicit request only**: run it when the user ran `/scaleprof:improve`, explicitly asked for it in their own words,
+or agreed to a `scaleprof:try-repo` run that continues here. Otherwise offer it instead.
 
-Before running anything, settle with the user in one round of questions, proposing defaults from the repo:
+## Autonomy: what starting this skill authorizes
 
-- **Goal and metric**: what should get faster (end-to-end time, a phase, throughput) and the command and input that
-  measure it. Look for benchmarks, examples and tests in the repo to propose one.
-- **Correctness check**: the project's tests, or a reference output compared within a tolerance.
-- **What may change**: build flags only, kernels, algorithms, public APIs; whether numerical results may change.
-- **Limits**: time budget; whether other users share the GPUs (no counters/clock changes then); git branch to work
-  on (default: create `scale-improve`, never commit to the user's branch without asking).
+It runs to the end **without interrupting the user**; that is its point. Say in one line what it will do and start.
+Starting it authorizes:
+
+- building and running the project, including the extra builds of `scaleprof:cross-compare` (hipify only on copies);
+- source edits on a dedicated `scale-improve` git branch, or, if the project isn't a git repo, in a copy next to it
+  (`<project>-scale-improve/`); build directories and logs inside the project;
+- downloading Perfetto's `trace_processor` into `~/.local` if it's missing;
+- hardware counters only if the machine isn't shared (check below), and never `--dpm-profiling always`.
+
+It never authorizes: `sudo` or system-wide installs; changing, committing to or pushing the user's own branches;
+deleting the user's files; uploading anything or submitting bug reports; numerical changes beyond the project's own
+tolerance; downloads over ~5 GB or that need accounts or licences. Skip those and list them under next steps.
+
+Ask the user only for **hard blockers**: no SCALE with `scaleprof` (below), no AMD GPU, no way to run or check the
+project at all. Everything else is decided with defaults and recorded.
+
+## Stage 0: Decide the target (don't ask)
+
+Infer from `$ARGUMENTS` and the repo, then write the decisions at the top of `scale-improve.md` in the project (the
+running log for every stage; the `scaleprof:optimize` loop's table goes there too) and tell the user in one line:
+
+- **Goal and metric**: from the request; otherwise end-to-end time of the most representative benchmark or example
+  (realistic input, runs in minutes).
+- **Correctness check**: the project's tests; otherwise its output compared with an NVIDIA build (exact for integers,
+  the project's own tolerance or 1e-5 relative for floats) or, without an NVIDIA GPU, with the first SCALE build's
+  output before any change.
+- **What may change**: kernels and host code in the project; not public APIs, tests, benchmarks or inputs.
+- **Time budget**: what the user said, otherwise stop after ~10 optimization iterations or two without gain.
+- **Shared machine?** `who | awk '{print $1}' | sort -u`, `amd-smi process 2>/dev/null || rocm-smi --showpids`,
+  `systemctl list-units --type=service --state=running 2>/dev/null | grep -iE 'runner|slurm|kube|docker'`. Only this
+  user and no CI, scheduler or container services: the user's own machine. Otherwise: no counters.
 
 ## Stages
 
 | # | Stage | How | Gate to continue |
 |---|---|---|---|
-| 1 | Environment | `setup` skill (SCALE, GPU, `trace_processor`) | `scaleprof` and an AMD GPU work |
-| 2 | Build with SCALE | `porting` skill, stage 1-2, in `build-scale/` | Builds; warnings triaged |
-| 3 | Correctness | `porting` stage 3 | Tests/reference pass, or the user accepts known differences |
-| 4 | Baseline | `profile` skill: 3 runs of the benchmark, one with `--trace` | Stable baseline (median, spread) |
-| 5 | Cross-check (optional) | `cross-compare` if NVIDIA CUDA or HIP is available on this machine; otherwise skip and say so | Table of like-for-like comparisons |
-| 6 | Diagnose | `analyze` skill on the baseline trace | Ranked list of bottlenecks with evidence |
-| 7 | Optimize | `optimize` loop (and `scale-tuning` for cheap SCALE-specific wins first), one change per iteration | Goal met, two iterations without gain, or a decision needed |
-| 8 | Re-analyze | `profile` + `compare` against the baseline, then `analyze` again if time remains: the bottleneck may have moved; loop back to 7 | |
-| 9 | Report | Summary below, and offer `/scaleprof:report` | |
+| 1 | Environment | `scaleprof-locate`, then `scaleprof:setup` checks (GPU, `trace_processor`) | A SCALE with `scaleprof` and an AMD GPU work |
+| 2 | Build with SCALE | `scaleprof:porting` steps 1-2, in `build-scale/`, with the same install as `scaleprof` | Builds; warnings triaged |
+| 3 | Correctness | `scaleprof:porting` step 3 | Check passes, or differences understood and recorded |
+| 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scaleprof:profile`) for where the time goes | Stable baseline |
+| 5 | Cross-check | `scaleprof:cross-compare` with the toolchains on this machine (NVIDIA CUDA, HIP); skip if none and say so | Like-for-like comparison table |
+| 6 | Diagnose | `scaleprof:analyze` on the baseline trace | Ranked bottlenecks with evidence |
+| 7 | Optimize | Cheap SCALE-specific options first (`scaleprof:scale-tuning`), then the `scaleprof:optimize` loop, one change per iteration | Budget used, two iterations without gain, or a decision only the user can make |
+| 8 | Re-measure | As stage 4, then `scaleprof:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
+| 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
-At any stage, a problem that is SCALE's (confirmed per `report-bug`, step 0 and 1) gets a reproducer and a
-copyable report, and the loop continues around it if possible. Problems with the user's setup or unrelated tools get
-fixed, not reported.
+**Stage 1 blocker:** if `scaleprof-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and
+follow `scaleprof:profile`'s "Requirement" section. Never fall back to the legacy `redscale_profiler` or
+`SCALE_PROFILE`, even if present.
+
+At any stage, a problem that is SCALE's (per `scaleprof:report-bug`, steps 0-1) gets a reproducer and a drafted,
+copyable report (not submitted), and the loop continues around it if possible. Problems with the setup or unrelated
+tools get fixed or worked around, not reported.
 
 ## Rules
 
-- Stop and ask before: editing source (show the planned change first time; after the user agrees to the approach,
-  continue the loop without asking each time unless they want that), changing numerical behaviour, collecting
-  counters or changing GPU clocks, downloading tools, anything outside the project directory, and committing.
 - Never modify tests, benchmarks or reference outputs to make results pass or look better.
-- Keep every change revertible (the branch), each optimization a separate commit only if the user wants commits.
-- Forward every tool warning that affects the results.
-- If a stage's gate fails and can't be fixed, stop the loop there and report what blocks it, rather than continuing on
-  bad data (e.g. never optimize a build that gives wrong results).
+- Keep every change revertible; one change per measurement.
+- Forward every tool warning that affects the results (in the log and the summary).
+- If a gate fails and can't be fixed, stop there and report what blocks it rather than continuing on bad data (never
+  optimize a build that gives wrong results).
+- Long builds and runs go in the background with a log, and program runs are bounded with `timeout`
+  (`scaleprof:porting`, step 1).
 
 ## Final summary
 
 1. Result against the goal: baseline vs final (median and spread), and where the time went before and after.
-2. Changes kept, each with its measured effect; changes rejected and why.
-3. Cross-check results, if done (like-for-like only, see `cross-compare`).
-4. Correctness status, tool warnings, open risks.
-5. SCALE issues found and their report status; next steps.
+2. Decisions taken on the user's behalf (Stage 0), and where the changes are (branch or copy).
+3. Changes kept, each with its measured effect; changes rejected and why.
+4. Cross-check results, if done (like-for-like only).
+5. Correctness status, tool warnings, open risks, skipped actions that need the user.
+6. SCALE issues found and their drafted reports; next steps.

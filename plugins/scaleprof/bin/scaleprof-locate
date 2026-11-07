@@ -1,0 +1,41 @@
+#!/bin/sh
+# Find SCALE installs and the scaleprof each provides. Exits 0 and prints the usable scaleprof paths, or exits 1 when
+# no install has scaleprof. The legacy redscale_profiler is reported only so it can be ignored: never use it.
+#   scaleprof-locate [<extra SCALE install dir>...]
+
+installs=$(
+    {
+        for d in "$@"; do echo "$d"; done
+        echo "$PATH" | tr ':' '\n' | sed -n 's#/bin/*$##p'
+        for d in /opt/scale* /usr/local/scale* /usr/lib/scale* "$HOME"/scale* "$HOME"/.local/scale*; do
+            [ -d "$d" ] && echo "$d"
+            for sub in "$d"/*/ "$d"/*/*/; do [ -d "$sub" ] && echo "${sub%/}"; done
+        done
+    } 2>/dev/null | while read -r d; do
+        [ -f "$d/bin/scaleenv" ] && readlink -f "$d"
+    done | sort -u
+)
+
+usable=""
+echo "SCALE installs found:"
+[ -n "$installs" ] || echo "  (none)"
+for d in $installs; do
+    p="$d/bin/scaleprof"
+    if [ -x "$p" ] && timeout 20 "$p" help run 2>/dev/null | grep -q -- '--trace'; then
+        state="scaleprof: yes"
+        usable="$usable $p"
+    elif [ -x "$p" ]; then
+        state="scaleprof: present but too old (no --trace)"
+    else
+        state="scaleprof: no"
+    fi
+    [ -e "$d/bin/redscale_profiler" ] && state="$state; legacy redscale_profiler present (unsupported, ignore it)"
+    echo "  $d  ($state)"
+done
+
+if [ -z "$usable" ]; then
+    echo "No SCALE install with scaleprof found. Profiling needs a SCALE version that includes scaleprof."
+    exit 1
+fi
+echo "Usable scaleprof:"
+for p in $usable; do echo "  $p"; done

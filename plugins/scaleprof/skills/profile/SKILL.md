@@ -21,23 +21,36 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
 - **Numbers come from the data**: cite the value and the command that produced it.
 - **Don't destroy data**: a new `-o` name per run (`base.scaleprof`, `after-fix-1.scaleprof`, ...); `-f` only for
   profiles you made and no longer need.
-- **Ask before** using `--counters`, `--sample-counters` or `--dpm-profiling` (they affect the whole GPU; see the
-  `counters` skill), and before running anything that opens a browser or blocks (`--view`; see the `view` skill).
+- **Ask before** using `--counters`, `--sample-counters` or `--dpm-profiling` (they affect the whole GPU, which only
+  matters much if others share it; see the `scaleprof:counters` skill), and before running anything that opens a browser or blocks (`--view`; see the `scaleprof:view` skill).
 - **Keep traces local**: they contain kernel names and the command line. Never upload them or use share links.
 - Profile the program as the user normally builds and runs it. Don't edit their source without asking; suggesting
   NVTX ranges around phases of interest is often worthwhile.
 
-## Setup
+## Requirement: a SCALE with scaleprof
 
 ```sh
-command -v scaleprof || ls /opt/scale/bin/scaleprof
+scaleprof-locate      # lists SCALE installs and which have a working scaleprof (helper from this plugin)
 ```
 
-- If `scaleprof` isn't on PATH, activate SCALE's environment as the user does to run the program, e.g.
-  `source /opt/scale/bin/scaleenv gfx1100` (bash/zsh; from fish use `bash -c '...'`). Each shell command starts
-  fresh, so source it in the same command as the `scaleprof` call. Ask the user where SCALE is if not in `/opt/scale`.
-- `scaleprof help <command>` lists every option; check it rather than guessing, since options can differ between
-  SCALE versions. `/scaleprof:setup` checks the whole environment.
+- Use only a `scaleprof` that `scaleprof-locate` lists as usable, from the same SCALE install the program is built and
+  run with. If the program's install lacks it but another install has it, ask the user whether to rebuild with that
+  install; don't mix installs.
+- **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE` environment
+  variable**, even if they are installed next to `scaleprof`. Ignore them completely and don't offer them as an
+  alternative.
+- **If no install has `scaleprof`, stop all profiling work immediately** and tell the user their SCALE version
+  predates `scaleprof`:
+  - Ask whether they have another SCALE install that includes `scaleprof` (`scaleprof-locate <dir>` checks a given
+    directory).
+  - Otherwise they need a newer SCALE: point them to the installation instructions at
+    https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/ (package installs upgrade through their package
+    manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
+  Nothing in this plugin that records or summarizes profiles continues until a SCALE with `scaleprof` is available.
+
+Then, in each shell command: `source <install>/bin/scaleenv <gpu-arch> && scaleprof ...` (each command starts with a
+fresh environment; `scaleenv` works from bash/zsh, so from fish use `bash -c '...'`). `scaleprof help <command>` lists
+every option; check it rather than guessing, since options differ between SCALE versions.
 
 ## Record
 
@@ -49,9 +62,13 @@ scaleprof run -o base.scaleprof --trace ./app args...
   `base.scaleprof.json.gz`), prints both paths, then the kernels that took the most GPU time. Child processes that
   use SCALE are recorded too. `-o out/` writes `out/scale_profile.scaleprof`.
 - Put `--` before the program if its arguments could look like scaleprof options.
+- Each shell command starts with a fresh environment: source `scaleenv` in the same command as `scaleprof`. Run long
+  programs in the background with output to a log, and bound them with `timeout <seconds>` so a hang can't block the
+  session; stop only processes you started.
 - `scaleprof run` exits with the program's status. Non-zero, or "killed by signal", means the program failed: tell
   the user, and don't treat the profile as a normal run.
-- One run is not a measurement. Repeat 2-3 times (`base-2.scaleprof`, ...) before trusting a timing; clocks ramp up,
+- One run is not a measurement. Run the program once untimed first (a GPU waking from idle can make the first run
+  more than 10x slower), then repeat at least 3 times (`base-2.scaleprof`, ...) before trusting a timing; clocks ramp up,
   first launches pay one-off costs, and other processes on the GPU interfere (`amd-smi` / `rocm-smi` show them).
 
 Record only part of a long program:
@@ -79,8 +96,8 @@ scaleprof summary -p base.scaleprof       # per kernel and launch configuration
 Summaries are per process and long: narrow with `-I` or pipe through `head`.
 
 Report the top items with their share of GPU time, then, unless the user only wanted the numbers, continue with
-the `analyze` skill to find out *why*. A trace can be made later from a profile:
-`scaleprof trace -o base.json.gz base.scaleprof`.
+the `scaleprof:analyze` skill to find out *why*. A trace can be made later from a profile:
+`scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
 
 ## Edge cases
 
@@ -97,5 +114,5 @@ the `analyze` skill to find out *why*. A trace can be made later from a profile:
   `scaleprof trace -o all.json.gz out/rank*.scaleprof` (or `scaleprof join`). `summary` reads one profile at a time.
 - **Program hangs under the profiler**: stop it, tell the user, and retry without counter options; if it still hangs,
   try a shorter `--duration` and report it as a possible profiler issue.
-- **Huge output**: never `cat` or `Read` a trace into context; query it (the `query` skill). `scaleprof dump`
+- **Huge output**: never `cat` or `Read` a trace into context; query it (the `scaleprof:query` skill). `scaleprof dump`
   prints every record; use it only with `grep`/`head`.

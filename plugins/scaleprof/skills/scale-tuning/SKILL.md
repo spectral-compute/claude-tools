@@ -9,14 +9,16 @@ argument-hint: "[file or question]"
 **SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs with its own `nvcc`. Code tuned for
 NVIDIA usually runs well, but some assumptions don't carry over. Topic: `$ARGUMENTS`.
 
-Always measure (the `profile` / `analyze` skills) before and after; follow the loop in the `optimize` skill. Keep
+Always measure (the `scaleprof:profile` / `scaleprof:analyze` skills) before and after; follow the loop in the `scaleprof:optimize` skill. Keep
 changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guard SCALE-only code with
 `#ifdef __REDSCALE__`.
 
 ## Compiler flags
 
-SCALE's `nvcc` matches NVIDIA's behaviour by default, which leaves some optimizations off. Opt-ins, each to be
-measured and agreed with the user since they can change results or expose undefined behaviour:
+SCALE's `nvcc` aims to match NVIDIA's behaviour by default, which leaves some optimizations off. If results differ
+from NVIDIA's, check the floating-point flags actually used: `nvcc -### -c file.cu 2>&1 | tr ' ' '\n' | grep -E
+'reassoc|fast|contract'` (see `scaleprof:porting`, step 3). Opt-ins, each to be measured and agreed with the user since
+they can change results or expose undefined behaviour:
 
 - `-use_fast_math`: same meaning as NVIDIA's (faster, less precise math functions, sqrt and division; denormals
   flushed to zero; FMA contraction).
@@ -82,7 +84,7 @@ on AMD than on NVIDIA. Measure with and without `SCALE_AMD_XNACK=1`: it doesn't 
 ## When SCALE itself misbehaves
 
 Compiler crashes, valid code rejected, missing APIs, results or crashes that differ from NVIDIA CUDA after ruling out
-the program's own undefined behaviour: follow the `report-bug` skill.
+the program's own undefined behaviour: follow the `scaleprof:report-bug` skill.
 
 ## Code intelligence
 

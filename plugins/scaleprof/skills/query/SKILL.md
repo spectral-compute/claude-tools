@@ -18,8 +18,11 @@ and SQL gives exact aggregates.
 command -v trace_processor trace_processor_shell || ls ~/.local/share/perfetto/prebuilts/ 2>/dev/null
 ```
 
-If it's missing, don't download it unasked: suggest `/scaleprof:setup`, or with the user's agreement follow
-`${CLAUDE_SKILL_DIR}/../setup/SKILL.md`. Set `TRACE_PROCESSOR=<path>` for `scaleprof-query` if it isn't on PATH.
+If only `trace_processor_shell` or a cached `~/.local/share/perfetto/prebuilts/trace_processor_shell-*` exists, use
+that path wherever `trace_processor` appears below (`scaleprof-query` and `scaleprof-compare` find it themselves, or
+take `TRACE_PROCESSOR=<path>`). These commands need a recent version (`trace_processor help` lists `query` and
+`server`). If it's missing or too old, don't download it unasked: suggest `/scaleprof:setup`, or with the user's
+agreement follow `${CLAUDE_SKILL_DIR}/../setup/SKILL.md`.
 Perfetto's own GPU workflows use tables (`gpu_slice`, `gpu_track`, `gpu_counter_track`) that JSON traces don't
 fill; for scaleprof traces use the layout and queries here.
 
@@ -98,6 +101,6 @@ SELECT DISTINCT s.category, a.key FROM slice s JOIN args a USING (arg_set_id) OR
 
 ## Comparing two traces
 
-Use `scaleprof-compare <before> <after>` and the `compare` skill.
+Use `scaleprof-compare <before> <after>` and the `scaleprof:compare` skill.
 
 To look at a trace interactively, the user can run `/scaleprof:view <trace>`.

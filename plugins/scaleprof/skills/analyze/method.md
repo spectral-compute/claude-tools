@@ -4,7 +4,7 @@ Work from the whole program down to single kernels: most time is usually lost in
 question decides where to look. At each step, write down the measurement before interpreting it.
 
 Run queries with `scaleprof-query <trace> <section>...` (no arguments lists the sections). For many queries, load
-the trace into a session once (see the `query` skill).
+the trace into a session once (see the `scaleprof:query` skill).
 
 ## Step 0: Is this run worth analysing?
 
@@ -16,6 +16,8 @@ the trace into a session once (see the `query` skill).
   can dominate. Either profile a longer run, record only the steady part (`--nvtx-range`, `--from-api`, `--delay`),
   or exclude warm-up explicitly in your numbers.
 - Was anything else using the GPU? Timings and counters include the effects of other processes.
+- Was it a counter run? Timings from runs with `--counters` aren't representative: such traces have rows in the
+  `counters` query, and on GFX11+ their `metadata` shows `power_level` `profile_standard` instead of `auto`.
 - If the program's source is available, read the parts that launch the hot work. Mapping trace events back to code
   (which buffer a copy moves, why a sync is there, what a kernel computes) is often what turns a measurement into a
   fix. Don't edit it without asking.
@@ -42,6 +44,8 @@ instance of each NVTX range (e.g. one iteration) is made of, which is often the 
   user's own timing is better if they have one). If the GPU span is a small part of the wall time, most of the time is host code before, after
   or between GPU phases; scaleprof shows when that happens but not which host code it is. Suggest NVTX ranges, or a
   CPU profiler such as `perf`, for that part.
+- Measure the floor: a program that only calls `cudaFree(0)`, built and run the same way, shows how much of the wall
+  time is runtime start-up and shutdown. Possible gains are bounded by wall time minus that floor.
 
 ## Step 2: Why is the GPU idle?
 
@@ -101,10 +105,10 @@ Start with what doesn't need counters (from `summary -I '<kernel>'` or `longest-
 - **Local memory per thread > 0** means register spills or stack arrays in slow memory.
 
 If the launch configuration already explains the time (e.g. a grid far too small for the GPU), say so and skip
-counters. Otherwise collect counters for that kernel, with the user's agreement: how to do it safely is in
-`${CLAUDE_SKILL_DIR}/../counters/SKILL.md` (the user can also run `/scaleprof:counters`). Never take timings from
-counter runs. If counters can't be collected, classify from what is known and label the result as
-unconfirmed. Then:
+counters. If counters aren't allowed or can't be collected (e.g. a shared machine), skip them: classify from the
+launch configuration and timings, and label the result unconfirmed. Otherwise collect counters for that kernel, with
+the user's agreement, by loading the `scaleprof:counters` skill (the user can also run `/scaleprof:counters`). Never
+take timings from counter runs. Then:
 
 1. **Memory traffic.** Achieved bandwidth = (`FETCH_SIZE` + `WRITE_SIZE`) / kernel time, using the duration of the
    *same counted launches* (`summary -I` in the counter profile, or `longest-launches` on its trace). Compare with
@@ -133,12 +137,8 @@ on some GPUs (`scaleprof counters` lists what's missing).
 
 - A CUDA warp is an AMD wavefront: 64 lanes on GFX9/CDNA (e.g. MI-series), 32 on RDNA (GFX10-12). scaleprof's
   "multiprocessor" is the unit a block runs on (summary's device information lists its compute units and SIMDs).
-- SCALE's `nvcc` emulates 32-wide warps by default. On 64-wide hardware, code whose control flow differs between
-  alternating 32-thread halves can be much slower; SCALE's docs on warp size describe the native-warp-size mode.
-- Managed memory (`cudaMallocManaged`): on AMD, pages only migrate if XNACK is enabled (`SCALE_AMD_XNACK=1`, supported
-  on most GFX9 GPUs, not GFX10/11). Without it, accesses from the "wrong side" go over PCIe every time; a
-  kernel touching managed memory that is far slower than expected is a candidate. See SCALE's performance tuning
-  docs, and use `cudaMemPrefetchAsync`/`cudaMemAdvise`.
+- Warp-size emulation, managed memory/XNACK and compute-capability code paths all affect kernel speed on AMD: see the
+  `scaleprof:scale-tuning` skill.
 - On GFX11+, counter runs fix the clocks, so kernels can take much longer in them than in normal runs.
 
 ## Step 5: Copies
@@ -149,7 +149,9 @@ scaleprof-query base.scaleprof.json.gz memory
 ```
 
 - Compare host-device bandwidth with the link: roughly 25 GB/s for PCIe 4.0 x16 and 50 GB/s for PCIe 5.0 x16 in
-  each direction (`lspci -vv` shows the link's speed and width under `LnkSta`). Much lower usually means pageable
+  each direction, half that at x8. `p=$(readlink -f /sys/bus/pci/devices/<bdf>); while [ -e "$p/current_link_width" ]; do echo "$p: $(cat $p/current_link_speed) x$(cat $p/current_link_width)"; p=$(dirname "$p"); done`
+  (the GPU's PCI address is in the trace's GPU names and in `scaleinfo`) prints the speed and width of the GPU's link
+  *and every upstream port*: the slowest one is the real limit. Much lower than the slowest link usually means pageable
   host memory, small transfers, or contention. The trace doesn't label host memory as pinned or pageable;
   `implementation` says how the copy was done and `staged in pinned memory` whether it went through a pinned
   buffer. Check the program's allocation (`cudaMallocHost`/`cudaHostRegister` vs `malloc`/`new`/`std::vector`).

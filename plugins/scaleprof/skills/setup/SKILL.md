@@ -1,31 +1,40 @@
 ---
 name: setup
-description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_processor are ready for profiling, and install trace_processor if it's missing.
-disable-model-invocation: true
+description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_processor are ready for profiling, and install trace_processor if it's missing. Use only when the user explicitly asks to check or set up their environment for scaleprof, or install trace_processor (or runs /scaleprof:setup); never on your own initiative - suggest it instead.
 ---
 
 # Setting up for scaleprof profiling
+
+> **Explicit request only.** Unless the user ran `/scaleprof:setup`, check that they explicitly asked for this, and before acting tell them in one line that it may download Perfetto's trace_processor; continue once they agree (an explicit request that already acknowledges this counts). Agreement to a `/scaleprof:improve` or `/scaleprof:try-repo` run that includes this step also counts. If they
+didn't ask, offer it instead of running it.
 
 Check each item, report a short table of what's OK and what isn't, and fix only what the user agrees to.
 
 ## 1. SCALE and scaleprof
 
 ```sh
-command -v scaleprof || ls /opt/scale/bin/scaleprof
-scaleprof help run | head -5
+scaleprof-locate
 ```
 
-- Not found: ask where SCALE is installed (default `/opt/scale`). Its environment is activated with
-  `source <prefix>/bin/scaleenv <gpu-arch>` in bash/zsh (from fish, through `bash -c '...'`); the program should be
-  built and run in that environment. SCALE's install guide: https://docs.scale-lang.com.
-- `scaleprof` missing from an otherwise working SCALE install, or `scaleprof help run` lacking `--trace`: the SCALE
-  version is too old for this plugin.
+- Lists every SCALE install found and whether it has a working `scaleprof`. Extra install directories can be passed
+  as arguments. Report the result as a short table.
+- **Never use or suggest `redscale_profiler` or `SCALE_PROFILE`** (the legacy profiler of older SCALE versions), even
+  if present.
+- No install with `scaleprof`: say this plugin needs a SCALE version that includes it, then:
+  - Ask whether they have another SCALE install that includes `scaleprof` (`scaleprof-locate <dir>` checks a given
+    directory).
+  - Otherwise they need a newer SCALE: point them to the installation instructions at
+    https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/ (package installs upgrade through their package
+    manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
+- No SCALE at all: ask where it is installed (default `/opt/scale`), or point to the install page above. Its
+  environment is activated with `source <prefix>/bin/scaleenv <gpu-arch>` in bash/zsh (from fish, through
+  `bash -c '...'`); the program should be built and run in that environment.
 
 ## 2. GPU
 
 ```sh
 scaleprof counters | head -3      # works only if an AMD GPU is usable
-amd-smi list 2>/dev/null || rocm-smi --showproductname 2>/dev/null
+amdgpu-arch 2>/dev/null || amd-smi static --asic 2>/dev/null | grep -E 'MARKET_NAME|TARGET_GRAPHICS_VERSION'
 ```
 
 Report the GPU architecture(s) (e.g. `gfx1100`), and whether other processes are using them (`amd-smi process` or
@@ -38,7 +47,9 @@ command -v trace_processor trace_processor_shell
 ls ~/.local/share/perfetto/prebuilts/ 2>/dev/null
 ```
 
-If missing, explain what will happen and **ask before downloading**:
+If only a cached `~/.local/share/perfetto/prebuilts/trace_processor_shell-*` exists, use it directly
+(`TRACE_PROCESSOR=<that path>`). If nothing exists, explain what will happen and **ask before downloading** (unless the
+user already agreed to this download in the conversation):
 
 ```sh
 mkdir -p ~/.local/bin

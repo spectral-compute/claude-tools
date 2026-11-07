@@ -178,8 +178,7 @@ SELECT r.name AS range, COUNT(*) AS instances, ROUND(SUM(r.dur) / 1e6, 3) AS wal
 FROM ranges r LEFT JOIN kernels k USING (name)
 GROUP BY r.name ORDER BY wall_ms DESC;
 
--- @ nvtx-breakdown: per NVTX range name, the average time per range instance of each kind of GPU work it enqueued
--- and of each API call made in it. Shows what one iteration (or other repeated range) consists of.
+-- @ nvtx-breakdown: per NVTX range, average time per instance of each GPU work kind and API call in it (what one iteration is made of).
 WITH ranges AS (
   SELECT id, name, ts, dur, track_id FROM slice WHERE category = 'NVTX' AND dur > 0
 ), counts AS (

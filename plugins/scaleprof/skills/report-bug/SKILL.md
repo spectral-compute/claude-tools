@@ -11,7 +11,7 @@ Problem: `$ARGUMENTS` (or the one found in this conversation).
 SCALE aims to run CUDA programs exactly as NVIDIA's CUDA does, so a program that works with NVIDIA CUDA and fails
 with SCALE is usually a SCALE bug, and SCALE is fixed on the strength of user reports. **When a problem is confirmed
 to be SCALE's, insist on reporting it**: tell the user plainly that it should be reported, prepare the report, and
-bring it up again at the end of the task if they haven't sent it. A workaround in the user's code is fine to get them
+remind them once at the end of the task, unless they've sent it or declined. A workaround in the user's code is fine to get them
 unblocked, but it doesn't replace the report, and the workaround should be marked in the code as one.
 
 But first make sure it really is SCALE: every report is reviewed by a person, so a report that isn't about SCALE
@@ -60,7 +60,7 @@ Establish, with evidence:
    - Out-of-bounds or uninitialized accesses and races: `compute-sanitizer --tool memcheck`/`racecheck`/`initcheck`
      on NVIDIA if available; otherwise review the indexing and synchronization of the failing kernel.
    - Warp-size assumptions: literal `32`, 32-bit warp masks, implicit warp-synchronous code without `__syncwarp()`.
-     These fail only on 64-wide-warp GPUs and are the user's bug (fixable portably; see `scale-tuning`).
+     These fail only on 64-wide-warp GPUs and are the user's bug (fixable portably; see `scaleprof:scale-tuning`).
    - Compute-capability-dependent code paths that pick NVIDIA-specific code.
    - Type punning through pointers with `-fstrict-aliasing`, or numerical differences from fast-math or reduction
      order (differences within tolerance aren't bugs).
@@ -82,7 +82,8 @@ below:
   the AMD GPU, or NVIDIA's `nvcc` vs SCALE on the NVIDIA GPU), and it matters for the program's runtime; or
 - something is **pathologically slow** regardless of a reference: an API call taking milliseconds where microseconds
   are normal (launches, event records, small allocations), host-device copies far below the link's bandwidth from
-  pinned memory, a simple kernel far below what the hardware can do (e.g. a streaming kernel at a small fraction of
+  pinned memory (measured against the slowest PCIe link on the path, see `scaleprof:analyze`'s method, step 5,
+  and ideally against HIP on the same GPU), a simple kernel far below what the hardware can do (e.g. a streaming kernel at a small fraction of
   peak memory bandwidth), or time growing over a run without a reason in the program; or
 - across different GPUs, the gap stays large after normalizing for hardware (e.g. achieved bandwidth or throughput
   as a fraction of each GPU's peak is several times lower with SCALE).
@@ -94,7 +95,7 @@ Before calling it SCALE's, rule out:
 - **Measurement artefacts**: no warm-up (first launches include one-off costs), too few runs (compare the spread),
   profiler overhead on one side only, counters enabled, other processes on the GPU, clocks not ramped up.
 - **Program behaviour that is slow on any AMD stack**: e.g. warp-size-dependent code on 64-wide-warp GPUs (try SCALE's
-  native warp size mode, see `scale-tuning`), compute-capability checks picking a slow generic path, managed memory
+  native warp size mode, see `scaleprof:scale-tuning`), compute-capability checks picking a slow generic path, managed memory
   without XNACK. These are tuning issues, unless HIP on the same GPU doesn't suffer from them with equivalent code.
 
 For the reproducer, write a microbenchmark: the slow operation alone with synthetic data, warm-up, timed with CUDA
@@ -111,11 +112,13 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
   construct the compiler mishandles), with synthetic data. Don't copy proprietary code, names or data into it.
 - Minimal: one file, `main()` that prints expected vs actual and exits non-zero on failure; no dependencies beyond
   CUDA and the C++ standard library unless the bug is in a library (then call just that library function).
-- Build and run it in a scratch directory with SCALE and confirm it fails **the same way**. If a reference toolchain
+- Build and run it in a new directory outside the project (default `~/scale-repro-<short-name>/`; tell the user the
+  path) with SCALE and confirm it fails **the same way**. If a reference toolchain
   is available, confirm it passes there. A reproducer that doesn't reproduce is worse than none.
-- Shrink it while it still fails: remove code, reduce sizes, simplify types. For compiler crashes, the compiler prints
-  a preprocessed source and run script; reduce it (by hand or with `cvise`) instead of sharing it, since it contains
-  the user's code.
+- Shrink it while it still fails: remove code, reduce sizes, simplify types.
+- For compiler crashes, the compiler prints paths to a preprocessed source and run script (usually in `/tmp`). They
+  contain the user's code: tell the user that attaching them helps most if they may share them; otherwise reduce
+  them (by hand, or with `cvise` if installed) or report only the compiler output.
 - If no standalone reproducer can be made, describe the failing program's pattern in words and say so.
 
 ## 3. Write the report
@@ -123,10 +126,13 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
 Collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
 build, e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with
 the SCALE package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or
-user name. If it says the SCALE version is unknown, ask the user for it.
+user name. If it says the SCALE version is unknown, ask the user for it. SCALE installs also include `scale_bugreport`, a much more detailed
+system dump (it includes the hostname via `uname -a` and the kernel configuration); mention that the user can attach
+its output if they're comfortable sharing it.
 
 Make reporting effortless: give the user **one self-contained markdown block they can copy and paste** as-is into a
-GitHub issue, Discord or an email, and also save it as `scale-bug-report.md` next to the reproducer. Put the
+GitHub issue, Discord or an email, and also save it as `scale-bug-report-<topic>.md` next to the reproducer (one
+block and one file per issue). Put the
 reproducer source inside the block when it's short (under ~150 lines); otherwise say "attached" and keep the file
 next to the report. Use four backticks for the outer fence so the code blocks inside survive copying:
 

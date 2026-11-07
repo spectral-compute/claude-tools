@@ -7,8 +7,10 @@ Traces are scaleprof .json or .json.gz files. Set TRACE_PROCESSOR to use a trace
 """
 import argparse
 import csv
+import glob
 import io
 import os
+import shutil
 import subprocess
 import sys
 
@@ -22,8 +24,8 @@ WITH work AS (
          MAX(work_end) OVER (PARTITION BY upid ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev_end
   FROM work
 )
-SELECT 'GPU span (first to last work)' AS metric, (SELECT MAX(work_end) - MIN(ts) FROM work) AS ns
-UNION ALL SELECT 'GPU idle within span', (SELECT SUM(MAX(ts - prev_end, 0)) FROM ordered)
+SELECT 'GPU span (first to last work on any GPU)' AS metric, (SELECT MAX(work_end) - MIN(ts) FROM work) AS ns
+UNION ALL SELECT 'GPU idle (summed over GPUs)', (SELECT SUM(MAX(ts - prev_end, 0)) FROM ordered)
 UNION ALL SELECT 'kernel time', (SELECT SUM(dur) FROM work WHERE category = 'kernel')
 UNION ALL SELECT 'copy/memset time', (SELECT SUM(dur) FROM work WHERE category = 'memory')
 UNION ALL SELECT 'host span (first to last API call)',
@@ -40,7 +42,10 @@ GROUP BY name, category
 
 
 def query(trace, sql):
-    tp = os.environ.get("TRACE_PROCESSOR", "trace_processor")
+    tp = os.environ.get("TRACE_PROCESSOR") or shutil.which("trace_processor") or shutil.which("trace_processor_shell")
+    if not tp:
+        cached = sorted(glob.glob(os.path.expanduser("~/.local/share/perfetto/prebuilts/trace_processor_shell-*")))
+        tp = cached[-1] if cached else "trace_processor"
     try:
         result = subprocess.run([tp, "query", "--quiet", "--no-agent", "--format", "csv", trace],
                                 input=sql, capture_output=True, text=True)

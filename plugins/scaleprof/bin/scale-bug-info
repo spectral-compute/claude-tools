@@ -4,6 +4,12 @@
 # Run it in the same environment as the failing build/run (e.g. with scaleenv active). It collects no hostname, user
 # name or file contents, and replaces $HOME with ~; check the output before sharing it anyway.
 
+case $1 in
+-h | --help)
+    sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+esac
 full=0
 [ "$1" = "--full" ] && full=1
 
@@ -39,10 +45,10 @@ if [ -n "$nvcc_path" ]; then
 fi
 
 nvidia_gpus() {
-    out=$(run nvidia-smi --query-gpu=name,driver_version --format=csv,noheader) || {
-        command -v nvidia-smi >/dev/null 2>&1 && echo "nvidia-smi failed" || echo "none found"
-        return
-    }
+    command -v nvidia-smi >/dev/null 2>&1 || { echo "none found"; return; }
+    # SCALE's library directories on LD_LIBRARY_PATH can shadow NVIDIA's NVML.
+    out=$(env -u LD_LIBRARY_PATH timeout 20 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader 2>/dev/null) ||
+        { echo "nvidia-smi failed"; return; }
     echo "$out" | paste -sd ';' -
 }
 

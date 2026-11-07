@@ -7,13 +7,32 @@
 # Set TRACE_PROCESSOR to use a trace_processor that isn't on PATH.
 set -e
 queries=$(dirname "$0")/../skills/query/queries.sql
-tp=${TRACE_PROCESSOR:-trace_processor}
+tp=${TRACE_PROCESSOR:-$(command -v trace_processor || command -v trace_processor_shell ||
+    find "$HOME/.local/share/perfetto/prebuilts" -name 'trace_processor_shell-*' 2>/dev/null | sort | tail -1)}
 if [ $# -lt 2 ]; then
     sed -n 's/^-- @ \([a-z-]*\): /\1: /p' "$queries"
     exit 0
 fi
 target=$1
 shift
+if [ -z "$tp" ]; then
+    echo "scaleprof-query: trace_processor not found (set TRACE_PROCESSOR, or run /scaleprof:setup)" >&2
+    exit 127
+fi
+case $target in
+*.scaleprof)
+    echo "scaleprof-query: $target is a profile; make a trace first: scaleprof trace -o $target.json.gz $target" >&2
+    exit 2
+    ;;
+esac
+if [ ! -f "$target" ]; then
+    case $target in
+    */* | *.json | *.json.gz)
+        echo "scaleprof-query: $target: no such file" >&2
+        exit 2
+        ;;
+    esac
+fi
 for section; do
     sql=$(awk -v s="$section" '/^-- @ /{f = ($3 == s ":")} f' "$queries")
     if [ -z "$sql" ]; then

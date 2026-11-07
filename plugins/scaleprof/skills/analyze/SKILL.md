@@ -1,22 +1,26 @@
 ---
 name: analyze
-description: Find out why a CUDA program running on SCALE/AMD is slow from a scaleprof profile or trace, and what to change. Use when the user asks why a program or kernel is slow, whether it is GPU- or host-bound, memory- or compute-bound, what limits occupancy, why the GPU is idle, or what to optimize; or has a `.scaleprof` profile or scaleprof `.json`/`.json.gz` trace to interpret.
+description: Find out why a CUDA program running on SCALE/AMD is slow from a scaleprof profile or trace, and what to change. Use when the user asks why a program or kernel is slow, whether it is GPU- or host-bound, memory- or compute-bound, what limits occupancy, why the GPU is idle, or what to optimize; or has a `.scaleprof` profile or scaleprof `.json`/`.json.gz` trace to interpret. Not for programs running on NVIDIA GPUs (scaleprof doesn't record those).
 argument-hint: "[profile.scaleprof | trace.json.gz]"
 ---
 
 # Analysing scaleprof data
 
 If arguments were given, analyse: `$ARGUMENTS`. Otherwise use the profile/trace from this conversation, or record
-one first with the `profile` skill.
+one first with the `scaleprof:profile` skill.
 
 Read `${CLAUDE_SKILL_DIR}/method.md` and follow it: it goes from whole-program questions (is the GPU even busy?)
 down to single kernels, with the evidence for each pattern and the usual fix. Most checks are SQL queries on the
 trace, run with `scaleprof-query <trace> <section>...` (on PATH with this plugin; no arguments lists the sections).
-For ad-hoc SQL, the trace layout and `trace_processor` usage are in the `query` skill. If there's only a profile,
-make a trace: `scaleprof trace -o base.json.gz base.scaleprof`.
+For ad-hoc SQL, the trace layout and `trace_processor` usage are in the `scaleprof:query` skill. If there's only a profile,
+make a trace: `scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
 
 For a big trace or an investigation spanning several runs, consider delegating the query work to the
 `scaleprof-analyst` agent so the raw query output stays out of the conversation.
+
+**Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
+the user (update instructions in `scaleprof:setup`).
 
 ## Rules
 
@@ -26,7 +30,7 @@ For a big trace or an investigation spanning several runs, consider delegating t
 - **Don't mix runs**: timings from counter runs, other inputs or other GPUs aren't comparable.
 - **Hardware counters change how the program runs** (counted kernels run alone, clocks may be fixed GPU-wide). Ask
   the user before collecting them, or suggest `/scaleprof:counters <kernel-regex> <program>`. If they agree here,
-  the commands are in `method.md`, step 4.
+  load the `scaleprof:counters` skill and follow it.
 - **Keep traces local**: no uploads, no share links.
 
 ## Reading timings correctly
@@ -57,7 +61,7 @@ A quick question gets the numbers and the command that produced them. An investi
 If the cause looks like SCALE itself rather than the program (e.g. API calls or copies pathologically slow, a simple
 kernel far below the hardware's capability while the program's code is reasonable), follow `report-bug`.
 
-To implement the recommendations, follow the `optimize` skill (one change at a time, correctness checked, measured);
-SCALE/AMD-specific options are in the `scale-tuning` skill.
+To implement the recommendations, follow the `scaleprof:optimize` skill (one change at a time, correctness checked, measured);
+SCALE/AMD-specific options are in the `scaleprof:scale-tuning` skill.
 
 After a multi-step investigation, mention that `/scaleprof:report` saves it as a re-runnable markdown report.
