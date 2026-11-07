@@ -19,6 +19,12 @@ scaleprof-locate
 - Shows the active `scaleenv` (target and install, inherited by every command if Claude Code was started inside it),
   then every SCALE install found and whether it has a working `scaleprof`. Extra install directories or `scaleprof`
   binaries can be passed as arguments. Report the result as a short table.
+- Under each install it prints what can be told about the build: package and version, `nightly` or `untagged
+  development build`, `debug symbols`, `compiler assertions on`. Nightly and development builds are fine to use, but
+  builds with assertions or debug checks can run slower than a release, so say which build any timing came from.
+  Debug symbols make crash and hang backtraces much more useful for bug reports (`scaleprof:report-bug`).
+- The `Edition:` line says which package repository is configured (free or licensed). The free edition is licensed
+  for non-commercial use (see SCALE's licence); mention that once if it seems relevant, without judging the use.
 - **Never use or suggest `redscale_profiler` or `SCALE_PROFILE`** (the legacy profiler of older SCALE versions), even
   if present.
 - No install with `scaleprof`: say this plugin needs a SCALE version that includes it, then:
@@ -37,6 +43,11 @@ scaleprof-locate
 scaleprof counters | head -3      # works only if an AMD GPU is usable
 amdgpu-arch 2>/dev/null || amd-smi static --asic 2>/dev/null | grep -E 'MARKET_NAME|TARGET_GRAPHICS_VERSION'
 ```
+
+`cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
+edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing
+matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.co.uk for an edition
+that covers the GPU, and stop work that needs that GPU.
 
 Report the GPU architecture(s) (e.g. `gfx1100`), and whether other processes are using them (`amd-smi process` or
 `rocm-smi --showpids`): profiles taken while other work runs are noisy, and counters include that work.

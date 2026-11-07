@@ -53,6 +53,10 @@ scaleprof-locate      # active scaleenv, SCALE installs, and which have a workin
     manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
   Nothing in this plugin that records or summarizes profiles continues until a SCALE with `scaleprof` is available.
 
+`scaleprof-locate` also says whether an install is a nightly or development build (debug symbols, compiler
+assertions). Those are fine to profile with, but can run slower than a release: say which build the numbers came
+from.
+
 Then, unless a suitable `scaleenv` is already active, in each shell command:
 `source <install>/bin/scaleenv <gpu-arch> && scaleprof ...` (each command starts with a fresh shell; `scaleenv` works
 from bash/zsh, so from fish use `bash -c '...'`). `scaleprof help <command>` lists

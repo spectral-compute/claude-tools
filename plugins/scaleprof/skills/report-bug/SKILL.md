@@ -41,6 +41,8 @@ bug.
   SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` and `scaleprof:porting`
   skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
+- "Device not licensed" errors (`cudaErrorDeviceNotLicensed`): the installed SCALE edition doesn't cover that GPU;
+  a licensing matter for Spectral's sales contact (hello@spectralcompute.co.uk), not a bug report.
 - Documented differences from NVIDIA CUDA (SCALE's "Differences from NVIDIA CUDA" page), and hardware limits (a GPU
   that is simply slower or has less memory).
 - Problems already fixed in a newer SCALE release, once confirmed by trying it.
@@ -119,6 +121,10 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
   path) with SCALE and confirm it fails **the same way**. If a reference toolchain
   is available, confirm it passes there. A reproducer that doesn't reproduce is worse than none.
 - Shrink it while it still fails: remove code, reduce sizes, simplify types.
+- Crashes and hangs: get a backtrace of the reproducer. Crash: `gdb -batch -ex run -ex 'thread apply all bt' --args
+  ./repro`; hang: `gdb -p <pid> -batch -ex 'thread apply all bt'`. If the SCALE install has debug symbols
+  (`scaleprof-locate` says so for development builds), SCALE's own frames show function names and source lines:
+  include them. Trim frames from the user's own code if they're confidential.
 - For compiler crashes, the compiler prints paths to a preprocessed source and run script (usually in `/tmp`). They
   contain the user's code: tell the user that attaching them helps most if they may share them; otherwise reduce
   them (by hand, or with `cvise` if installed) or report only the compiler output.
@@ -126,7 +132,8 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
 
 ## 3. Write the report
 
-Collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
+Include `scaleprof-locate`'s line for the install used (version, nightly or development build, debug symbols), and
+collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
 build, e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with
 the SCALE package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or
 user name. If it says the SCALE version is unknown, ask the user for it. SCALE installs also include `scale_bugreport`, a much more detailed

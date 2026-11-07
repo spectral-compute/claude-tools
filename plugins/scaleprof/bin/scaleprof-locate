@@ -14,6 +14,45 @@ install_of() {
     return 1
 }
 
+# Version, packaging and kind of build of an install, as far as can be told from outside.
+describe() {
+    d=$1
+    info=""
+    pkg=$(dpkg-query -S "$d/bin/scaleenv" 2>/dev/null | head -1 | cut -d: -f1)
+    if [ -n "$pkg" ]; then
+        info="package $pkg $(dpkg-query -W -f '${Version}' "$pkg" 2>/dev/null)"
+    elif pkg=$(rpm -qf "$d/bin/scaleenv" 2>/dev/null); then
+        info="package $pkg"
+    else
+        info="not from a package"
+    fi
+    lib="$d/lib/libredscale.so"
+    if [ -f "$lib" ]; then
+        ver=$(strings "$lib" 2>/dev/null | grep -m1 -xE '[0-9]+\.[0-9]+\.[0-9]+|20[0-9]{2}\.[0-9]{2}\.[0-9]{2}')
+        [ -n "$ver" ] && info="$info; version $ver"
+        case $ver in
+        0.0.0) info="$info (untagged development build)" ;;
+        20[0-9][0-9].*) info="$info (nightly)" ;;
+        esac
+        readelf -S --wide "$lib" 2>/dev/null | grep -q '\.debug_info' && info="$info; debug symbols"
+    fi
+    case $pkg in *unstable*) info="$info; unstable/nightly channel" ;; esac
+    nvcc=$(find "$d/targets" -path "*/bin/nvcc" 2>/dev/null | head -1)
+    [ -n "$nvcc" ] && env -u LD_LIBRARY_PATH timeout 20 "$nvcc" --version 2>/dev/null | grep -q '+assertions' &&
+        info="$info; compiler assertions on"
+    echo "$info"
+}
+
+# Which edition the package repositories point at: customer repositories are on nonfree-pkgs.scale-lang.com.
+edition() {
+    repos=$(cat /etc/apt/sources.list.d/* /etc/yum.repos.d/* 2>/dev/null | grep -o '[a-z-]*pkgs\.scale-lang\.com' | sort -u)
+    case $repos in
+    *nonfree-pkgs*) echo "licensed (customer repository configured)" ;;
+    *pkgs.scale-lang.com*) echo "free (public repository configured)" ;;
+    *) echo "unknown (no SCALE package repository configured)" ;;
+    esac
+}
+
 echo "Active scaleenv:"
 if [ -n "$SCALE_ENV" ]; then
     active=""
@@ -61,7 +100,9 @@ for d in $prefixes; do
     [ "$d" = "$active" ] && state="$state; active scaleenv"
     [ -e "$d/bin/redscale_profiler" ] && state="$state; legacy redscale_profiler present (unsupported, ignore it)"
     echo "  $d  ($state)"
+    echo "      $(describe "$d")"
 done
+echo "Edition: $(edition)"
 
 if [ -z "$usable" ]; then
     echo "No SCALE install with scaleprof found. Profiling needs a SCALE version that includes scaleprof."

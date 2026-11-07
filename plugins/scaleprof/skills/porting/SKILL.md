@@ -70,6 +70,10 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   NVIDIA doesn't (e.g. `nvtxNameCuda*` without `#include <nvtx3/nvToolsExtCudaRt.h>`). Make the smallest portable fix
   (ask first), tell the user, then build the reference.
 - `SCALE_EXCEPTIONS=1` makes every CUDA API error throw with a description, which exposes errors the program ignores.
+- `cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
+  edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing
+  matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.co.uk for an edition
+  that covers the GPU, and stop work that needs that GPU.
 - Warp-size assumptions are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
 - Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scaleprof:report-bug` lists how to
   tell a SCALE bug from undefined behaviour that NVIDIA happens to tolerate.
