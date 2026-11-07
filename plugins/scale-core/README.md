@@ -9,6 +9,7 @@ Shared base for the [SCALE](https://docs.scale-lang.com) plugins; installed auto
 
 | Skill | What it does |
 |---|---|
+| `/scale-core:environment` | Which SCALE install to use and how to run commands with it: active `scaleenv`, builds and editions, the `scaleprof` requirement, GPU and licence errors, shared machines, Nix |
 | `/scale-core:report-bug [symptom]` | Confirm a problem is SCALE's (not the program's, the setup's or another tool's), write a minimal standalone reproducer, and draft a copyable report (with an AI disclaimer) for you to send |
 | `/scale-core:project-notes` | Per-project notes so facts gathered once (installs, GPU, build and benchmark commands, baselines, bugs already reported) are reused in later sessions while they still apply |
 | `/scale-core:licensing` | How Claude handles SCALE's free-edition licence: at most one neutral note per project, only where it applies, never in bug reports |

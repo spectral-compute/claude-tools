@@ -8,7 +8,7 @@ Not part of [spectral-compute/claude-tools](https://github.com/spectral-compute/
 | [scale-all](plugins/scale-all) | Everything below in one install |
 | [scale](plugins/scale) | Port, optimize and compare CUDA programs on AMD GPUs with SCALE. Installs scaleprof, scale-lsp and scale-core |
 | [scaleprof](plugins/scaleprof) | Profile CUDA programs on AMD GPUs with SCALE's `scaleprof` |
-| [scale-core](plugins/scale-core) | Shared base: SCALE bug reports, licensing etiquette, per-project notes, install and Nix detection |
+| [scale-core](plugins/scale-core) | Shared base: the SCALE environment, bug reports, licensing etiquette, per-project notes |
 | [scale-lsp](plugins/scale-lsp) | SCALE's clangd language server for `.cu` files, with inline PTX diagnostics |
 
 Install everything:

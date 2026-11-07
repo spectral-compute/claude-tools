@@ -25,17 +25,9 @@ source /opt/scale/bin/scaleenv gfx1100      # <install>/bin/scaleenv <AMD target
 nvcc --version                              # must report SCALE, not NVIDIA
 ```
 
-- **Each shell command starts with a fresh shell**: unless the chosen install's `scaleenv` is already active (see
-  above), prefix every configure, build, test and run command with `source <install>/bin/scaleenv <arch> && ` (or
-  wrap it in `bash -c '...'`), and check `nvcc --version` in the same command. A `scaleenv` sourced in an earlier
-  command is gone. Never source one `scaleenv` on top of another active one.
-- **Long commands**: builds, test suites and benchmarks can outlast a foreground command. Run long ones in the
-  background with output to a log (`... > build-scale/build.log 2>&1`) and read its tail; bound program runs with
-  `timeout <seconds>` so a hang can't block the session. Stop only processes you started (by PID).
-- SCALE may be installed elsewhere than `/opt/scale`, or several versions side by side. `scale-locate` shows the
-  active `scaleenv` (if Claude Code was started in one, every command inherits it) and the installs it finds. Use the
-  install the user names; otherwise the active one if it has `scaleprof`; otherwise one that `scale-locate`
-  lists as usable, and say which.
+- Pick the install and run every command as described in `scale-core:environment` ("Which SCALE", "Running
+  commands"): each command starts with a fresh shell, so source `scaleenv` in it unless one is already active, and
+  run long builds in the background.
 - Build the project the way it's normally built, in a **separate build directory** (e.g. `build-scale/`), so the
   user's existing NVIDIA build stays untouched. With CMake, `-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON` helps binaries
   find SCALE's libraries at run time; otherwise keep `scaleenv` active when running them.
@@ -46,21 +38,8 @@ nvcc --version                              # must report SCALE, not NVIDIA
 
 ### Nix
 
-Run `scale-nix-detect <project dir>` (helper from this plugin). It reports NixOS, nix shells, the project's nix files
-and whether they pull CUDA from nixpkgs.
-
-- **Build the way the project does**: inside its nix environment (`nix develop -c <cmd>`, `nix-shell --run <cmd>`, or
-  direnv) when it has one. On NixOS, never use apt/dnf.
-- **Missing tools** (cmake, ninja, gdb, python3, ...): if `nix` is available, use them without installing anything:
-  `nix shell nixpkgs#cmake nixpkgs#ninja -c <command>` (add `--extra-experimental-features 'nix-command flakes'` if
-  flakes aren't enabled). Without nix, don't install system packages; say what's missing.
-- **If the verdict is `relevant` or `possibly relevant`**, mention once, briefly, SCALE's community Nix flake,
-  https://github.com/griffi-gh/scale-nix-flake: experimental as a whole, but currently the only easy way to use SCALE
-  on NixOS. Its `overlays.cudaPackages` (or `overlays.cudaPackages_nightly`)
-  replaces nixpkgs' `cudaPackages` with SCALE, so packages and shells that use `cudaPackages` build with SCALE; the
-  toolchain itself is in `legacyPackages.<system>.scalePackages` (e.g. `scale-nvcc`). Packaging is its main use;
-  development shells with it are even less settled. Don't change the user's nix files unless they want to try it, and
-  then do it in a branch or copy.
+If the system or project uses Nix (`scale-nix-detect <project dir>`), build inside the project's nix environment and
+follow `scale-core:environment` ("Nix"), including when to mention SCALE's Nix flake.
 
 ## 2. Fix what the compiler finds
 

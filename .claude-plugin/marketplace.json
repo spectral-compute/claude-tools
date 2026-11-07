@@ -31,7 +31,7 @@
     },
     {
       "name": "scale-core",
-      "description": "Shared base for the SCALE plugins: SCALE bug reports with minimal reproducers, free-licence etiquette, per-project notes, and detection of SCALE installs, builds, editions and Nix.",
+      "description": "Shared base: the SCALE environment, bug reports, licensing etiquette, per-project notes",
       "source": "./plugins/scale-core",
       "category": "development"
     }

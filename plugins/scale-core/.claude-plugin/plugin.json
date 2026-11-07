@@ -1,6 +1,6 @@
 {
   "name": "scale-core",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "author": {
     "name": "Spectral Compute"
   },
@@ -13,5 +13,5 @@
   ],
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
-  "description": "Shared base for the SCALE plugins: SCALE bug reports with minimal reproducers, free-licence etiquette, per-project notes, and detection of SCALE installs, builds, editions and Nix."
+  "description": "Shared base for the SCALE plugins: the SCALE environment (installs, builds, editions, scaleprof requirement, GPU, shared machines, Nix), bug reports with minimal reproducers, free-licence etiquette, and per-project notes."
 }

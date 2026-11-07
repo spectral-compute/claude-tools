@@ -14,9 +14,9 @@ Arguments: `$ARGUMENTS`: the first is a regular expression for the kernels to co
 names), the rest is the program and its arguments. If the kernels are missing, take the ones with the most GPU time
 from an existing profile, and say which.
 
-**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale-core:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
-the user (update instructions in `scaleprof:setup`).
+the user (update instructions in `scale-core:environment`).
 
 `scaleprof` is in SCALE's `bin/` (default `/opt/scale/bin`); if it isn't on PATH, use the full path or prefix the
 command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command starts with a fresh environment).
@@ -37,20 +37,12 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 
 ## Is the machine shared?
 
-Check quickly before deciding how cautious to be:
+Check as in `scale-core:environment` ("Is the machine shared?").
 
-```sh
-who | awk '{print $1}' | sort -u                      # users logged in
-amd-smi process 2>/dev/null || rocm-smi --showpids    # processes using the GPUs
-systemctl list-units --type=service --state=running 2>/dev/null | grep -iE 'runner|slurm|kube|docker'
-```
-
-- **Reasonably sure it isn't shared** (only this user logged in, no other users' GPU processes, no CI runners,
-  schedulers or container services using the GPUs, or the user says it's their own machine): mention the clock and
-  serialization effects in one line and go ahead; no confirmation needed.
-- **Shared or unclear** (other users or their GPU processes, CI runners, a cluster node): ask before collecting,
-  prefer `--dpm-profiling never` on GFX11+ if others' work must not be slowed (most counters then read 0 there), and
-  keep runs short.
+- **The user's own machine**: mention the clock and serialization effects in one line and go ahead; no confirmation
+  needed.
+- **Shared or unclear**: ask before collecting, prefer `--dpm-profiling never` on GFX11+ if others' work must not be
+  slowed (most counters then read 0 there), and keep runs short.
 
 ## Collect
 

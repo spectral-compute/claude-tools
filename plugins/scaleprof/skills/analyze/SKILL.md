@@ -19,9 +19,9 @@ For a big trace or an investigation spanning several runs, consider delegating t
 `scaleprof-analyst` agent so the raw query output stays out of the conversation. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
 lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and summarize long outputs.
 
-**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale-core:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
-the user (update instructions in `scaleprof:setup`).
+the user (update instructions in `scale-core:environment`).
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
 

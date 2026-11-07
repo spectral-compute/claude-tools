@@ -13,9 +13,9 @@ argument-hint: "[toolchains to compare, e.g. scale-amd hip]"
 Requested comparison: `$ARGUMENTS`. If unspecified, compare every configuration available on this machine (below),
 with the project's own benchmark or tests, and say which.
 
-**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale-core:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
-the user (update instructions in `scaleprof:setup`).
+the user (update instructions in `scale-core:environment`).
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
 
@@ -30,7 +30,7 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 
 Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc rocprofv3 nsys`, SCALE in
 (`scale-locate` finds it). Don't install toolchains system-wide; use only what's there, or
-`nix shell` for missing tools when nix is available (see `scale:porting`, "Nix").
+`nix shell` for missing tools when nix is available (see `scale-core:environment`, "Nix").
 
 **Which comparisons are fair:**
 
@@ -57,7 +57,7 @@ Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc
 - If the NVIDIA reference doesn't compile because the code relies on something SCALE accepts (see
   `scale:porting`, step 3), make the smallest portable fix (in a branch or copy) and note it.
 - Long builds and runs: in the background with a log, and program runs bounded with `timeout` (as in
-  `scale:porting`, step 1).
+  `scale-core:environment`, "Running commands").
 - Same build type and flags everywhere (e.g. Release, same `-O`), except what the toolchain requires. Record the
   exact commands.
 - Collect warnings and errors per configuration and compare: SCALE's diagnostics are stricter and often find real

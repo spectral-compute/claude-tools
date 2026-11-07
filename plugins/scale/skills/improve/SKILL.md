@@ -45,15 +45,13 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
   output before any change.
 - **What may change**: kernels and host code in the project; not public APIs, tests, benchmarks or inputs.
 - **Time budget**: what the user said, otherwise stop after ~10 optimization iterations or two without gain.
-- **Shared machine?** `who | awk '{print $1}' | sort -u`, `amd-smi process 2>/dev/null || rocm-smi --showpids`,
-  `systemctl list-units --type=service --state=running 2>/dev/null | grep -iE 'runner|slurm|kube|docker'`. Only this
-  user and no CI, scheduler or container services: the user's own machine. Otherwise: no counters.
+- **Shared machine?** Check as in `scale-core:environment` ("Is the machine shared?"); if it is, no counters.
 
 ## Stages
 
 | # | Stage | How | Gate to continue |
 |---|---|---|---|
-| 1 | Environment | `scale-locate`, then `scaleprof:setup` checks (GPU, `trace_processor`) | A SCALE with `scaleprof` and an AMD GPU work |
+| 1 | Environment | `scale-core:environment` (install, GPU, shared machine, Nix), then `scaleprof:setup` for `trace_processor` | A SCALE with `scaleprof` and an AMD GPU work |
 | 2 | Build with SCALE | `scale:porting` steps 1-2, in `build-scale/`, with the same install as `scaleprof` | Builds; warnings triaged |
 | 3 | Correctness | `scale:porting` step 3 | Check passes, or differences understood and recorded |
 | 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scaleprof:profile`) for where the time goes | Stable baseline |
@@ -64,7 +62,7 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
 **Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and
-follow `scaleprof:profile`'s "Requirement" section. Never fall back to the legacy `redscale_profiler` or
+follow `scale-core:environment` ("scaleprof, never the legacy profiler"). Never fall back to the legacy `redscale_profiler` or
 `SCALE_PROFILE`, even if present.
 
 At any stage, a problem that is SCALE's (per `scale-core:report-bug`, steps 0-1) gets a reproducer and a drafted,
@@ -82,7 +80,7 @@ tools get fixed or worked around, not reported.
 - If a gate fails and can't be fixed, stop there and report what blocks it rather than continuing on bad data (never
   optimize a build that gives wrong results).
 - Long builds and runs go in the background with a log, and program runs are bounded with `timeout`
-  (`scale:porting`, step 1).
+  (`scale-core:environment`, "Running commands").
 
 ## Final summary
 

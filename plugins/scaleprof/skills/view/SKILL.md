@@ -12,9 +12,9 @@ argument-hint: "<trace.json.gz | profile.scaleprof>..."
 
 Arguments: `$ARGUMENTS`. If none, use the latest trace from this conversation.
 
-**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale-core:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
-the user (update instructions in `scaleprof:setup`).
+the user (update instructions in `scale-core:environment`).
 
 `scaleprof` is in SCALE's `bin/` (default `/opt/scale/bin`); if it isn't on PATH, use the full path or prefix the
 command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command starts with a fresh environment).

@@ -36,41 +36,9 @@ Use the project notes (`scale-core:project-notes`): check them first, save what 
 
 ## Requirement: a SCALE with scaleprof
 
-```sh
-scale-locate      # active scaleenv, SCALE installs, and which have a working scaleprof (helper from this plugin)
-```
-
-- **Active scaleenv**: if Claude Code was started inside a `scaleenv`, `scale-locate` shows its target and
-  install, and every command already runs in it. Use that install unless it has no `scaleprof` or the user wants
-  another one. Don't source a second `scaleenv` on top of it; to use a different install, run in a clean environment:
-  `env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c 'source <install>/bin/scaleenv <target> && ...'`.
-
-- Use only a `scaleprof` that `scale-locate` lists as usable, from the same SCALE install the program is built and
-  run with. If the program's install lacks it but another install has it, rebuild the program with that install in a
-  separate build directory and say so; don't mix installs.
-- **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE` environment
-  variable**, even if they are installed next to `scaleprof`. Ignore them completely and don't offer them as an
-  alternative.
-- **`SCALE_PROFILE` is dead.** Current SCALE ignores it apart from a warning (``SCALE_PROFILE is not supported; use
-  `scaleprof run` ``) and records nothing; in older versions it drove the legacy profiler. Never set it. If a user's script or
-  environment sets it, tell them it does nothing now and that `scaleprof run` replaces it.
-- **If no install has `scaleprof`, stop all profiling work immediately** and tell the user their SCALE version
-  predates `scaleprof`:
-  - Ask whether they have another SCALE install that includes `scaleprof` (`scale-locate <dir>` checks a given
-    directory).
-  - Otherwise they need a newer SCALE: point them to the installation instructions at
-    https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/ (package installs upgrade through their package
-    manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
-  Nothing in this plugin that records or summarizes profiles continues until a SCALE with `scaleprof` is available.
-
-`scale-locate` also says whether an install is a nightly or development build (debug symbols, compiler
-assertions). Those are fine to profile with, but can run slower than a release: say which build the numbers came
-from.
-
-Then, unless a suitable `scaleenv` is already active, in each shell command:
-`source <install>/bin/scaleenv <gpu-arch> && scaleprof ...` (each command starts with a fresh shell; `scaleenv` works
-from bash/zsh, so from fish use `bash -c '...'`). `scaleprof help <command>` lists
-every option; check it rather than guessing, since options differ between SCALE versions.
+Follow `scale-core:environment` ("Which SCALE", "scaleprof, never the legacy profiler", "Running commands"): pick the
+install with `scale-locate`, never use `redscale_profiler` or `SCALE_PROFILE`, and stop if no install has `scaleprof`.
+`scaleprof help <command>` lists every option; check it rather than guessing.
 
 ## Record
 
