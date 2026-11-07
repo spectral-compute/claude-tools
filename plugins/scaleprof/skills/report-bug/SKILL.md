@@ -1,6 +1,6 @@
 ---
 name: report-bug
-description: Confirm that a problem is caused by SCALE rather than the user's code, build a minimal standalone reproducer, and get it reported to Spectral Compute. Use whenever a CUDA program built with SCALE hits a compiler crash or rejection of valid code, a missing CUDA API or library function, wrong results, a GPU crash or hang, or a severe performance gap against NVIDIA CUDA or HIP (a kernel, copy or API call several times slower on the same GPU, or pathologically slow).
+description: Confirm that a problem is caused by SCALE (not the user's code, their setup, or unrelated tools), build a minimal standalone reproducer, and get it reported to Spectral Compute. Use whenever a CUDA program built with SCALE hits a compiler crash or rejection of valid code, a missing CUDA API or library function, wrong results, a GPU crash or hang, or a severe performance gap against NVIDIA CUDA or HIP (a kernel, copy or API call several times slower on the same GPU, or pathologically slow).
 argument-hint: "[symptom]"
 ---
 
@@ -14,8 +14,38 @@ to be SCALE's, insist on reporting it**: tell the user plainly that it should be
 bring it up again at the end of the task if they haven't sent it. A workaround in the user's code is fine to get them
 unblocked, but it doesn't replace the report, and the workaround should be marked in the code as one.
 
-But first make sure it really is SCALE: a wrong report wastes everyone's time, and undefined behaviour in the
-program that NVIDIA's toolchain happens to tolerate is the user's bug.
+But first make sure it really is SCALE: every report is reviewed by a person, so a report that isn't about SCALE
+wastes their time, and undefined behaviour in the program that NVIDIA's toolchain happens to tolerate is the user's
+bug.
+
+## 0. Is SCALE involved at all?
+
+**Report** (after the checks in step 1):
+
+- CUDA code, the user's or third-party (libraries, open-source projects), that builds and works with NVIDIA's CUDA
+  but fails to compile, is rejected, crashes, gives wrong results or is severely slower with SCALE.
+- Crashes or internal errors of SCALE's own tools: its `nvcc`/compiler, runtime and libraries, `scaleenv`,
+  `scaleinfo`, `scaleprof`.
+- Missing CUDA APIs or library functions ("No such function: ..."): gaps Spectral wants to hear about.
+- SCALE's documented setup steps failing on a supported system that meets the documented requirements.
+
+**Don't report to Spectral, and don't suggest it**:
+
+- Bugs in tools unrelated to SCALE: CMake, make/ninja, the host compiler (gcc, system clang), Python and its packages,
+  Perfetto/`trace_processor`, ROCm/HIP tools (`hipcc`, `hipify`, `rocprofv3`), NVIDIA's tools and drivers, editors,
+  container runtimes, this plugin's helper scripts. If anything, those go to their own maintainers, and only if the
+  user wants.
+- Setup and environment problems: `scaleenv` not activated (or sourced from an unsupported shell), wrong or
+  unsupported GPU target, amdgpu driver not loaded, no access to `/dev/kfd`, libraries not found at run time because
+  of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user, using
+  SCALE's troubleshooting docs (https://docs.scale-lang.com).
+- The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
+- Documented differences from NVIDIA CUDA (SCALE's "Differences from NVIDIA CUDA" page), and hardware limits (a GPU
+  that is simply slower or has less memory).
+- Problems already fixed in a newer SCALE release, once confirmed by trying it.
+
+When unsure whether SCALE is involved, find out (e.g. reproduce without the third-party tool, or with NVIDIA's
+toolchain) before mentioning a report. Never suggest reporting "just in case".
 
 ## 1. Confirm SCALE is the cause
 
@@ -39,8 +69,9 @@ Establish, with evidence:
 4. **SCALE's own messages**: compiler crash output, "No such function", runtime exceptions. These are SCALE's by
    definition (a missing API is a gap to report even though it isn't a defect).
 
-If the evidence is incomplete (e.g. no NVIDIA GPU to compare with), say so, report what was ruled out, and still
-recommend reporting it as a *suspected* bug with that caveat.
+If the problem is clearly in SCALE's territory (step 0) but the evidence is incomplete (e.g. no NVIDIA GPU to
+compare with), say so, list what was ruled out, and recommend reporting it as a *suspected* bug with that caveat. If
+it isn't clear that SCALE is involved at all, don't recommend a report.
 
 ### Performance bugs
 
@@ -89,23 +120,63 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
 
 ## 3. Write the report
 
-Draft it for the user, in a file (e.g. `scale-bug-report.md`) or the conversation:
+Collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
+build, e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with
+the SCALE package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or
+user name. If it says the SCALE version is unknown, ask the user for it.
 
-- One-line summary, and whether it's confirmed or suspected.
-- Environment: SCALE version (`nvcc --version`), GPU and architecture (`amdgpu-arch`, `scaleinfo`), OS and kernel,
-  host compiler.
-- Exact build and run commands for the reproducer, expected output, actual output (errors verbatim). For
-  performance bugs: the time per operation with SCALE and with the reference toolchain on the same GPU, and the GPU's
-  relevant peak (bandwidth or throughput).
-- What was ruled out (step 1) and how the reference toolchain behaved.
-- For GPU crashes, mention that more detail can be collected with `REDSCALE_CRASH_REPORT_DETAILED=1` (trap handler
+Make reporting effortless: give the user **one self-contained markdown block they can copy and paste** as-is into a
+GitHub issue, Discord or an email, and also save it as `scale-bug-report.md` next to the reproducer. Put the
+reproducer source inside the block when it's short (under ~150 lines); otherwise say "attached" and keep the file
+next to the report. Use four backticks for the outer fence so the code blocks inside survive copying:
+
+````markdown
+## <one-line summary> (<confirmed | suspected> SCALE <bug | performance issue | missing API>)
+
+### What happens
+<expected vs actual, error messages verbatim; for performance: time per operation with SCALE and with the reference
+on the same GPU, and the GPU's relevant peak>
+
+### Reproducer
+```cuda
+<minimal standalone source>
+```
+
+Build and run:
+```sh
+<exact commands>
+```
+
+Output with SCALE:
+```
+<verbatim>
+```
+
+Output with <reference toolchain and GPU>:
+```
+<verbatim, or "not available">
+```
+
+### What was ruled out
+<undefined behaviour, warp-size assumptions, unequal comparison, measurement artefacts, ... and how>
+
+<scale-bug-info output>
+
+---
+*This report was drafted with an AI assistant (Claude Code with the scaleprof plugin). The reproducer and outputs
+above were run on the reporter's machine; the analysis may contain mistakes.*
+````
+
+- Keep the AI disclaimer at the end of the block; don't remove or reword it to sound human-written.
+- For GPU crashes, add a note on the extra detail available with `REDSCALE_CRASH_REPORT_DETAILED=1` (trap handler
   details: registers and some symbol names) or `REDSCALE_CRASH_DUMP=<file>` (writes the crashing kernel's machine
   code, i.e. part of the user's compiled program). Explain what each shares; the user decides whether to include it.
-- Attach the reproducer source.
+- Only verbatim outputs that were actually produced go in the block. Nothing from the user's own code, paths or data
+  unless the user agrees.
 
-Where to send it (from SCALE's "Report a bug" page): GitHub issues at
-https://github.com/spectral-compute/scale-validation/issues, Discord https://discord.gg/KNpgGbTc38, or
-hello@spectralcompute.co.uk.
+After the block, tell the user where to send it (from SCALE's "Report a bug" page): GitHub issues at
+https://github.com/spectral-compute/scale-validation/issues (paste the block as the issue body), Discord
+https://discord.gg/KNpgGbTc38, or hello@spectralcompute.co.uk.
 
 **Never submit anything yourself**: no issue creation, no uploads, no emails. Show the user the report and the
 reproducer, check with them that nothing confidential is in it, and let them send it.

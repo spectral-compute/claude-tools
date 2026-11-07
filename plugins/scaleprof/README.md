@@ -41,12 +41,14 @@ conversation. Claude uses it for big investigations.
 
 ## Commands
 
-The plugin puts two helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
+The plugin puts three helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
 
 - `scaleprof-query <trace> <section>...`: tested SQL queries over a trace (kernels, GPU idle time and gaps, what the
   host did during gaps, blocking calls, launch latency, copies, NVTX breakdown, counters, ...). No arguments lists
   them.
 - `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
+- `scale-bug-info [--full]`: the environment details a SCALE bug report needs (versions, OS, driver, GPUs, relevant
+  environment variables), as markdown, with no hostname or user name.
 
 ## Related
 

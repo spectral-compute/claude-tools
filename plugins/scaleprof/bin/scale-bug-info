@@ -1,0 +1,82 @@
+#!/bin/sh
+# Print the environment details a SCALE bug report needs, as markdown.
+#   scale-bug-info [--full]     --full adds every GPU property from scaleinfo
+# Run it in the same environment as the failing build/run (e.g. with scaleenv active). It collects no hostname, user
+# name or file contents, and replaces $HOME with ~; check the output before sharing it anyway.
+
+full=0
+[ "$1" = "--full" ] && full=1
+
+redact() {
+    if [ -n "$HOME" ]; then sed "s#$HOME#~#g"; else cat; fi
+}
+
+run() {
+    # First lines of a command's output, or nothing if it's unavailable or hangs.
+    command -v "$1" >/dev/null 2>&1 || return 1
+    timeout 20 "$@" 2>/dev/null
+}
+
+item() {
+    printf -- '- **%s**: %s\n' "$1" "${2:-unknown}"
+}
+
+scale_version() {
+    v=$(run dpkg-query -W -f '${Package} ${Version}\n' 'scale*' | head -3 | paste -sd ';' -)
+    [ -n "$v" ] || v=$(run rpm -qa 'scale*' | head -3 | paste -sd ';' -)
+    echo "${v:-not from a package; please fill in}"
+}
+
+nvcc_path=$(command -v nvcc 2>/dev/null)
+nvcc_kind="not found (run this with scaleenv active)"
+if [ -n "$nvcc_path" ]; then
+    if run nvcc --version | grep -q 'SCALE compiler'; then
+        nvcc_kind="SCALE, $(run nvcc --version | grep -m1 '^clang version')"
+    else
+        nvcc_kind="NVIDIA, $(run nvcc --version | grep -m1 'release')"
+    fi
+    nvcc_kind="$nvcc_kind ($nvcc_path)"
+fi
+
+nvidia_gpus() {
+    out=$(run nvidia-smi --query-gpu=name,driver_version --format=csv,noheader) || {
+        command -v nvidia-smi >/dev/null 2>&1 && echo "nvidia-smi failed" || echo "none found"
+        return
+    }
+    echo "$out" | paste -sd ';' -
+}
+
+{
+echo "### Environment"
+echo
+item "SCALE package" "$(scale_version)"
+item "nvcc" "$nvcc_kind"
+item "scaleprof" "$(command -v scaleprof || echo 'not found')"
+# shellcheck source=/dev/null
+item "OS" "$(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME")"
+item "Linux kernel" "$(uname -r)"
+item "CPU" "$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2- | sed 's/^ *//')"
+item "amdgpu driver" "$(cat /sys/module/amdgpu/version 2>/dev/null || echo 'not loaded')"
+item "/dev/kfd" "$(if [ -r /dev/kfd ] && [ -w /dev/kfd ]; then echo 'read/write OK'; elif [ -e /dev/kfd ]; then echo 'present, not accessible'; else echo 'missing'; fi)"
+item "AMD GPU targets" "$(run amdgpu-arch | sort | uniq -c | awk '{printf "%s%sx %s", sep, $1, $2; sep=", "}')"
+item "NVIDIA GPUs" "$(nvidia_gpus)"
+item "Host C++ compiler" "$(run c++ --version | head -1)"
+item "CMake" "$(run cmake --version | head -1)"
+
+envs=$(env | grep -E '^(SCALE_|REDSCALE_|CUDA_VISIBLE_DEVICES|HIP_VISIBLE_DEVICES|ROCR_VISIBLE_DEVICES|NVCC_APPEND_FLAGS|NVCC_PREPEND_FLAGS|CUDA_PATH|CUDA_HOME|CUDAToolkit_ROOT)=' | sort)
+echo
+echo "Relevant environment variables:"
+echo
+if [ -n "$envs" ]; then echo "$envs" | sed 's/^/    /'; else echo "    (none set)"; fi
+
+if command -v scaleinfo >/dev/null 2>&1; then
+    echo
+    echo "GPUs as SCALE sees them (\`scaleinfo\`):"
+    echo
+    if [ "$full" = 1 ]; then
+        run scaleinfo | sed 's/^/    /'
+    else
+        run scaleinfo | grep -E '^(Found|Device)' | sed 's/^/    /'
+    fi
+fi
+} | redact
