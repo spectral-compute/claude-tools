@@ -21,6 +21,9 @@ bug.
 Check `scale-project-notes show` for SCALE bugs already reported or drafted for this project, and add new ones
 there (see `scale-core:project-notes`).
 
+If the cause isn't known yet (a crash, hang or wrong result in a larger program), debug it first with `scale:debug`
+(from the `scale` plugin, if installed) and come back once it's narrowed down.
+
 ## 0. Is SCALE involved at all?
 
 **Report** (after the checks in step 1):

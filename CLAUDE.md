@@ -7,9 +7,9 @@ A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, name `scale
 | Plugin | Contents | Depends on |
 |---|---|---|
 | `scale-core` | skills environment, report-bug, licensing, project-notes; agent scale-repro; `bin/scale-{locate,project-notes,nix-detect,bug-info}` | – |
-| `scaleprof` | skills profile, analyze, compare, query, counters, setup, view, report; agent scaleprof-analyst; `bin/scaleprof-{query,compare}` | scale-core |
+| `scaleprof` | skills profile, analyze, compare, query, regression, counters, setup, view, report; agent scaleprof-analyst; `bin/scaleprof-{query,compare}` | scale-core |
 | `scale-lsp` | skill configure; `.lsp.json` + `bin/scale-clangd`; SessionStart hook warning about a duplicate scale-lsp | scale-core |
-| `scale` | skills porting, optimize, scale-tuning, cross-compare, improve, try-repo | scale-core, scaleprof, scale-lsp |
+| `scale` | skills porting, debug, cmake, optimize, scale-tuning, cross-compare, improve, try-repo | scale-core, scaleprof, scale-lsp |
 | `scale-all` | nothing of its own | all of the above |
 
 ## Installing for a user

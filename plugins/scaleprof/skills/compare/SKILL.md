@@ -59,5 +59,7 @@ compare them; `scaleprof summary` on both profiles also works.
   iterations is unchanged, so the loop is now copy-bound").
 - Kernels that appear or disappear (`new` / `gone`) usually mean renamed, fused or split kernels; match them up.
 
+To find which commit or SCALE version made it slower, use `scaleprof:regression`.
+
 Report: verdict (faster / slower / no measurable change, by how much), the evidence table, caveats about fairness and
 noise, and what to look at next.

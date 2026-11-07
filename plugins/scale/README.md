@@ -20,6 +20,8 @@ Claude uses these automatically when they fit the conversation; you can also run
 | Skill | What it does |
 |---|---|
 | `/scale:porting [project or problem]` | Get a CUDA project building, correct and fast with SCALE on AMD |
+| `/scale:debug [program or symptom]` | Track down crashes, hangs and wrong results on AMD, then fix the program or report a SCALE bug |
+| `/scale:cmake [project or problem]` | Configure and fix CMake builds with SCALE |
 | `/scale:optimize [file, kernel or goal]` | Speed up CUDA code: one change at a time, correctness-checked and measured, with a catalogue of techniques by bottleneck |
 | `/scale:scale-tuning [file or question]` | SCALE/AMD specifics: fast-math and strict-aliasing flags, warp size 32/64, compute-capability checks, SCALE extensions, managed memory, error checking |
 

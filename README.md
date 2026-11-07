@@ -22,11 +22,14 @@ Claude uses most of them on its own when they fit; all can also be run with `/<p
 | `scaleprof:analyze` | Work out why a program is slow from a profile or trace |
 | `scaleprof:compare` | Compare two runs: did a change help, and where |
 | `scaleprof:query` | Answer questions from a trace with SQL (Perfetto's `trace_processor`) |
+| `scaleprof:regression` | Find which commit or SCALE version made a program slower (on request) |
 | `scaleprof:counters` | Hardware counters for chosen kernels (on request) |
 | `scaleprof:setup` | Check the environment for profiling; install `trace_processor` (on request) |
 | `scaleprof:view` | Open a trace in the Perfetto UI (on request) |
 | `scaleprof:report` | Save an investigation as a markdown report (on request) |
 | `scale:porting` | Get a CUDA project building, correct and fast with SCALE |
+| `scale:debug` | Track down crashes, hangs and wrong results on AMD |
+| `scale:cmake` | Build CMake projects with SCALE |
 | `scale:optimize` | Speed up CUDA code one measured, correctness-checked change at a time |
 | `scale:scale-tuning` | SCALE/AMD specifics: compiler flags, warp size, extensions, managed memory |
 | `scale:cross-compare` | Compare NVIDIA CUDA, SCALE and HIP builds of a project (on request) |

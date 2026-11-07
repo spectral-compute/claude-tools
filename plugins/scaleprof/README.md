@@ -33,6 +33,7 @@ outward-facing steps:
 
 | Skill | What it does |
 |---|---|
+| `/scaleprof:regression <good> <bad> [benchmark]` | Bisect commits or SCALE versions to find what made a program slower |
 | `/scaleprof:setup` | Check SCALE, scaleprof and the GPU; install Perfetto's `trace_processor` into `~/.local` if missing |
 | `/scaleprof:counters <kernel-regex> <program> [args]` | Collect hardware counters for chosen kernels (serializes them and can fix GPU clocks for all users) |
 | `/scaleprof:view <trace>` | Open a trace in the Perfetto UI, including over SSH |

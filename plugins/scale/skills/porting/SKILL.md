@@ -24,6 +24,8 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 
 ## 1. Build
 
+CMake projects: see `scale:cmake` for configuring, architectures and stale build directories.
+
 ```sh
 source /opt/scale/bin/scaleenv gfx1100      # <install>/bin/scaleenv <AMD target>; `amdgpu-arch` prints the target
 nvcc --version                              # must report SCALE, not NVIDIA
@@ -100,6 +102,7 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.co.uk for an edition
   that covers the GPU, and stop work that needs that GPU.
 - Warp-size assumptions are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
+- Crashes, hangs or wrong results: debug them with `scale:debug`.
 - Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scale-core:report-bug`
   lists how to tell a SCALE bug from undefined behaviour that NVIDIA happens to tolerate.
 
