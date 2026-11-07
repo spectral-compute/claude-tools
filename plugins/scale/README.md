@@ -1,6 +1,6 @@
 # scale plugin for Claude Code
 
-> Part of the experimental [SCALE closed-loop development and profiling marketplace](../../README.md).
+> Part of the experimental [SCALE Claude Plugins](../../README.md) marketplace for closed-loop development and profiling.
 
 Teaches Claude to port, optimize and compare CUDA programs on AMD GPUs with [SCALE](https://docs.scale-lang.com),
 and to report SCALE bugs properly. Installing it also installs `scaleprof` (the profiling skills) and `scale-lsp`

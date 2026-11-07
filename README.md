@@ -1,4 +1,4 @@
-# SCALE closed-loop development and profiling for Claude Code (experimental)
+# SCALE Claude Plugins
 
 An experimental Claude Code marketplace for closed-loop CUDA development with [SCALE](https://docs.scale-lang.com):
 Claude builds, checks, profiles, optimizes and re-measures your code on AMD GPUs, and turns SCALE problems it finds

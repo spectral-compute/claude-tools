@@ -1,6 +1,6 @@
 # scale-core plugin for Claude Code
 
-> Part of the experimental [SCALE closed-loop development and profiling marketplace](../../README.md).
+> Part of the experimental [SCALE Claude Plugins](../../README.md) marketplace for closed-loop development and profiling.
 
 Shared base for the [SCALE](https://docs.scale-lang.com) plugins; installed automatically with `scale`, `scaleprof`,
 `scale-lsp` and `scale-all`.
