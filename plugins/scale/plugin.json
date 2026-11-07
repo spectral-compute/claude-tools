@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "scale",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "description": "Port, optimize and compare CUDA programs on AMD GPUs with SCALE: porting help, SCALE-specific tuning, measured optimization loops, CUDA/SCALE/HIP cross-checks, autonomous improve and try-a-repo workflows, and SCALE bug reports with minimal reproducers. Includes scaleprof.",
   "author": {
     "name": "Spectral Compute"

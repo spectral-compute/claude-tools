@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "scale-all",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "description": "Everything for SCALE in Claude Code: installs the scale, scaleprof, scale-lsp and scale-core plugins.",
   "author": {
     "name": "Spectral Compute"

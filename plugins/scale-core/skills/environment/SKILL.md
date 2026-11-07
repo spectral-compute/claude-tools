@@ -54,6 +54,9 @@ scale-locate      # active scaleenv, SCALE installs and their builds, edition, w
 
 ## scaleprof, never the legacy profiler
 
+`scaleprof` is very recent, so many SCALE installs, including recent releases, don't have it yet. Expect that case
+and handle it as below rather than treating it as a broken install.
+
 - Profile only with a `scaleprof` that `scale-locate` lists as usable, from the program's install. If that install
   lacks it but another has it, rebuild the program with that install in a separate build directory and say so.
 - **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE`
