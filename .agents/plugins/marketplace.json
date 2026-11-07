@@ -1,0 +1,56 @@
+{
+  "name": "scale",
+  "interface": {
+    "displayName": "SCALE plugins"
+  },
+  "plugins": [
+    {
+      "name": "scale",
+      "source": {
+        "source": "local",
+        "path": "./plugins/scale"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "scaleprof",
+      "source": {
+        "source": "local",
+        "path": "./plugins/scaleprof"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "scale-lsp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/scale-lsp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "scale-core",
+      "source": {
+        "source": "local",
+        "path": "./plugins/scale-core"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Generate the other harnesses' manifests from each plugin's .claude-plugin/plugin.json (the source of truth):
+plugins/<p>/plugin.json (portable Agent Plugins format, read by Codex), plugins/<p>/gemini-extension.json, and
+.agents/plugins/marketplace.json (Codex's repo marketplace).
+
+usage: scripts/sync-manifests
+"""
+import glob
+import json
+import os
+
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+
+def write(path, data):
+    with open(path, "w") as f:
+        f.write(json.dumps(data, indent=2) + "\n")
+
+
+claude_marketplace = json.load(open(".claude-plugin/marketplace.json"))
+entries = []
+for entry in claude_marketplace["plugins"]:
+    plugin = entry["source"].removeprefix("./")
+    manifest = json.load(open(f"{plugin}/.claude-plugin/plugin.json"))
+    portable = {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"}
+    for key in ("name", "version", "description", "author", "homepage", "license", "keywords"):
+        if key in manifest:
+            portable[key] = manifest[key]
+    write(f"{plugin}/plugin.json", portable)
+    write(f"{plugin}/gemini-extension.json",
+          {k: manifest[k] for k in ("name", "version", "description")})
+    # Codex has no plugin dependencies, so the umbrella plugin (no content of its own) isn't offered there.
+    if os.path.isdir(f"{plugin}/skills"):
+        entries.append({
+            "name": manifest["name"],
+            "source": {"source": "local", "path": entry["source"]},
+            "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+            "category": "Developer Tools",
+        })
+write(".agents/plugins/marketplace.json", {
+    "name": claude_marketplace["name"],
+    "interface": {"displayName": "SCALE plugins"},
+    "plugins": entries,
+})

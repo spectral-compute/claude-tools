@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "scale-lsp",
+  "version": "0.23.0",
+  "description": "SCALE's clangd language server for CUDA in Claude Code: go-to-definition, references, hover and diagnostics, including inside inline PTX.",
+  "author": {
+    "name": "Spectral Compute",
+    "url": "https://spectralcompute.co.uk"
+  },
+  "homepage": "https://scale-lang.com",
+  "license": "MIT",
+  "keywords": [
+    "cuda",
+    "clangd",
+    "scale",
+    "ptx",
+    "gpu",
+    "amd",
+    "rocm"
+  ]
+}

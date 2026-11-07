@@ -53,6 +53,15 @@ for name, ds in deps.items():
         problems.append(f"{name} isn't listed in marketplace.json")
     problems += [f"{name}: dependency {d} isn't in the marketplace" for d in ds if d not in listed]
 
+# Other harnesses' manifests are generated from .claude-plugin/plugin.json and must be up to date.
+generated = sorted(glob.glob("plugins/*/plugin.json") + glob.glob("plugins/*/gemini-extension.json")) \
+    + [".agents/plugins/marketplace.json"]
+before = {p: open(p).read() if os.path.exists(p) else None for p in generated}
+subprocess.run(["scripts/sync-manifests"], check=True)
+stale = [p for p in generated if before[p] != open(p).read()]
+if stale:
+    problems.append("generated manifests were out of date (now regenerated, commit them): " + ", ".join(stale))
+
 for target in ["."] + [f"plugins/{n}" for n in sorted(manifests)]:
     out = subprocess.run(["claude", "plugin", "validate", target], capture_output=True, text=True)
     text = out.stdout + out.stderr

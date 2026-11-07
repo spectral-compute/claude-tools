@@ -1,5 +1,7 @@
 # SCALE Claude Plugins
 
+(`AGENTS.md` and `GEMINI.md` are symlinks to this file; edit `CLAUDE.md`.)
+
 A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, name `scale`) with five plugins in `plugins/`:
 
 | Plugin | Contents | Depends on |
@@ -41,6 +43,11 @@ without touching the user's config, use a throwaway config dir: `CLAUDE_CONFIG_D
 - Skills act autonomously and only ask before destructive or outward-facing steps; they keep command output small.
 - Content is for public SCALE users: only what's in SCALE's public docs or observable from a public release. No
   internal implementation details, unreleased or WIP features, or known-bug lists.
+- Other harnesses: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` are the source of truth.
+  `scripts/sync-manifests` generates each plugin's portable `plugin.json` (Agent Plugins format, read by Codex), its
+  `gemini-extension.json`, and `.agents/plugins/marketplace.json` (Codex); `scripts/check` regenerates them and fails
+  if they were stale. Don't edit the generated files by hand. Skills stay Claude Code-first; other harnesses may not
+  substitute `${CLAUDE_SKILL_DIR}`/`$ARGUMENTS`, put plugin `bin/` on PATH, or support plugin dependencies.
 - `scale-lsp` is an adapted copy of the plugin in spectral-compute/claude-tools; keep its `.lsp.json` command pointing
   at `bin/scale-clangd`.
 - The README stays short and modest: experimental, written by Claude, not human-reviewed.

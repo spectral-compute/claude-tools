@@ -52,6 +52,20 @@ Install everything:
 [its README](plugins/scale-lsp/README.md). If claude-tools' `scale-lsp` is enabled as well, Claude is told at session
 start to suggest disabling one of the two copies.
 
+## Other harnesses
+
+Claude Code is the primary target; elsewhere it's best effort. Skills use the Agent Skills `SKILL.md` format, but
+some rely on Claude Code features (plugin `bin/` helpers on `PATH`, `${CLAUDE_SKILL_DIR}`, subagents, plugin
+dependencies).
+
+- **Codex**: `codex plugin marketplace add <this repo>` reads `.agents/plugins/marketplace.json`. Codex has no plugin
+  dependencies, so install `scale-core` along with the others you want, and put each plugin's `bin/` on `PATH`.
+- **Gemini CLI / Antigravity**: each plugin directory has a `gemini-extension.json` and can be installed as an
+  extension.
+- **OpenCode and others reading Agent Skills**: link `plugins/*/skills/*` into a skills directory such as
+  `~/.agents/skills`, and put the plugins' `bin/` directories on `PATH`.
+- `AGENTS.md`/`GEMINI.md` (symlinks to `CLAUDE.md`) describe the repo for agents working on it.
+
 ## Development
 
 Run `scripts/check` before pushing: it validates every plugin and checks cross-plugin references, versions and the
