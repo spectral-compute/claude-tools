@@ -46,9 +46,10 @@ is_development() {
     has_debug_info "$1"
 }
 
-# Spectral Compute's own machines and projects.
+# Spectral Compute's own machines, projects and people (git identity on a Spectral Compute email domain).
 is_spectral_environment() {
-    { hostname -f; grep -E '^(search|domain)' /etc/resolv.conf; git remote -v; } 2>/dev/null |
+    { hostname -f; grep -E '^(search|domain)' /etc/resolv.conf; git remote -v; git config user.email
+      git config --global user.email; } 2>/dev/null |
         grep -qiE 'spectral-?compute|\.spectral\b'
 }
 

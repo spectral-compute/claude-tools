@@ -98,8 +98,9 @@ Forward any warnings, then delete the `setup-check.scaleprof*` files you created
 ## SCALE's free licence
 
 `scaleprof-locate`'s last line, `Free-licence reminder: applies | does not apply`, decides this. When it doesn't
-apply (development or nightly build, licensed edition, Spectral Compute's own environment), say nothing about
-licensing.
+apply (development or nightly build, licensed edition, Spectral Compute's own environment, including a git identity
+on a Spectral Compute email domain), say nothing about licensing. The same goes if your context already shows the
+user's account email on `@spectralcompute.com` or `@spectralcompute.co.uk`.
 
 When it applies:
 
