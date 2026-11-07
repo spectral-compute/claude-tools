@@ -1,6 +1,6 @@
 {
   "name": "scale",
-  "description": "Claude Code plugins for SCALE by Spectral Compute",
+  "description": "Experimental closed-loop CUDA development and profiling with SCALE for Claude Code",
   "owner": {
     "name": "Spectral Compute"
   },
