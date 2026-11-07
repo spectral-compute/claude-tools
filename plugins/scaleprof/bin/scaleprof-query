@@ -1,12 +1,12 @@
 #!/bin/sh
-# Run named sections of the scaleprof skill's queries.sql with Perfetto's trace_processor.
+# Run named sections of the query skill's queries.sql with Perfetto's trace_processor.
 #   scaleprof-query                          list the sections
 #   scaleprof-query <trace> <section>...     run sections against a .json or .json.gz trace
 #   scaleprof-query <session> <section>...   run them against a session started with
 #                                            `trace_processor server unix --name <session> --daemonize <trace>`
 # Set TRACE_PROCESSOR to use a trace_processor that isn't on PATH.
 set -e
-queries=$(dirname "$0")/../skills/scaleprof/queries.sql
+queries=$(dirname "$0")/../skills/query/queries.sql
 tp=${TRACE_PROCESSOR:-trace_processor}
 if [ $# -lt 2 ]; then
     sed -n 's/^-- @ \([a-z-]*\): /\1: /p' "$queries"

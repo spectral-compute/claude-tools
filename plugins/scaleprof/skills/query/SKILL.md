@@ -1,4 +1,12 @@
+---
+name: query
+description: Query scaleprof traces (.json/.json.gz) with SQL using Perfetto's trace_processor, including the trace layout (tables, categories, args, flows, counter tracks) and tested queries. Use whenever you need numbers from a scaleprof trace beyond what `scaleprof summary` prints, or write ad-hoc PerfettoSQL against one.
+argument-hint: "<trace> [question]"
+---
+
 # Querying scaleprof traces with Perfetto's trace_processor
+
+If arguments were given: `$ARGUMENTS` (a trace, optionally followed by a question to answer from it).
 
 `scaleprof` traces (`.json` or `.json.gz`, Chrome JSON format) can be queried with SQL using Perfetto's
 `trace_processor`, the engine behind the Perfetto UI. Use it instead of reading trace JSON directly: traces get big,
@@ -7,29 +15,13 @@ and SQL gives exact aggregates.
 ## Getting it
 
 ```sh
-command -v trace_processor trace_processor_shell
-ls ~/.local/share/perfetto/prebuilts/ 2>/dev/null     # binaries cached by an earlier download
+command -v trace_processor trace_processor_shell || ls ~/.local/share/perfetto/prebuilts/ 2>/dev/null
 ```
 
-If neither exists, **ask the user before downloading**, then:
-
-```sh
-mkdir -p ~/.local/bin
-curl -fsSLo ~/.local/bin/trace_processor https://get.perfetto.dev/trace_processor
-chmod +x ~/.local/bin/trace_processor
-~/.local/bin/trace_processor --version
-```
-
-- `trace_processor` is Google's official launcher script (needs Python 3). On first run it downloads the native
-  `trace_processor_shell` for the platform, checks its SHA-256, and caches it in `~/.local/share/perfetto/prebuilts/`.
-  Later runs are offline. It doesn't send traces anywhere.
-- If `~/.local/bin` isn't on PATH, call it by full path or set `TRACE_PROCESSOR=~/.local/bin/trace_processor` for
-  `scaleprof-query`.
-- Offline machine: run the launcher once on a connected machine, copy the cached `trace_processor_shell-*` binary
-  across, and use it directly (it takes the same commands).
-- Perfetto's own Claude Code plugin bundles the same launcher, but its GPU workflows use tables (`gpu_slice`,
-  `gpu_track`, `gpu_counter_track`) that JSON traces don't fill; for scaleprof traces use the layout and queries
-  here.
+If it's missing, don't download it unasked: suggest `/scaleprof:setup`, or with the user's agreement follow
+`${CLAUDE_SKILL_DIR}/../setup/SKILL.md`. Set `TRACE_PROCESSOR=<path>` for `scaleprof-query` if it isn't on PATH.
+Perfetto's own GPU workflows use tables (`gpu_slice`, `gpu_track`, `gpu_counter_track`) that JSON traces don't
+fill; for scaleprof traces use the layout and queries here.
 
 ## Using it
 
@@ -100,25 +92,12 @@ SELECT DISTINCT s.category, a.key FROM slice s JOIN args a USING (arg_set_id) OR
   match a stable part: `name GLOB 'gemm*'`.
 - `dur = -1` is a slice that never ended; `dur = 0` is an instant. Exclude both from sums.
 - Divide by `1e3`/`1e6` for µs/ms in the final `SELECT` only, so intermediate arithmetic stays exact.
-- `scaleprof-query` sections are a starting point; copy one into a file and adapt it for follow-up questions, and
+- Tested queries are in `${CLAUDE_SKILL_DIR}/queries.sql`; `scaleprof-query <trace> <section>...` runs them (no
+  arguments lists the sections). They are a starting point; copy one into a file and adapt it for follow-up questions, and
   keep the queries you used so the user can re-run them.
 
 ## Comparing two traces
 
-Run the same query on both and compare, e.g.:
+Use `scaleprof-compare <before> <after>` and the `compare` skill.
 
-```sh
-for t in base after; do trace_processor query --quiet --format csv $t.scaleprof.json.gz \
-  "SELECT name, COUNT(*) n, SUM(dur) total_ns FROM slice WHERE category = 'kernel' GROUP BY name" > $t.kernels.csv; done
-```
-
-Then join the CSVs on the kernel name (in Python or with `join`). Compare like with like: same input, same GPU, no
-counters in either run.
-
-## Viewing in the Perfetto UI
-
-`scaleprof view <trace>` (or `run --view`, `trace --view`) serves the trace on `127.0.0.1:9001` and opens
-`ui.perfetto.dev` in a browser, which loads it from there. The UI runs in the browser and doesn't upload the trace.
-It blocks until Ctrl-C, so give the user the command rather than running it. Over SSH the user must forward the port
-first: `ssh -L 9001:127.0.0.1:9001 <host>`. Useful in the UI: select an area and open the "Flow Events" tab to show or
-hide each kind of arrow; select a slice to see its arguments and the arrows to and from it.
+To look at a trace interactively, the user can run `/scaleprof:view <trace>`.

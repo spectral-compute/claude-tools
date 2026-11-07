@@ -1,10 +1,18 @@
 {
   "name": "scaleprof",
   "description": "Profile CUDA programs running on AMD GPUs with SCALE's scaleprof, query the traces with Perfetto's trace_processor, and find what limits performance.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Spectral Compute"
   },
   "homepage": "https://docs.scale-lang.com/",
-  "keywords": ["scale", "cuda", "amd", "gpu", "profiling", "perfetto"]
+  "keywords": [
+    "scale",
+    "cuda",
+    "amd",
+    "gpu",
+    "profiling",
+    "perfetto"
+  ],
+  "license": "MIT"
 }

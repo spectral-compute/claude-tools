@@ -3,8 +3,8 @@
 Work from the whole program down to single kernels: most time is usually lost in a few places, and the first
 question decides where to look. At each step, write down the measurement before interpreting it.
 
-Run queries with `scaleprof-query <trace> <section>...` (sections are in `queries.sql`). Use a session for many
-queries (see `perfetto.md`).
+Run queries with `scaleprof-query <trace> <section>...` (no arguments lists the sections). For many queries, load
+the trace into a session once (see the `query` skill).
 
 ## Step 0: Is this run worth analysing?
 
@@ -101,8 +101,9 @@ Start with what doesn't need counters (from `summary -I '<kernel>'` or `longest-
 - **Local memory per thread > 0** means register spills or stack arrays in slow memory.
 
 If the launch configuration already explains the time (e.g. a grid far too small for the GPU), say so and skip
-counters. Otherwise collect counters for that kernel (see SKILL.md step 4; never use those runs for timings; ask
-first on shared GPUs). If counters can't be collected, classify from what is known and label the result as
+counters. Otherwise collect counters for that kernel, with the user's agreement: how to do it safely is in
+`${CLAUDE_SKILL_DIR}/../counters/SKILL.md` (the user can also run `/scaleprof:counters`). Never take timings from
+counter runs. If counters can't be collected, classify from what is known and label the result as
 unconfirmed. Then:
 
 1. **Memory traffic.** Achieved bandwidth = (`FETCH_SIZE` + `WRITE_SIZE`) / kernel time, using the duration of the

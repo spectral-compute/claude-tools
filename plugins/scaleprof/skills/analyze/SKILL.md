@@ -1,0 +1,57 @@
+---
+name: analyze
+description: Find out why a CUDA program running on SCALE/AMD is slow from a scaleprof profile or trace, and what to change. Use when the user asks why a program or kernel is slow, whether it is GPU- or host-bound, memory- or compute-bound, what limits occupancy, why the GPU is idle, or what to optimize; or has a `.scaleprof` profile or scaleprof `.json`/`.json.gz` trace to interpret.
+argument-hint: "[profile.scaleprof | trace.json.gz]"
+---
+
+# Analysing scaleprof data
+
+If arguments were given, analyse: `$ARGUMENTS`. Otherwise use the profile/trace from this conversation, or record
+one first with the `profile` skill.
+
+Read `${CLAUDE_SKILL_DIR}/method.md` and follow it: it goes from whole-program questions (is the GPU even busy?)
+down to single kernels, with the evidence for each pattern and the usual fix. Most checks are SQL queries on the
+trace, run with `scaleprof-query <trace> <section>...` (on PATH with this plugin; no arguments lists the sections).
+For ad-hoc SQL, the trace layout and `trace_processor` usage are in the `query` skill. If there's only a profile,
+make a trace: `scaleprof trace -o base.json.gz base.scaleprof`.
+
+For a big trace or an investigation spanning several runs, consider delegating the query work to the
+`scaleprof-analyst` agent so the raw query output stays out of the conversation.
+
+## Rules
+
+- **Forward tool warnings** (`warning:`, `error:`, `note:`) to the user with what they mean for the conclusions.
+- **Every claim cites a number from this data** and the command or query that produced it. Label hypotheses as
+  hypotheses, with what would confirm them.
+- **Don't mix runs**: timings from counter runs, other inputs or other GPUs aren't comparable.
+- **Hardware counters change how the program runs** (counted kernels run alone, clocks may be fixed GPU-wide). Ask
+  the user before collecting them, or suggest `/scaleprof:counters <kernel-regex> <program>`. If they agree here,
+  the commands are in `method.md`, step 4.
+- **Keep traces local**: no uploads, no share links.
+
+## Reading timings correctly
+
+- Kernel and copy times are measured on the GPU, API times on the host. Arrows in the trace (`flow` table) connect
+  each API call to the work it enqueued, and work to what it waited for.
+- `cudaLaunchKernel` normally takes a few µs. When the GPU falls behind, launches wait for queue space and take as
+  long as the work ahead of them: long launches usually mean a busy GPU, not slow launches.
+- Calls in the `sync` category blocked waiting for the GPU (`cudaStreamSynchronize`, `cudaMemcpy`, ...); their time
+  is GPU work they waited for, not host overhead. A `cudaMemcpyAsync` from pageable memory blocks too.
+- The program's first API call includes initialization, and the first launch of each kernel is often much slower.
+  Exclude both from steady-state numbers.
+- Concurrent streams compete for the GPU, so a kernel can be slower in the program than alone.
+- GPU clocks in the trace metadata are a snapshot from program start (often idle clocks), not the clocks during the
+  run.
+
+## Reporting
+
+A quick question gets the numbers and the command that produced them. An investigation ends with:
+
+1. **Verdict**: what limits performance, with the measurements that show it.
+2. **Evidence**: key numbers (share of GPU time, idle %, bandwidth vs peak, occupancy and its limiter, ...), each
+   with its source command/query.
+3. **Recommendation**: the concrete change, ranked by expected gain, with estimates where the data allows.
+4. **Caveats**: tool warnings, run-to-run spread, what wasn't measured, unconfirmed hypotheses.
+5. **How to confirm**: the experiment to run next (usually: make the change, re-profile, `/scaleprof:compare`).
+
+After a multi-step investigation, mention that `/scaleprof:report` saves it as a re-runnable markdown report.
