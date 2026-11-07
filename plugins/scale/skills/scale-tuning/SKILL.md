@@ -12,7 +12,7 @@ NVIDIA usually runs well, but some assumptions don't carry over. Topic: `$ARGUME
 This describes SCALE as a user sees it in public releases. When the work is on SCALE's own source, that source
 and its documentation take precedence over anything here, which may lag behind.
 
-Always measure (the `scaleprof:profile` / `scaleprof:analyze` skills) before and after; follow the loop in the
+Always measure (the `scale:profile` / `scale:analyze` skills) before and after; follow the loop in the
 `scale:optimize` skill. Keep changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guard
 SCALE-only code with `#ifdef __REDSCALE__`.
 
@@ -83,7 +83,7 @@ on AMD than on NVIDIA. Measure with and without `SCALE_AMD_XNACK=1`: it doesn't 
 ## Checking correctness on SCALE
 
 The environment variables below are SCALE runtime features, so they only work for SCALE on AMD (on NVIDIA,
-SCALE-built programs use NVIDIA's runtime; see `scale-core:environment`).
+SCALE-built programs use NVIDIA's runtime; see `scale:environment`).
 
 - `SCALE_EXCEPTIONS=1 ./app`: every CUDA API error throws a descriptive exception (`=2` prints it and continues), so
   ignored error codes surface. Use it after every change that touches API calls.
@@ -96,10 +96,10 @@ SCALE-built programs use NVIDIA's runtime; see `scale-core:environment`).
 ## When SCALE itself misbehaves
 
 Compiler crashes, valid code rejected, missing APIs, results or crashes that differ from NVIDIA CUDA after ruling out
-the program's own undefined behaviour: follow the `scale-core:report-bug` skill.
+the program's own undefined behaviour: follow the `scale:report-bug` skill.
 
 ## Code intelligence
 
 This plugin installs `scale-lsp`, SCALE's clangd language server: go-to-definition, references, hover and SCALE
 compiler diagnostics (including inside inline PTX) for `.cu` files. Use it while editing CUDA code. If the project has
-no `.clangd` yet, set it up with the `scale-lsp:configure` skill.
+no `.clangd` yet, set it up with the `scale-lsp:configure` (from the `scale-lsp` plugin, if installed) skill.

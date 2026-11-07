@@ -13,12 +13,12 @@ argument-hint: "[toolchains to compare, e.g. scale-amd hip]"
 Requested comparison: `$ARGUMENTS`. If unspecified, compare every configuration available on this machine (below),
 with the project's own benchmark or tests, and say which.
 
-**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale-core:environment`). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
-the user (update instructions in `scale-core:environment`).
+the user (update instructions in `scale:environment`).
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
-`scale-core:project-notes`).
+`scale:project-notes`).
 
 ## The configurations
 
@@ -26,12 +26,12 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 |---|---|---|---|
 | `cuda` | NVIDIA's `nvcc` (no scaleenv) | NVIDIA GPU | `nsys` |
 | `scale-nv` | `source <scale>/bin/scaleenv sm_XX`, SCALE's `nvcc` with NVIDIA's runtime | NVIDIA GPU | `nsys` |
-| `scale-amd` | `source <scale>/bin/scaleenv gfxXXXX` | AMD GPU | `scaleprof` (`scaleprof:profile` skill) |
+| `scale-amd` | `source <scale>/bin/scaleenv gfxXXXX` | AMD GPU | `scaleprof` (`scale:profile` skill) |
 | `hip` | the project's HIP port or backend (`hipcc`, or `hipify-perl`/`hipify-clang` output) | AMD GPU | `rocprofv3` |
 
 Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc rocprofv3 nsys`, SCALE in
 (`scale-locate` finds it). Don't install toolchains system-wide; use only what's there, or
-`nix shell` for missing tools when nix is available (see `scale-core:environment`, "Nix").
+`nix shell` for missing tools when nix is available (see `scale:environment`, "Nix").
 
 **Which comparisons are fair:**
 
@@ -59,19 +59,19 @@ Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc
 - If the NVIDIA reference doesn't compile because the code relies on something SCALE accepts (see
   `scale:porting`, step 3), make the smallest portable fix (in a branch or copy) and note it.
 - Long builds and runs: in the background with a log, and program runs bounded with `timeout` (as in
-  `scale-core:environment`, "Running commands").
+  `scale:environment`, "Running commands").
 - Same build type and flags everywhere (e.g. Release, same `-O`), except what the toolchain requires. Record the
   exact commands.
 - Collect warnings and errors per configuration and compare: SCALE's diagnostics are stricter and often find real
   bugs (warp-mask truncation, implicit conversions) that the others accept; report those to the user.
 - If a configuration fails to build valid code, or with "No such function", that's a SCALE gap or bug for
-  `scale-*`: follow `scale-core:report-bug`.
+  `scale-*`: follow `scale:report-bug`.
 
 ## 2. Correctness first
 
 Run the same tests/inputs on every configuration and compare outputs (exact for integers, the project's tolerance for
 floating point). Don't compare the performance of a configuration that gives wrong results. Disagreements: work out
-which configuration is wrong; if it's SCALE and the cause is confirmed, `scale-core:report-bug`.
+which configuration is wrong; if it's SCALE and the cause is confirmed, `scale:report-bug`.
 
 ## 3. Performance
 
@@ -89,14 +89,14 @@ which configuration is wrong; if it's SCALE and the cause is confirmed, `scale-c
     without profilers.
 - Match kernels across configurations by name (demangled; HIP and CUDA builds usually keep the same kernel names).
   Present one table: kernel, launches and total time per configuration, ratio.
-- Explain the big differences with the `scaleprof:analyze` method (memory-, compute- or latency-bound on each GPU,
+- Explain the big differences with the `scale:analyze` method (memory-, compute- or latency-bound on each GPU,
   occupancy, launch overhead). A kernel, copy or API call about 2x or more slower with `scale-amd` than with `hip` on
-  the same GPU, or with `scale-nv` than `cuda`, is a probable SCALE performance bug: follow `scale-core:report-bug`
+  the same GPU, or with `scale-nv` than `cuda`, is a probable SCALE performance bug: follow `scale:report-bug`
   (it lists what to rule out first) and make sure it gets reported.
 
 ## Report
 
-If `scale-locate` says the free-licence reminder applies, load the `scale-core:licensing` skill for the
+If `scale-locate` says the free-licence reminder applies, load the `scale:licensing` skill for the
 one optional note at the end; otherwise don't mention licensing.
 
 1. Configurations: toolchain versions, GPUs, exact build and run commands.
@@ -105,7 +105,7 @@ one optional note at the end; otherwise don't mention licensing.
 4. Performance: end-to-end median and spread per configuration; per-kernel table; which comparisons are
    like-for-like and which compare different hardware.
 5. **Where each configuration wins**: see below.
-6. Findings and next steps (optimizations via `scale:optimize`/`scale:scale-tuning`, bugs via `scale-core:report-bug`).
+6. Findings and next steps (optimizations via `scale:optimize`/`scale:scale-tuning`, bugs via `scale:report-bug`).
 
 ### Where each configuration wins
 
@@ -115,4 +115,4 @@ toolchain's diagnostics or runtime checks found that others missed, confirmed in
 configuration needed in this comparison; and features or library calls that worked in one and not another. No wins
 from runs that failed correctness, from unequal settings or within noise, and no extrapolation beyond the code and
 GPUs tested. Where SCALE loses, say so and why if the data shows it (then `scale:optimize`,
-`scale:scale-tuning`, or a performance report via `scale-core:report-bug`).
+`scale:scale-tuning`, or a performance report via `scale:report-bug`).

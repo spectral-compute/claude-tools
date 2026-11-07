@@ -1,0 +1,50 @@
+#!/bin/sh
+# Run named sections of the query skill's queries.sql with Perfetto's trace_processor.
+#   scaleprof-query                          list the sections
+#   scaleprof-query <trace> <section>...     run sections against a .json or .json.gz trace
+#   scaleprof-query <session> <section>...   run them against a session started with
+#                                            `trace_processor server unix --name <session> --daemonize <trace>`
+# Set TRACE_PROCESSOR to use a trace_processor that isn't on PATH. Results over SCALEPROF_QUERY_MAX_ROWS rows (default
+# 40) show their first and last rows; 0 shows everything.
+set -e
+queries=$(dirname "$0")/../skills/query/queries.sql
+tp=${TRACE_PROCESSOR:-$(command -v trace_processor || command -v trace_processor_shell ||
+    find "$HOME/.local/share/perfetto/prebuilts" -name 'trace_processor_shell-*' 2>/dev/null | sort | tail -1)}
+if [ $# -lt 2 ]; then
+    sed -n 's/^-- @ \([a-z-]*\): /\1: /p' "$queries"
+    exit 0
+fi
+target=$1
+shift
+rows=${SCALEPROF_QUERY_MAX_ROWS:-40}
+if [ -z "$tp" ]; then
+    echo "scaleprof-query: trace_processor not found (set TRACE_PROCESSOR, or run /scale:setup)" >&2
+    exit 127
+fi
+case $target in
+*.scaleprof)
+    echo "scaleprof-query: $target is a profile; make a trace first: scaleprof trace -o $target.json.gz $target" >&2
+    exit 2
+    ;;
+esac
+if [ ! -f "$target" ]; then
+    case $target in
+    */* | *.json | *.json.gz)
+        echo "scaleprof-query: $target: no such file" >&2
+        exit 2
+        ;;
+    esac
+fi
+for section; do
+    sql=$(awk -v s="$section" '/^-- @ /{f = ($3 == s ":")} f' "$queries")
+    if [ -z "$sql" ]; then
+        echo "scaleprof-query: no section '$section'" >&2
+        exit 2
+    fi
+    echo "## $section"
+    if [ -f "$target" ]; then
+        printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" "$target"
+    else
+        printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" --remote "$target"
+    fi
+done

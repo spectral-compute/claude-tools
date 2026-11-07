@@ -1,5 +1,0 @@
-{
-  "name": "scale-core",
-  "version": "0.24.0",
-  "description": "Shared base for the SCALE plugins: the SCALE environment (installs, builds, editions, scaleprof requirement, GPU, shared machines, Nix), bug reports with minimal reproducers, free-licence etiquette, and per-project notes."
-}

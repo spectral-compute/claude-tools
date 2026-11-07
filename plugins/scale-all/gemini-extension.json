@@ -1,5 +1,5 @@
 {
   "name": "scale-all",
-  "version": "0.24.0",
-  "description": "Everything for SCALE in Claude Code: installs the scale, scaleprof, scale-lsp and scale-core plugins."
+  "version": "0.25.0",
+  "description": "Everything for SCALE in Claude Code: installs the scale plugin and the scale-lsp language server."
 }

@@ -33,14 +33,14 @@ for path in glob.glob("plugins/*/**/*", recursive=True):
             problems.append(f"{path}: {m.group(0)}: no such skill")
         elif skills[skill] != ns:
             problems.append(f"{path}: {m.group(0)}: that skill is in {skills[skill]}")
-        elif ns != plugin and ns not in deps[plugin] and f"from the `{ns}` plugin" not in flat \
-                and f"from the {ns} plugin" not in flat and not path.endswith("README.md"):
+        elif ns != plugin and ns not in deps[plugin] and f"`{ns}` plugin" not in flat \
+                and f"the {ns} plugin" not in flat and not path.endswith("README.md"):
             problems.append(f"{path}: {m.group(0)}: {ns} isn't a dependency; say it's from that plugin")
     if path.endswith("README.md"):
         continue
     for name, owner in list(bins.items()) + list(agents.items()):
         if re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", text) and owner != plugin \
-                and owner not in deps[plugin]:
+                and owner not in deps[plugin] and f"`{owner}` plugin" not in flat:
             problems.append(f"{path}: {name}: from {owner}, which isn't a dependency")
 
 # All plugins share one version, and every dependency exists in the marketplace.

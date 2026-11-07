@@ -2,45 +2,42 @@
 
 > Part of the experimental, unreviewed [SCALE Claude Plugins](../../README.md).
 
-Teaches Claude to port, optimize and compare CUDA programs on AMD GPUs with [SCALE](https://docs.scale-lang.com),
-and to report SCALE bugs properly. Installing it also installs `scaleprof` (the profiling skills) and `scale-lsp`
-(SCALE's language server).
+Skills for working on CUDA code with [SCALE](https://docs.scale-lang.com) on AMD GPUs: profiling with `scaleprof`,
+debugging, porting and CMake, optimization, cross-toolchain comparisons and SCALE bug reports. The full skill list is
+in the [main README](../../README.md); all are also available as `/scale:<skill>`.
 
 ## Install
 
 ```
 /plugin marketplace add https://code.spectralcompute.com/luna/_claude-plugins.git
-/plugin install scale@scale
+/plugin install scale-all@scale      # with the scale-lsp language server
+/plugin install scale@scale          # skills only
 ```
 
-## Skills
+## Agents
 
-Claude uses these automatically when they fit the conversation; you can also run them directly.
+`scaleprof-analyst` (trace analysis) and `scale-repro` (bug reproducers) do noisy work in their own context; Claude
+does it inline if you'd rather not use subagents.
 
-| Skill | What it does |
-|---|---|
-| `/scale:porting [project or problem]` | Get a CUDA project building, correct and fast with SCALE on AMD |
-| `/scale:debug [program or symptom]` | Track down crashes, hangs and wrong results on AMD, then fix the program or report a SCALE bug |
-| `/scale:cmake [project or problem]` | Configure and fix CMake builds with SCALE |
-| `/scale:optimize [file, kernel or goal]` | Speed up CUDA code: one change at a time, correctness-checked and measured, with a catalogue of techniques by bottleneck |
-| `/scale:scale-tuning [file or question]` | SCALE/AMD specifics: fast-math and strict-aliasing flags, warp size 32/64, compute-capability checks, SCALE extensions, managed memory, error checking |
+## Commands
 
-These run when you invoke them or ask Claude for them in your own words; Claude doesn't start them on its own (it
-suggests them). Once requested they work autonomously; Claude only stops to ask before destructive or
-outward-facing steps (deleting or overwriting your files, touching your git history, system-wide installs, affecting
-other users of a shared GPU, sending anything off the machine):
+Helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
 
-| Skill | What it does |
-|---|---|
-| `/scale:improve [goal]` | The whole loop for a CUDA project new to SCALE: setup, build, correctness, profile, cross-check, optimize, re-measure, report. Works on its own branch or copy; never uses sudo, touches your branches, uploads or submits anything |
-| `/scale:try-repo <git-url> [goal]` | Clone a CUDA project into `~/scale-trials/`, build and run it with SCALE (this executes the project's code), cross-check, profile, and optionally improve it, towards your goal |
-| `/scale:cross-compare [toolchains]` | Build and run the project with NVIDIA CUDA, SCALE (NVIDIA and AMD) and HIP; compare diagnostics, correctness and performance fairly |
+- `scale-locate [<dir or scaleprof>...]`: the active `scaleenv`, SCALE installs with their version and kind of build,
+  the edition, and which have a working `scaleprof`.
+- `scale-project-notes path|show|stamp [<dir>]`: per-project notes in `~/.local/state/scale-claude/`.
+- `scale-nix-detect [<project dir>]`: whether Nix is in use and whether
+  [scale-nix-flake](https://github.com/griffi-gh/scale-nix-flake) is relevant (experimental, but currently the only
+  easy way to use SCALE on NixOS).
+- `scale-bug-info [--full]`: environment details for a SCALE bug report, with no hostname or user name.
+- `scaleprof-query <trace> <section>...`: tested SQL queries over a scaleprof trace; no arguments lists them.
+- `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
 
-The profiling skills (`/scaleprof:profile`, `analyze`, `compare`, `query`, `counters`, `view`, `setup`,
-`report`) come from `scaleprof`; see its README.
+## Requirements
 
-## Dependencies
+- SCALE and an AMD GPU. Profiling needs a SCALE version that includes `scaleprof`; it's very recent, so many installs
+  don't have it yet. The legacy `redscale_profiler` isn't supported and `SCALE_PROFILE` no longer does anything; see
+  the [install guide](https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/) to update.
+- For trace queries: Perfetto's `trace_processor` (needs Python 3); `/scale:setup` installs it.
 
-Installing `scale` also installs [`scale-core`](../scale-core) (bug reports, licensing, project notes, Nix and
-install detection), `scaleprof` (profiling) and [`scale-lsp`](../scale-lsp), SCALE's clangd language
-server for `.cu` files with diagnostics inside inline PTX (needs a `.clangd` file in the project; see its README).
+Traces and reports contain kernel names and command lines. Everything stays on your machine.

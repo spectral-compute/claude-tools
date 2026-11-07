@@ -1,5 +1,5 @@
 {
   "name": "scale",
-  "version": "0.24.0",
-  "description": "Port, optimize and compare CUDA programs on AMD GPUs with SCALE: porting help, SCALE-specific tuning, measured optimization loops, CUDA/SCALE/HIP cross-checks, autonomous improve and try-a-repo workflows, and SCALE bug reports with minimal reproducers. Includes scaleprof."
+  "version": "0.25.0",
+  "description": "Profile, debug, port and optimize CUDA programs on AMD GPUs with SCALE: scaleprof profiling and trace analysis, porting and CMake help, measured optimization, CUDA/SCALE/HIP comparisons, and SCALE bug reports with minimal reproducers."
 }

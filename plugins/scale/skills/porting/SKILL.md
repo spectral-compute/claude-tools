@@ -16,11 +16,11 @@ and its documentation take precedence over anything here, which may lag behind.
 Work in stages and don't skip ahead: a performance comparison of a build that gives wrong answers is meaningless.
 
 **If anything looks like a SCALE bug** (a compiler crash, a missing API, wrong results or a crash that doesn't happen
-with NVIDIA CUDA), follow the `scale-core:report-bug` skill: confirm SCALE is the cause, write a minimal reproducer,
+with NVIDIA CUDA), follow the `scale:report-bug` skill: confirm SCALE is the cause, write a minimal reproducer,
 and get it reported. A workaround in the user's code doesn't replace the report.
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
-`scale-core:project-notes`).
+`scale:project-notes`).
 
 ## 1. Build
 
@@ -31,7 +31,7 @@ source /opt/scale/bin/scaleenv gfx1100      # <install>/bin/scaleenv <AMD target
 nvcc --version                              # must report SCALE, not NVIDIA
 ```
 
-- Pick the install and run every command as described in `scale-core:environment` ("Which SCALE", "Running
+- Pick the install and run every command as described in `scale:environment` ("Which SCALE", "Running
   commands"): each command starts with a fresh shell, so source `scaleenv` in it unless one is already active, and
   run long builds in the background.
 - Build the project the way it's normally built, in a **separate build directory** (e.g. `build-scale/`), so the
@@ -47,12 +47,12 @@ nvcc --version                              # must report SCALE, not NVIDIA
   checks failing, `No known features for CXX compiler`), start a fresh build directory rather than deleting parts of
   `CMakeFiles`.
 - "No such function: cudaXxx/cuXxx" or a missing CUDA library function is a gap in SCALE: report it
-  (`scale-core:report-bug`), don't stub it out silently.
+  (`scale:report-bug`), don't stub it out silently.
 
 ### Nix
 
 If the system or project uses Nix (`scale-nix-detect <project dir>`), build inside the project's nix environment and
-follow `scale-core:environment` ("Nix"), including when to mention SCALE's Nix flake.
+follow `scale:environment` ("Nix"), including when to mention SCALE's Nix flake.
 
 ### Error 302 at the first launch
 
@@ -67,7 +67,7 @@ mkdir -p keep && nvcc <usual flags> -keep -keep-dir=keep -c file.cu -o /dev/null
 
 An undefined function from the program (a device function defined in another file without `-rdc=true`, a missing
 definition) is the program's to fix; an undefined CUDA API or library function is a SCALE gap
-(`scale-core:report-bug`).
+(`scale:report-bug`).
 
 ## 2. Fix what the compiler finds
 
@@ -81,7 +81,7 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   `#ifdef __REDSCALE__`.
 - Code that selects paths by `__CUDA_ARCH__` / compute capability may pick a path meant for specific NVIDIA hardware;
   check which path is compiled for AMD.
-- Valid code the SCALE compiler rejects, or a compiler crash, is a SCALE bug: `scale-core:report-bug`.
+- Valid code the SCALE compiler rejects, or a compiler crash, is a SCALE bug: `scale:report-bug`.
 
 ## 3. Verify correctness
 
@@ -92,7 +92,7 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
 - If floating-point results differ from NVIDIA's, check which floating-point flags the SCALE build uses:
   `nvcc -### -c file.cu 2>&1 | tr ' ' '\n' | grep -E 'reassoc|fast|contract'`. If `-mreassociate` or fast-math
   flags show up without the project asking for them, rebuild with `-fno-associative-math` (or `-fno-fast-math`); if
-  that restores NVIDIA's results, keep the flag and report the default (`scale-core:report-bug`).
+  that restores NVIDIA's results, keep the flag and report the default (`scale:report-bug`).
 - The reference build itself may not compile with NVIDIA's `nvcc` if the code relies on something SCALE accepts and
   NVIDIA doesn't (e.g. `nvtxNameCuda*` without `#include <nvtx3/nvToolsExtCudaRt.h>`). Make the smallest portable fix
   (in a branch or copy), tell the user, then build the reference.
@@ -103,12 +103,12 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   that covers the GPU, and stop work that needs that GPU.
 - Warp-size assumptions are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
 - Crashes, hangs or wrong results: debug them with `scale:debug`.
-- Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scale-core:report-bug`
+- Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scale:report-bug`
   lists how to tell a SCALE bug from undefined behaviour that NVIDIA happens to tolerate.
 
 ## 4. Make it fast
 
-1. Profile the SCALE build (`scaleprof:profile`, then `scaleprof:analyze`; needs a SCALE with `scaleprof`, see
+1. Profile the SCALE build (`scale:profile`, then `scale:analyze`; needs a SCALE with `scaleprof`, see
    `scale-locate`, and never the legacy `redscale_profiler`): find out whether it's host-bound, which kernels dominate
    and why.
 2. Try SCALE/AMD-specific options first, since they're cheap (`scale:scale-tuning`: fast-math/strict-aliasing flags,
@@ -119,4 +119,4 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
    skill explains how to compare fairly.
 5. Severe slowness is a bug, not just a tuning problem: something about 2x or more slower with SCALE than with HIP or
    NVIDIA's `nvcc` on the same GPU, or pathologically slow (e.g. API calls taking milliseconds), goes to
-   `scale-core:report-bug` (it lists what to rule out first).
+   `scale:report-bug` (it lists what to rule out first).

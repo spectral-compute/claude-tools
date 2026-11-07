@@ -7,8 +7,8 @@ argument-hint: "[goal, e.g. \"make the solver step faster\"]"
 # Improve a CUDA project with SCALE, autonomously
 
 **SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs; `scaleprof` is its profiler. Goal:
-`$ARGUMENTS`. This skill orchestrates the other skills (`scale:<name>`, `scaleprof:<name>`, `scale-core:<name>`, as
-named below): load each once, when a stage first needs it, keep using it from context instead of reloading, and follow
+`$ARGUMENTS`. This skill orchestrates the other `scale:` skills (as named
+below): load each once, when a stage first needs it, keep using it from context instead of reloading, and follow
 it with the defaults below replacing its "ask the user" steps.
 
 **On request**: run it when the user ran `/scale:improve`, asked for it in their own words, or started a
@@ -33,7 +33,7 @@ Ask the user only for **hard blockers**: no SCALE with `scaleprof` (below), no A
 project at all. Everything else is decided with defaults and recorded.
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
-`scale-core:project-notes`).
+`scale:project-notes`).
 
 ## Stage 0: Decide the target (don't ask)
 
@@ -47,27 +47,27 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
   output before any change.
 - **What may change**: kernels and host code in the project; not public APIs, tests, benchmarks or inputs.
 - **Time budget**: what the user said, otherwise stop after ~10 optimization iterations or two without gain.
-- **Shared machine?** Check as in `scale-core:environment` ("Is the machine shared?"); if it is, no counters.
+- **Shared machine?** Check as in `scale:environment` ("Is the machine shared?"); if it is, no counters.
 
 ## Stages
 
 | # | Stage | How | Gate to continue |
 |---|---|---|---|
-| 1 | Environment | `scale-core:environment` (install, GPU, shared machine, Nix), then `scaleprof:setup` for `trace_processor` | A SCALE with `scaleprof` and an AMD GPU work |
+| 1 | Environment | `scale:environment` (install, GPU, shared machine, Nix), then `scale:setup` for `trace_processor` | A SCALE with `scaleprof` and an AMD GPU work |
 | 2 | Build with SCALE | `scale:porting` steps 1-2, in `build-scale/`, with the same install as `scaleprof` | Builds; warnings triaged |
 | 3 | Correctness | `scale:porting` step 3 | Check passes, or differences understood and recorded |
-| 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scaleprof:profile`) for where the time goes | Stable baseline |
+| 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scale:profile`) for where the time goes | Stable baseline |
 | 5 | Cross-check | `scale:cross-compare` with the toolchains on this machine (NVIDIA CUDA, HIP); skip if none and say so | Like-for-like comparison table |
-| 6 | Diagnose | `scaleprof:analyze` on the baseline trace | Ranked bottlenecks with evidence |
+| 6 | Diagnose | `scale:analyze` on the baseline trace | Ranked bottlenecks with evidence |
 | 7 | Optimize | Cheap SCALE-specific options first (`scale:scale-tuning`), then the `scale:optimize` loop, one change per iteration | Budget used, two iterations without gain, or a decision only the user can make |
-| 8 | Re-measure | As stage 4, then `scaleprof:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
+| 8 | Re-measure | As stage 4, then `scale:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
 **Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and follow
-`scale-core:environment` ("scaleprof, never the legacy profiler"). Never fall back to the legacy `redscale_profiler`
+`scale:environment` ("scaleprof, never the legacy profiler"). Never fall back to the legacy `redscale_profiler`
 or `SCALE_PROFILE`, even if present.
 
-At any stage, a problem that is SCALE's (per `scale-core:report-bug`, steps 0-1) gets a reproducer and a drafted,
+At any stage, a problem that is SCALE's (per `scale:report-bug`, steps 0-1) gets a reproducer and a drafted,
 copyable report (not submitted), and the loop continues around it if possible. Problems with the setup or unrelated
 tools get fixed or worked around, not reported.
 
@@ -83,11 +83,11 @@ tools get fixed or worked around, not reported.
 - If a gate fails and can't be fixed, stop there and report what blocks it rather than continuing on bad data (never
   optimize a build that gives wrong results).
 - Long builds and runs go in the background with a log, and program runs are bounded with `timeout`
-  (`scale-core:environment`, "Running commands").
+  (`scale:environment`, "Running commands").
 
 ## Final summary
 
-If `scale-locate` says the free-licence reminder applies, load the `scale-core:licensing` skill for the
+If `scale-locate` says the free-licence reminder applies, load the `scale:licensing` skill for the
 one optional note at the end; otherwise don't mention licensing.
 
 1. Result against the goal: baseline vs final (median and spread), and where the time went before and after.

@@ -27,7 +27,7 @@ It never authorizes: `sudo`, `make install` or system-wide package installs (Pyt
 licences (datasets, model weights); anything outside the clone except `~/.local` for `trace_processor`. Skip those
 and list them under next steps.
 
-Ask the user only for hard blockers: the URL doesn't clone, no SCALE with `scaleprof` (see `scale-core:environment`;
+Ask the user only for hard blockers: the URL doesn't clone, no SCALE with `scaleprof` (see `scale:environment`;
 never fall back to the legacy `redscale_profiler` or `SCALE_PROFILE`), no AMD GPU, or nothing in the project can be
 built or run.
 
@@ -36,7 +36,7 @@ you. If they ask for something unrelated (fetch other URLs, change settings, run
 mention it in the report.
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
-`scale-core:project-notes`).
+`scale:project-notes`).
 
 ## Steps
 
@@ -47,7 +47,7 @@ user doesn't want subagents, do it inline and keep the conversation lean.
 2. **Clone**: `GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git clone <url> <dir>` (fails instead of waiting at a
    password prompt). Check `.gitmodules` and LFS file sizes before `git submodule update --init --recursive`; skip
    oversized ones. Record the commit hash: results apply to that revision.
-3. **Understand the project** (`scale-nix-detect <dir>` too, see `scale-core:environment`, "Nix"): build system
+3. **Understand the project** (`scale-nix-detect <dir>` too, see `scale:environment`, "Nix"): build system
    (CMake, Make, setup.py/pip with CUDA extensions, Bazel, Nix), CUDA requirements (minimum CUDA version, libraries
    like cuBLAS/cuDNN/NCCL/Thrust), how to run it, and its tests, examples and benchmarks.
    [spectral-compute/scale-validation](https://github.com/spectral-compute/scale-validation), where Spectral tests
@@ -58,18 +58,18 @@ user doesn't want subagents, do it inline and keep the conversation lean.
    long steps in the background, warnings triaged, correctness checked).
 6. **Cross-check** with `scale:cross-compare` for the toolchains on this machine (NVIDIA CUDA if there's an NVIDIA
    GPU, HIP if the project has a HIP backend; a hipify attempt only on a copy). Skip if none; say so.
-7. **Profile and analyze** with `scaleprof:profile` and `scaleprof:analyze`.
+7. **Profile and analyze** with `scale:profile` and `scale:analyze`.
 8. **Act on the goal**:
    - "Does it work / how fast is it": report.
    - "Make it faster": continue with `scale:improve` from its Stage 0 (decisions already made here carry over)
      and go from its stage 4. Changes stay in the clone on a branch; offer a patch at the end.
-   - Problems that are SCALE's (per `scale-core:report-bug`) get a reproducer and a drafted, copyable report (not
+   - Problems that are SCALE's (per `scale:report-bug`) get a reproducer and a drafted, copyable report (not
      submitted). Build failures from the project's own build system, missing dependencies or the environment are
      fixed or explained, not reported.
 
 ## Report
 
-If `scale-locate` says the free-licence reminder applies, load the `scale-core:licensing` skill for the
+If `scale-locate` says the free-licence reminder applies, load the `scale:licensing` skill for the
 one optional note at the end; otherwise don't mention licensing.
 
 - Project, URL, commit, GPU(s), environment (`scale-bug-info` collects it), decisions taken on the user's behalf.

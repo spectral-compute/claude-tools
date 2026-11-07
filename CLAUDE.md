@@ -2,15 +2,16 @@
 
 (`AGENTS.md` and `GEMINI.md` are symlinks to this file; edit `CLAUDE.md`.)
 
-A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, name `scale`) with five plugins in `plugins/`:
+A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, name `scale`) with three plugins in `plugins/`:
 
 | Plugin | Contents | Depends on |
 |---|---|---|
-| `scale-core` | skills environment, report-bug, licensing, project-notes; agent scale-repro; `bin/scale-{locate,project-notes,nix-detect,bug-info}` | – |
-| `scaleprof` | skills profile, analyze, compare, query, regression, counters, setup, view, report; agent scaleprof-analyst; `bin/scaleprof-{query,compare}` | scale-core |
-| `scale-lsp` | skill configure; `.lsp.json` + `bin/scale-clangd`; SessionStart hook warning about a duplicate scale-lsp | scale-core |
-| `scale` | skills porting, debug, cmake, optimize, scale-tuning, cross-compare, improve, try-repo | scale-core, scaleprof, scale-lsp |
-| `scale-all` | nothing of its own | all of the above |
+| `scale` | all skills (profiling: profile, analyze, compare, query, regression, counters, setup, view, report; porting, debug, cmake, optimize, scale-tuning, cross-compare, improve, try-repo; environment, report-bug, licensing, project-notes); agents scaleprof-analyst, scale-repro; `bin/` helpers | – |
+| `scale-lsp` | skill configure; `.lsp.json` + `bin/scale-clangd`; SessionStart hook warning about a duplicate scale-lsp | – |
+| `scale-all` | nothing of its own | scale, scale-lsp |
+
+`scale` and `scale-lsp` deliberately have no dependencies: `claude plugin eval` doesn't load dependencies, so every
+skill the evals exercise has to live in the plugin under test.
 
 ## Installing for a user
 
@@ -33,9 +34,8 @@ without touching the user's config, use a throwaway config dir: `CLAUDE_CONFIG_D
 - Run `scripts/check` before committing; it must print `ok`. It validates every plugin and checks cross-plugin
   references, dependencies, versions and the shell helpers.
 - All plugins share one version: bump every `plugin.json` together for any change users should receive.
-- Refer to skills as `plugin:skill` (e.g. `scale-core:report-bug`). A skill may freely use skills, agents and `bin/`
-  helpers from its own plugin and its dependencies; anything from another plugin must say once per file "(from the
-  `<plugin>` plugin, if installed)".
+- Refer to skills as `plugin:skill` (e.g. `scale:report-bug`). Between `scale` and `scale-lsp`, a reference must say
+  once per file "(from the `<plugin>` plugin, if installed)" and the skill must still work without it.
 - `${CLAUDE_SKILL_DIR}` is only substituted in `SKILL.md`; reference files (`method.md`, `template.md`, ...) must name
   skills instead of using it.
 - Keep `SKILL.md` files to the workflow; move long reference material into files next to them that the skill reads

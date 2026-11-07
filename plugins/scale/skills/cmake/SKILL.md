@@ -7,7 +7,7 @@ argument-hint: "[project dir or problem]"
 # CMake with SCALE
 
 **SCALE** (https://docs.scale-lang.com) presents itself to build systems as a CUDA toolkit, so most CMake projects
-build unchanged inside `scaleenv`. Project or problem: `$ARGUMENTS`. Check `scale-core:project-notes` for the
+build unchanged inside `scaleenv`. Project or problem: `$ARGUMENTS`. Check `scale:project-notes` for the
 configure and build commands that already worked; record new ones.
 
 This describes SCALE as a user sees it in public releases. When the work is on SCALE's own source, that source
@@ -49,5 +49,5 @@ source <install>/bin/scaleenv <target> && cmake -S . -B build-scale -G Ninja -DC
 - **Hard-coded NVIDIA paths** (`/usr/local/cuda/...`) in the project bypass `scaleenv`; replace them with
   `CUDAToolkit` variables (portable, works with NVIDIA too).
 - **Language server**: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` writes `compile_commands.json`; see
-  `scale-lsp:configure`.
-- Run long builds in the background with output to a log (`scale-core:environment`, "Running commands").
+  `scale-lsp:configure` (from the `scale-lsp` plugin, if installed).
+- Run long builds in the background with output to a log (`scale:environment`, "Running commands").
