@@ -79,9 +79,10 @@ which configuration is wrong; if it's SCALE and the cause is confirmed, `scale-c
   - `scale-amd`: `scaleprof run -o scale.scaleprof --trace ./app ...`, then `scaleprof summary` or
     `scaleprof-query scale.scaleprof.json.gz kernels`.
   - `hip`: `rocprofv3 --kernel-trace --memory-copy-trace --stats -d rocprof-out -f csv -- ./app ...`
-    (kernel statistics in the `*kernel_stats.csv` output).
+    (kernel statistics in the `*kernel_stats.csv` output; read its header and top rows with `head -25`).
   - `cuda` / `scale-nv`: `nsys profile --trace=cuda,nvtx -o nsys-run ./app ...`, then
-    `nsys stats --report cuda_gpu_kern_sum,cuda_api_sum --format csv nsys-run.nsys-rep`.
+    `nsys stats --report cuda_gpu_kern_sum,cuda_api_sum --format csv nsys-run.nsys-rep | head -60` (rows are sorted
+    by time, so the top ones matter).
   - Profilers add different overheads; compare kernel times across tools, but end-to-end times only from runs
     without profilers.
 - Match kernels across configurations by name (demangled; HIP and CUDA builds usually keep the same kernel names).

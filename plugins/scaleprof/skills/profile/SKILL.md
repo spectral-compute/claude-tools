@@ -81,7 +81,9 @@ scaleprof summary -l -I '<regex>' base.scaleprof   # every launch of matching ke
 scaleprof summary -p base.scaleprof       # per kernel and launch configuration
 ```
 
-`-I`/`-E` take regular expressions matched against demangled names (quote them; `--mangled` shows mangled names).
+Without `-I`, `summary` prints a block for every kernel: for programs with many kernels, start from the top-kernels
+list `run` printed (or `scaleprof-query <trace> kernels`) and then `summary -I '<kernel>'` for the ones that matter;
+`-l` (every launch) only together with `-I`. `-I`/`-E` take regular expressions matched against demangled names (quote them; `--mangled` shows mangled names).
 Summaries are per process and long: narrow with `-I` or pipe through `head`.
 
 Report the top items with their share of GPU time, then, unless the user only wanted the numbers, continue with

@@ -4,7 +4,8 @@
 #   scaleprof-query <trace> <section>...     run sections against a .json or .json.gz trace
 #   scaleprof-query <session> <section>...   run them against a session started with
 #                                            `trace_processor server unix --name <session> --daemonize <trace>`
-# Set TRACE_PROCESSOR to use a trace_processor that isn't on PATH.
+# Set TRACE_PROCESSOR to use a trace_processor that isn't on PATH. Results over SCALEPROF_QUERY_MAX_ROWS rows (default
+# 40) show their first and last rows; 0 shows everything.
 set -e
 queries=$(dirname "$0")/../skills/query/queries.sql
 tp=${TRACE_PROCESSOR:-$(command -v trace_processor || command -v trace_processor_shell ||
@@ -15,6 +16,7 @@ if [ $# -lt 2 ]; then
 fi
 target=$1
 shift
+rows=${SCALEPROF_QUERY_MAX_ROWS:-40}
 if [ -z "$tp" ]; then
     echo "scaleprof-query: trace_processor not found (set TRACE_PROCESSOR, or run /scaleprof:setup)" >&2
     exit 127
@@ -41,8 +43,8 @@ for section; do
     fi
     echo "## $section"
     if [ -f "$target" ]; then
-        printf '%s\n' "$sql" | "$tp" query --quiet "$target"
+        printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" "$target"
     else
-        printf '%s\n' "$sql" | "$tp" query --quiet --remote "$target"
+        printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" --remote "$target"
     fi
 done

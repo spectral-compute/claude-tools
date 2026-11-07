@@ -103,8 +103,9 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
   path) with SCALE and confirm it fails **the same way**. If a reference toolchain
   is available, confirm it passes there. A reproducer that doesn't reproduce is worse than none.
 - Shrink it while it still fails: remove code, reduce sizes, simplify types.
-- Crashes and hangs: get a backtrace of the reproducer. Crash: `gdb -batch -ex run -ex 'thread apply all bt' --args
-  ./repro`; hang: `gdb -p <pid> -batch -ex 'thread apply all bt'`. If the SCALE install has debug symbols
+- Crashes and hangs: get a backtrace of the reproducer. Crash: `gdb -batch -ex run -ex bt --args ./repro`
+  (the crashing thread); hang: `gdb -p <pid> -batch -ex 'thread apply all bt 20' | head -200`, then keep the threads
+  that are waiting inside SCALE or the program. If the SCALE install has debug symbols
   (`scale-locate` says so for development builds), SCALE's own frames show function names and source lines:
   include them. Trim frames from the user's own code if they're confidential.
 - For compiler crashes, the compiler prints paths to a preprocessed source and run script (usually in `/tmp`). They

@@ -71,6 +71,11 @@ scale-locate      # active scaleenv, SCALE installs and their builds, edition, w
 - **Long commands**: builds, test suites and benchmarks can outlast a foreground command. Run them in the background
   with output to a log and read its tail; bound program runs with `timeout <seconds>` so a hang can't block the
   session. Stop only processes you started (by PID).
+- **Keep output small**: it all lands in the conversation. Send build and test output to a log and read
+  `tail -40` or `grep -E 'error|warning' log | sort | uniq -c | sort -rn | head`; use `--quiet` flags; pipe listings
+  and long reports through `head` or `grep`; never `cat` traces, profiles, `scaleprof dump` output or whole logs.
+  Re-run with more detail only when the short version isn't enough, and don't repeat detection the project notes
+  already answer.
 - **Tools differ between SCALE versions**: check `scaleprof help <command>` and friends rather than guessing options.
 
 ## GPU

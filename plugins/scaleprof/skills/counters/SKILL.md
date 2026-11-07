@@ -48,7 +48,8 @@ Check as in `scale-core:environment` ("Is the machine shared?").
 
 ```sh
 scaleprof counters                 # sets (basic, compute, memory, occupancy) and counters this GPU has
-scaleprof counters -d              # with descriptions; `scaleprof counters <arch>` for another GPU
+scaleprof counters -d | grep -A3 '<name>'   # one counter's description (the full list is long)
+# `scaleprof counters <arch>` for another GPU
 scaleprof run -o ctr.scaleprof --trace --counters basic --kernel-name '<regex>' --launch-skip 1 --launch-count 5 ./app args...
 scaleprof summary -I '<regex>' ctr.scaleprof
 ```

@@ -97,6 +97,8 @@ SELECT DISTINCT s.category, a.key FROM slice s JOIN args a USING (arg_set_id) OR
   match a stable part: `name GLOB 'gemm*'`.
 - `dur = -1` is a slice that never ended; `dur = 0` is an instant. Exclude both from sums.
 - Divide by `1e3`/`1e6` for µs/ms in the final `SELECT` only, so intermediate arithmetic stays exact.
+- `scaleprof-query` shows at most 40 rows per result (first and last rows, with a footer); narrow the query, or set
+  `SCALEPROF_QUERY_MAX_ROWS=0` when you really need every row.
 - Tested queries are in `${CLAUDE_SKILL_DIR}/queries.sql`; `scaleprof-query <trace> <section>...` runs them (no
   arguments lists the sections). They are a starting point; copy one into a file and adapt it for follow-up questions, and
   keep the queries you used so the user can re-run them.
