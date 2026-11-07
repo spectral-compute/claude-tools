@@ -16,8 +16,9 @@ Check each item, report a short table of what's OK and what isn't, and fix only 
 scaleprof-locate
 ```
 
-- Lists every SCALE install found and whether it has a working `scaleprof`. Extra install directories can be passed
-  as arguments. Report the result as a short table.
+- Shows the active `scaleenv` (target and install, inherited by every command if Claude Code was started inside it),
+  then every SCALE install found and whether it has a working `scaleprof`. Extra install directories or `scaleprof`
+  binaries can be passed as arguments. Report the result as a short table.
 - **Never use or suggest `redscale_profiler` or `SCALE_PROFILE`** (the legacy profiler of older SCALE versions), even
   if present.
 - No install with `scaleprof`: say this plugin needs a SCALE version that includes it, then:

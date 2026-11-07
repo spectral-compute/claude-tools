@@ -22,7 +22,10 @@ Before comparing numbers, check and state:
 - **Same workload**: same program arguments and input. Compare `command_line` with
   `scaleprof-query <trace> metadata`.
 - **Same GPU and environment**: same architecture and GPU (`metadata`), same SCALE version, nothing else heavy on the
-  GPU (`amd-smi` / `rocm-smi`).
+  GPU (`amd-smi` / `rocm-smi`). Comparing two SCALE versions or builds (e.g. after an upgrade, or to check a build for
+  a regression) is fine when that is the only difference: same program binary rebuilt the same way, same input, same
+  GPU. Builds with assertions or debug checks enabled can be much slower than release builds; say which kind each
+  run used (`scale_version` in `metadata`).
 - **Same recording options**: neither run used `--counters`/`--sample-counters` (a `--counters` run has rows in
   `scaleprof-query <trace> counters`; on GFX11+ `metadata` shows `power_level` `profile_standard` instead of `auto`),
   and both used the same `--nvtx-range`/`--from-api`/`--delay`/`--duration` (not stored in the trace: check the

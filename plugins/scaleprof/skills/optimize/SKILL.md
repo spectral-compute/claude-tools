@@ -39,7 +39,8 @@ For each iteration:
    removed syncs, out-of-bounds tiles at edges, warp-size assumptions, changed reduction order, fast-math).
 4. **Measure** with the same command, input and number of runs as the baseline.
 5. **Decide**: keep it if the improvement exceeds the run-to-run spread; revert it if it's slower or within noise
-   (unless it's a needed step towards a later change, which you say explicitly). Re-profile after a kept change: the
+   (unless it's a needed step towards a later change, which you say explicitly; `scaleprof:compare` compares the
+   profiles of two runs). Re-profile after a kept change: the
    bottleneck may have moved.
 6. Log it in a table the user can see (in the conversation, or a `perf-log.md` if the work is long; under
    `scaleprof:improve`, in its `scale-improve.md`):

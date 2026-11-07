@@ -38,7 +38,8 @@ bug.
 - Setup and environment problems: `scaleenv` not activated (or sourced from an unsupported shell), wrong or
   unsupported GPU target, amdgpu driver not loaded, no access to `/dev/kfd`, libraries not found at run time because
   of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user, using
-  SCALE's troubleshooting docs (https://docs.scale-lang.com).
+  SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` and `scaleprof:porting`
+  skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
 - Documented differences from NVIDIA CUDA (SCALE's "Differences from NVIDIA CUDA" page), and hardware limits (a GPU
   that is simply slower or has less memory).
@@ -51,8 +52,10 @@ toolchain) before mentioning a report. Never suggest reporting "just in case".
 
 Establish, with evidence:
 
-1. **It reproduces** reliably with SCALE (same input, several runs), with the current SCALE version
-   (`nvcc --version`). If the user is on an old version, try the latest first if they can.
+1. **It reproduces** reliably with SCALE (same input, several runs), with the current SCALE version. If the user is on
+   an old version, try the latest first if they can. If several SCALE versions or builds are installed
+   (`scaleprof-locate` lists them), check which are affected: the newest one that still works narrows the cause down
+   a lot, so put it in the report.
 2. **A reference toolchain behaves correctly**: the same code and input built with NVIDIA's `nvcc` on an NVIDIA GPU,
    or the same algorithm with HIP on the same AMD GPU. With SCALE on NVIDIA (`scaleenv sm_XX`) also failing, the
    compiler is implicated; with only AMD failing, the runtime or AMD-specific code generation is.

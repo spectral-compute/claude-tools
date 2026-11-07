@@ -30,8 +30,13 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
 ## Requirement: a SCALE with scaleprof
 
 ```sh
-scaleprof-locate      # lists SCALE installs and which have a working scaleprof (helper from this plugin)
+scaleprof-locate      # active scaleenv, SCALE installs, and which have a working scaleprof (helper from this plugin)
 ```
+
+- **Active scaleenv**: if Claude Code was started inside a `scaleenv`, `scaleprof-locate` shows its target and
+  install, and every command already runs in it. Use that install unless it has no `scaleprof` or the user wants
+  another one. Don't source a second `scaleenv` on top of it; to use a different install, run in a clean environment:
+  `env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c 'source <install>/bin/scaleenv <target> && ...'`.
 
 - Use only a `scaleprof` that `scaleprof-locate` lists as usable, from the same SCALE install the program is built and
   run with. If the program's install lacks it but another install has it, ask the user whether to rebuild with that
@@ -48,8 +53,9 @@ scaleprof-locate      # lists SCALE installs and which have a working scaleprof 
     manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
   Nothing in this plugin that records or summarizes profiles continues until a SCALE with `scaleprof` is available.
 
-Then, in each shell command: `source <install>/bin/scaleenv <gpu-arch> && scaleprof ...` (each command starts with a
-fresh environment; `scaleenv` works from bash/zsh, so from fish use `bash -c '...'`). `scaleprof help <command>` lists
+Then, unless a suitable `scaleenv` is already active, in each shell command:
+`source <install>/bin/scaleenv <gpu-arch> && scaleprof ...` (each command starts with a fresh shell; `scaleenv` works
+from bash/zsh, so from fish use `bash -c '...'`). `scaleprof help <command>` lists
 every option; check it rather than guessing, since options differ between SCALE versions.
 
 ## Record
@@ -96,13 +102,16 @@ scaleprof summary -p base.scaleprof       # per kernel and launch configuration
 Summaries are per process and long: narrow with `-I` or pipe through `head`.
 
 Report the top items with their share of GPU time, then, unless the user only wanted the numbers, continue with
-the `scaleprof:analyze` skill to find out *why*. A trace can be made later from a profile:
-`scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
+the `scaleprof:analyze` skill to find out *why*; to compare against another run, `scaleprof:compare`. A trace can be
+made later from a profile: `scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
+
+Profiling costs a few µs per API call and launch. To know how much it changes a given program, time it with and
+without `scaleprof run` (same warm-up and number of runs) and report the difference.
 
 ## Edge cases
 
 - **"no profile was written: no process used SCALE"**: the program didn't run on SCALE (wrong binary, another CUDA
-  runtime on its library path, or it never used the GPU).
+  runtime on its library path, or it never used the GPU). Building it with SCALE is covered by `scaleprof:porting`.
 - **Crashed or killed program**: the profile keeps what was recorded except roughly the last few milliseconds, and
   scaleprof warns that a process exited before finishing its profile. If the crash came right after the GPU work,
   there may be no kernels at all: say data is missing, not that nothing ran.
@@ -113,6 +122,9 @@ the `scaleprof:analyze` skill to find out *why*. A trace can be made later from 
   `mpirun -n 4 sh -c 'scaleprof run -o out/rank$OMPI_COMM_WORLD_RANK.scaleprof ./app'`, then
   `scaleprof trace -o all.json.gz out/rank*.scaleprof` (or `scaleprof join`). `summary` reads one profile at a time.
 - **Program hangs under the profiler**: stop it, tell the user, and retry without counter options; if it still hangs,
-  try a shorter `--duration` and report it as a possible profiler issue.
+  try a shorter `--duration`. If it runs fine without `scaleprof`, it's a profiler problem: `scaleprof:report-bug`.
+- **Profiler bugs**: `scaleprof` crashing, or a trace that contradicts itself (work overlapping on one stream lane,
+  arrows pointing backwards in time, totals that disagree with `scaleprof summary`) is a SCALE bug too:
+  `scaleprof:report-bug`.
 - **Huge output**: never `cat` or `Read` a trace into context; query it (the `scaleprof:query` skill). `scaleprof dump`
   prints every record; use it only with `grep`/`head`.

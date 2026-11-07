@@ -51,7 +51,7 @@ The plugin puts four helpers on Claude's PATH (also usable from your shell at `<
   host did during gaps, blocking calls, launch latency, copies, NVTX breakdown, counters, ...). No arguments lists
   them.
 - `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
-- `scaleprof-locate [<dir>...]`: lists SCALE installs and which have a working `scaleprof` (the plugin requires one;
+- `scaleprof-locate [<dir or scaleprof>...]`: shows the active `scaleenv` and lists SCALE installs and which have a working `scaleprof` (the plugin requires one;
   the legacy `redscale_profiler` of older SCALE versions is not supported).
 - `scale-bug-info [--full]`: the environment details a SCALE bug report needs (versions, OS, driver, GPUs, relevant
   environment variables), as markdown, with no hostname or user name.

@@ -1,27 +1,55 @@
 #!/bin/sh
-# Find SCALE installs and the scaleprof each provides. Exits 0 and prints the usable scaleprof paths, or exits 1 when
-# no install has scaleprof. The legacy redscale_profiler is reported only so it can be ignored: never use it.
-#   scaleprof-locate [<extra SCALE install dir>...]
+# Report the active scaleenv (if any), find SCALE installs and the scaleprof each provides. Exits 0 and prints the
+# usable scaleprof paths, or exits 1 when none has scaleprof. The legacy redscale_profiler is reported only so it can
+# be ignored: never use it.
+#   scaleprof-locate [<SCALE install dir or scaleprof binary>...]
 
-installs=$(
+# The SCALE install that provides a file: the nearest ancestor directory with bin/scaleenv.
+install_of() {
+    d=$(readlink -f "$(dirname "$1")")
+    while [ "$d" != / ]; do
+        [ -f "$d/bin/scaleenv" ] && { echo "$d"; return 0; }
+        d=$(dirname "$d")
+    done
+    return 1
+}
+
+echo "Active scaleenv:"
+if [ -n "$SCALE_ENV" ]; then
+    active=""
+    nvcc=$(command -v nvcc 2>/dev/null) && active=$(install_of "$nvcc")
+    [ -n "$active" ] || { [ -n "$CUDA_PATH" ] && active=$(install_of "$CUDA_PATH/bin/nvcc"); }
+    echo "  target $SCALE_ENV, install ${active:-unknown} (inherited by every command in this session)"
+else
+    active=""
+    echo "  none (source <install>/bin/scaleenv <target> in each command that builds or runs GPU code)"
+fi
+
+prefixes=$(
     {
-        for d in "$@"; do echo "$d"; done
+        [ -n "$active" ] && echo "$active"
+        for a in "$@"; do
+            if [ -f "$a" ]; then dirname "$(dirname "$(readlink -f "$a")")"; else echo "$a"; fi
+        done
+        p=$(command -v scaleprof) && dirname "$(dirname "$(readlink -f "$p")")"
         echo "$PATH" | tr ':' '\n' | sed -n 's#/bin/*$##p'
         for d in /opt/scale* /usr/local/scale* /usr/lib/scale* "$HOME"/scale* "$HOME"/.local/scale*; do
             [ -d "$d" ] && echo "$d"
             for sub in "$d"/*/ "$d"/*/*/; do [ -d "$sub" ] && echo "${sub%/}"; done
         done
     } 2>/dev/null | while read -r d; do
-        [ -f "$d/bin/scaleenv" ] && readlink -f "$d"
+        if [ -f "$d/bin/scaleenv" ] || [ -x "$d/bin/scaleprof" ] || [ -e "$d/bin/redscale_profiler" ]; then
+            readlink -f "$d"
+        fi
     done | sort -u
 )
 
 usable=""
 echo "SCALE installs found:"
-[ -n "$installs" ] || echo "  (none)"
-for d in $installs; do
+[ -n "$prefixes" ] || echo "  (none)"
+for d in $prefixes; do
     p="$d/bin/scaleprof"
-    if [ -x "$p" ] && timeout 20 "$p" help run 2>/dev/null | grep -q -- '--trace'; then
+    if [ -x "$p" ] && env -u LD_LIBRARY_PATH timeout 20 "$p" help run 2>/dev/null | grep -q -- '--trace'; then
         state="scaleprof: yes"
         usable="$usable $p"
     elif [ -x "$p" ]; then
@@ -29,6 +57,8 @@ for d in $installs; do
     else
         state="scaleprof: no"
     fi
+    [ -f "$d/bin/scaleenv" ] || state="$state; no scaleenv here"
+    [ "$d" = "$active" ] && state="$state; active scaleenv"
     [ -e "$d/bin/redscale_profiler" ] && state="$state; legacy redscale_profiler present (unsupported, ignore it)"
     echo "  $d  ($state)"
 done
@@ -39,3 +69,7 @@ if [ -z "$usable" ]; then
 fi
 echo "Usable scaleprof:"
 for p in $usable; do echo "  $p"; done
+if [ -n "$active" ] && [ ! -x "$active/bin/scaleprof" ]; then
+    echo "Note: the active scaleenv's install has no scaleprof; programs built in it can't be profiled with another"
+    echo "install's scaleprof. Rebuild with an install that has it."
+fi

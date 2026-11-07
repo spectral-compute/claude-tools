@@ -8,6 +8,8 @@ argument-hint: "<trace> [question]"
 
 If arguments were given: `$ARGUMENTS` (a trace, optionally followed by a question to answer from it).
 
+Interpreting the numbers is the `scaleprof:analyze` skill's job; this one is about getting them.
+
 `scaleprof` traces (`.json` or `.json.gz`, Chrome JSON format) can be queried with SQL using Perfetto's
 `trace_processor`, the engine behind the Perfetto UI. Use it instead of reading trace JSON directly: traces get big,
 and SQL gives exact aggregates.

@@ -19,16 +19,21 @@ reported. A workaround in the user's code doesn't replace the report.
 ## 1. Build
 
 ```sh
-source /opt/scale/bin/scaleenv gfx1100      # the AMD target; `amdgpu-arch` or `scaleinfo` prints it
+source /opt/scale/bin/scaleenv gfx1100      # <install>/bin/scaleenv <AMD target>; `amdgpu-arch` prints the target
 nvcc --version                              # must report SCALE, not NVIDIA
 ```
 
-- **Each shell command starts with a fresh environment**: prefix every configure, build, test and run command with
-  `source /opt/scale/bin/scaleenv <arch> && ` (or wrap it in `bash -c '...'`), and check `nvcc --version` in the same
-  command. A `scaleenv` sourced in an earlier command is gone.
+- **Each shell command starts with a fresh shell**: unless the chosen install's `scaleenv` is already active (see
+  above), prefix every configure, build, test and run command with `source <install>/bin/scaleenv <arch> && ` (or
+  wrap it in `bash -c '...'`), and check `nvcc --version` in the same command. A `scaleenv` sourced in an earlier
+  command is gone. Never source one `scaleenv` on top of another active one.
 - **Long commands**: builds, test suites and benchmarks can outlast a foreground command. Run long ones in the
   background with output to a log (`... > build-scale/build.log 2>&1`) and read its tail; bound program runs with
   `timeout <seconds>` so a hang can't block the session. Stop only processes you started (by PID).
+- SCALE may be installed elsewhere than `/opt/scale`, or several versions side by side. `scaleprof-locate` shows the
+  active `scaleenv` (if Claude Code was started in one, every command inherits it) and the installs it finds. Use the
+  install the user names; otherwise the active one if it has `scaleprof`; otherwise one that `scaleprof-locate`
+  lists as usable, and say which.
 - Build the project the way it's normally built, in a **separate build directory** (e.g. `build-scale/`), so the
   user's existing NVIDIA build stays untouched. With CMake, `-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON` helps binaries
   find SCALE's libraries at run time; otherwise keep `scaleenv` active when running them.
