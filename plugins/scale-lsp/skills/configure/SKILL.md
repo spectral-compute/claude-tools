@@ -11,6 +11,9 @@ files through `${CLAUDE_SKILL_DIR}/../../bin/scale-clangd`, which finds SCALE's 
 active `scaleenv`'s install, or the first SCALE install found). clangd still needs to know how to compile the files:
 that's the project's `.clangd`.
 
+If `scale-project-notes` is available (from the `scaleprof` plugin), check it first for the install, target and
+`.clangd` status, and record the result afterwards.
+
 1. **Pick the install and target.** The active `scaleenv` (`SCALE_ENV` is the target; the install is
    `$CUDA_PATH/../..`), else `scaleprof-locate` if the `scaleprof` plugin is installed, else `/opt/scale`. Target:
    the one the project builds for, else `amdgpu-arch` (or `nvptx-arch` for NVIDIA).

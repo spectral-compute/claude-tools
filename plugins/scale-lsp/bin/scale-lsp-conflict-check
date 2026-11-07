@@ -1,0 +1,12 @@
+#!/bin/sh
+# SessionStart hook: warn when scale-lsp is also enabled from another marketplace (e.g. spectral-compute/claude-tools),
+# which would start two SCALE clangd servers for the same files. Prints nothing otherwise.
+
+config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+others=$(cat "$config/settings.json" "$config/settings.local.json" .claude/settings.json .claude/settings.local.json \
+    2>/dev/null | grep -oE '"scale-lsp@[A-Za-z0-9._-]+"[[:space:]]*:[[:space:]]*true' | grep -oE 'scale-lsp@[A-Za-z0-9._-]+' |
+    sort -u | grep -v '^scale-lsp@scale$')
+[ -n "$others" ] || exit 0
+echo "Note for the user (once): scale-lsp is enabled from two marketplaces ($(echo "$others" | paste -sd ' ' -) and" \
+    "scale-lsp@scale), which starts two SCALE clangd servers for the same files. Suggest disabling one, e.g." \
+    "\`/plugin disable $(echo "$others" | head -1)\` (the scale-lsp@scale copy finds SCALE's clangd by itself)."

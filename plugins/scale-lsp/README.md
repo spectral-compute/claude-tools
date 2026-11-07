@@ -14,7 +14,8 @@ Installed with the `scale` and `scale-all` plugins, or on its own:
 /plugin install scale-lsp@scale
 ```
 
-If you also installed `scale-lsp` from the `spectral-compute` marketplace, disable one of the two.
+If you also have `scale-lsp` enabled from another marketplace (such as `spectral-compute`), a session-start hook tells
+Claude to suggest disabling one of the two; it prints nothing otherwise.
 
 ## Skill
 

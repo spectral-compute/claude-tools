@@ -1,0 +1,63 @@
+#!/bin/sh
+# Per-project notes for the SCALE plugins, so facts gathered once (installs, GPU, build and benchmark commands, ...)
+# are reused in later sessions while they still apply. Stored locally, outside the project:
+#   ${XDG_STATE_HOME:-~/.local/state}/scale-claude/projects/<project path with / as ->.md
+#
+#   scale-project-notes path [<dir>]   print the notes file path (create its directory)
+#   scale-project-notes show [<dir>]   print the notes, and whether the environment changed since they were stamped
+#   scale-project-notes stamp [<dir>]  record the current environment fingerprint in the notes
+#   scale-project-notes fingerprint    print the current environment fingerprint
+
+cmd=${1:-show}
+dir=$(cd "${2:-.}" 2>/dev/null && { git rev-parse --show-toplevel 2>/dev/null || pwd; })
+[ -n "$dir" ] || { echo "scale-project-notes: no such directory: ${2:-.}" >&2; exit 2; }
+store=${XDG_STATE_HOME:-$HOME/.local/state}/scale-claude/projects
+notes="$store/$(echo "$dir" | sed 's#^/##; s#/#-#g').md"
+
+# What the notes' environment facts depend on: SCALE installs and the active scaleenv, GPUs, kernel and driver.
+fingerprint() {
+    {
+        for d in /opt/scale* /usr/local/scale* "$HOME"/scale* "$HOME"/scale*/*/ "$HOME"/scale*/*/*/; do
+            [ -f "$d/bin/scaleenv" ] && stat -c '%n %Y' "$d/bin/scaleenv" 2>/dev/null
+        done
+        echo "env ${SCALE_ENV:-} ${CUDA_PATH:-}"
+        amdgpu-arch 2>/dev/null
+        uname -r
+        cat /sys/module/amdgpu/version 2>/dev/null
+    } | sha256sum | cut -c1-16
+}
+
+case $cmd in
+path)
+    mkdir -p "$store" && echo "$notes"
+    ;;
+fingerprint)
+    fingerprint
+    ;;
+stamp)
+    mkdir -p "$store"
+    now=$(fingerprint)
+    tmp=$(mktemp) || exit 1
+    { echo "<!-- env: $now, stamped $(date +%Y-%m-%d) -->"; grep -v '^<!-- env: ' "$notes" 2>/dev/null; } > "$tmp" &&
+        mv "$tmp" "$notes" && echo "$notes"
+    ;;
+show)
+    if [ ! -f "$notes" ]; then
+        echo "No notes yet for $dir (would be $notes)."
+        exit 0
+    fi
+    saved=$(sed -n 's/^<!-- env: \([0-9a-f]*\).*/\1/p' "$notes" | head -1)
+    if [ "$saved" = "$(fingerprint)" ]; then
+        echo "Environment unchanged since the notes were stamped: environment facts still apply."
+    else
+        echo "Environment changed since the notes were stamped (SCALE install, GPU, kernel or driver): re-check environment facts."
+    fi
+    head=$(cd "$dir" && git log -1 --format='%h %cs' 2>/dev/null) && echo "Project HEAD now: $head (compare with the notes)"
+    echo "--- $notes"
+    cat "$notes"
+    ;;
+*)
+    echo "usage: scale-project-notes path|show|stamp [<dir>] | fingerprint" >&2
+    exit 2
+    ;;
+esac

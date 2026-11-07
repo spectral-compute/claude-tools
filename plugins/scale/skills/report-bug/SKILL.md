@@ -18,6 +18,9 @@ But first make sure it really is SCALE: every report is reviewed by a person, so
 wastes their time, and undefined behaviour in the program that NVIDIA's toolchain happens to tolerate is the user's
 bug.
 
+Check `scale-project-notes show` for SCALE bugs already reported or drafted for this project, and add new ones
+there (rules in `scaleprof:profile`, "Project notes").
+
 ## 0. Is SCALE involved at all?
 
 **Report** (after the checks in step 1):

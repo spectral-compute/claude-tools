@@ -49,6 +49,9 @@ Helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
   host did during gaps, blocking calls, launch latency, copies, NVTX breakdown, counters, ...). No arguments lists
   them.
 - `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
+- `scale-project-notes path|show|stamp`: per-project notes in `~/.local/state/scale-claude/` so facts gathered once
+  (installs, GPU, build and benchmark commands, ...) are reused in later sessions; `show` says whether the environment
+  changed since they were recorded.
 
 ## Requirements
 

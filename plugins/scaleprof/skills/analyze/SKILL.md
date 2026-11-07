@@ -23,6 +23,9 @@ lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and 
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scaleprof:setup`).
 
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
+"Project notes").
+
 ## Rules
 
 - **Forward tool warnings** (`warning:`, `error:`, `note:`) to the user with what they mean for the conclusions.

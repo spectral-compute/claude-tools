@@ -16,6 +16,9 @@ Work in stages and don't skip ahead: a performance comparison of a build that gi
 with NVIDIA CUDA), follow the `scale:report-bug` skill: confirm SCALE is the cause, write a minimal reproducer, and get it
 reported. A workaround in the user's code doesn't replace the report.
 
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
+"Project notes").
+
 ## 1. Build
 
 ```sh
@@ -53,10 +56,11 @@ and whether they pull CUDA from nixpkgs.
   `nix shell nixpkgs#cmake nixpkgs#ninja -c <command>` (add `--extra-experimental-features 'nix-command flakes'` if
   flakes aren't enabled). Without nix, don't install system packages; say what's missing.
 - **If the verdict is `relevant` or `possibly relevant`**, mention once, briefly, SCALE's community Nix flake,
-  https://github.com/griffi-gh/scale-nix-flake. Its `overlays.cudaPackages` (or `overlays.cudaPackages_nightly`)
+  https://github.com/griffi-gh/scale-nix-flake: experimental as a whole, but currently the only easy way to use SCALE
+  on NixOS. Its `overlays.cudaPackages` (or `overlays.cudaPackages_nightly`)
   replaces nixpkgs' `cudaPackages` with SCALE, so packages and shells that use `cudaPackages` build with SCALE; the
   toolchain itself is in `legacyPackages.<system>.scalePackages` (e.g. `scale-nvcc`). Packaging is its main use;
-  using it for development shells is experimental. Don't change the user's nix files unless they want to try it, and
+  development shells with it are even less settled. Don't change the user's nix files unless they want to try it, and
   then do it in a branch or copy.
 
 ## 2. Fix what the compiler finds

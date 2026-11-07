@@ -44,7 +44,7 @@ not use subagents).
 - `scale-nix-detect [<project dir>]`: whether NixOS, a nix shell or the project's nix files are in use and pull CUDA
   from nixpkgs. On such setups the skills build inside the project's nix environment, use `nix shell` for missing
   tools, and mention [scale-nix-flake](https://github.com/griffi-gh/scale-nix-flake) (SCALE as a drop-in
-  `cudaPackages` overlay).
+  `cudaPackages` overlay; experimental, but currently the only easy way to use SCALE on NixOS).
 - `scale-bug-info [--full]`: the environment details a SCALE bug report needs (versions, OS, driver, GPUs, relevant
   environment variables), as markdown, with no hostname or user name.
 

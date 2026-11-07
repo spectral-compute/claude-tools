@@ -33,6 +33,9 @@ command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command
 - A program whose kernels wait for kernels on other streams without events (spin-waiting on flags) can hang when its
   kernels are serialized. If it hangs, stop it and narrow `--kernel-name`.
 
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
+"Project notes").
+
 ## Is the machine shared?
 
 Check quickly before deciding how cautious to be:

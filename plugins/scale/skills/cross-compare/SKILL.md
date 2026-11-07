@@ -17,6 +17,9 @@ with the project's own benchmark or tests, and say which.
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scaleprof:setup`).
 
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
+"Project notes").
+
 ## The configurations
 
 | Name | Build | Runs on | Profile with |

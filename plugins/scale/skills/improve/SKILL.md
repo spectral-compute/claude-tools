@@ -31,6 +31,9 @@ tolerance; downloads over ~5 GB or that need accounts or licences. Skip those an
 Ask the user only for **hard blockers**: no SCALE with `scaleprof` (below), no AMD GPU, no way to run or check the
 project at all. Everything else is decided with defaults and recorded.
 
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
+"Project notes").
+
 ## Stage 0: Decide the target (don't ask)
 
 Infer from `$ARGUMENTS` and the repo, then write the decisions at the top of `scale-improve.md` in the project (the

@@ -12,6 +12,9 @@ description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_proce
 Check each item, fix what can be fixed at user level (e.g. installing `trace_processor` into `~/.local`), and report a
 short table of what's OK, what you fixed and what needs the user (system-level changes, a newer SCALE).
 
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
+"Project notes").
+
 ## 1. SCALE and scaleprof
 
 ```sh
@@ -107,7 +110,7 @@ user's account email on `@spectralcompute.com` or `@spectralcompute.co.uk`.
 
 When it applies:
 
-- **Note, at most once per conversation**, and only if the project already looks commercial from what the task had
+- **Note, at most once per project** (record in the project notes that it was shown), and only if the project already looks commercial from what the task had
   you read anyway: a git remote on a company's private host, a proprietary licence or company copyright notice, or the
   user saying it's for work, a product or production. Personal, open-source and internal non-commercial projects
   don't get it. Add one neutral line at the end of the summary for the user:
@@ -117,7 +120,7 @@ When it applies:
   > hello@spectralcompute.co.uk.
 
 - **Never** look for extra information to decide this (no searching for the company, no reading files the task
-  didn't need), ask the user about their business, repeat the note, put it in bug reports or anything sent to
+  didn't need), ask the user about their business, repeat the note in later sessions, put it in bug reports or anything sent to
   Spectral, or refuse or slow down help because of it.
 - **Respect the licence yourself**: don't decompile, disassemble or otherwise reverse-engineer SCALE's own binaries
   and libraries (inspecting the user's own compiled kernels is fine), don't remove or alter SCALE's notices, and don't
