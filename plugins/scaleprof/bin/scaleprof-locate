@@ -14,33 +14,42 @@ install_of() {
     return 1
 }
 
-# Version, packaging and kind of build of an install, as far as can be told from outside.
+# Version, packaging and kind of build of an install, from package metadata and ELF section headers only.
 describe() {
     d=$1
-    info=""
     pkg=$(dpkg-query -S "$d/bin/scaleenv" 2>/dev/null | head -1 | cut -d: -f1)
     if [ -n "$pkg" ]; then
         info="package $pkg $(dpkg-query -W -f '${Version}' "$pkg" 2>/dev/null)"
     elif pkg=$(rpm -qf "$d/bin/scaleenv" 2>/dev/null); then
         info="package $pkg"
     else
+        pkg=""
         info="not from a package"
     fi
-    lib="$d/lib/libredscale.so"
-    if [ -f "$lib" ]; then
-        ver=$(strings "$lib" 2>/dev/null | grep -m1 -xE '[0-9]+\.[0-9]+\.[0-9]+|20[0-9]{2}\.[0-9]{2}\.[0-9]{2}')
-        [ -n "$ver" ] && info="$info; version $ver"
-        case $ver in
-        0.0.0) info="$info (untagged development build)" ;;
-        20[0-9][0-9].*) info="$info (nightly)" ;;
-        esac
-        readelf -S --wide "$lib" 2>/dev/null | grep -q '\.debug_info' && info="$info; debug symbols"
-    fi
-    case $pkg in *unstable*) info="$info; unstable/nightly channel" ;; esac
+    is_development "$d" && info="$info; development or nightly build"
+    has_debug_info "$d" && info="$info; debug symbols"
     nvcc=$(find "$d/targets" -path "*/bin/nvcc" 2>/dev/null | head -1)
     [ -n "$nvcc" ] && env -u LD_LIBRARY_PATH timeout 20 "$nvcc" --version 2>/dev/null | grep -q '+assertions' &&
         info="$info; compiler assertions on"
     echo "$info"
+}
+
+has_debug_info() {
+    readelf -S --wide "$1/lib/libredscale.so" 2>/dev/null | grep -q '\.debug_info'
+}
+
+# Nightly/unstable packages, date-versioned packages, or builds with debug info.
+is_development() {
+    p=$(dpkg-query -S "$1/bin/scaleenv" 2>/dev/null | head -1 | cut -d: -f1)
+    v=$( [ -n "$p" ] && dpkg-query -W -f '${Version}' "$p" 2>/dev/null)
+    case "$p $v" in *unstable* | *nightly* | *" 20"[0-9][0-9].*) return 0 ;; esac
+    has_debug_info "$1"
+}
+
+# Spectral Compute's own machines and projects.
+is_spectral_environment() {
+    { hostname -f; grep -E '^(search|domain)' /etc/resolv.conf; git remote -v; } 2>/dev/null |
+        grep -qiE 'spectral-?compute|\.spectral\b'
 }
 
 # Which edition the package repositories point at: customer repositories are on nonfree-pkgs.scale-lang.com.
@@ -102,7 +111,8 @@ for d in $prefixes; do
     echo "  $d  ($state)"
     echo "      $(describe "$d")"
 done
-echo "Edition: $(edition)"
+ed=$(edition)
+echo "Edition: $ed"
 
 if [ -z "$usable" ]; then
     echo "No SCALE install with scaleprof found. Profiling needs a SCALE version that includes scaleprof."
@@ -110,6 +120,18 @@ if [ -z "$usable" ]; then
 fi
 echo "Usable scaleprof:"
 for p in $usable; do echo "  $p"; done
+
+chosen=${active:-$(dirname "$(dirname "$(echo "$usable" | awk '{print $1}')")")}
+if is_spectral_environment; then
+    reminder="does not apply (Spectral Compute environment)"
+elif [ "${ed%% *}" = licensed ]; then
+    reminder="does not apply (licensed edition)"
+elif is_development "$chosen"; then
+    reminder="does not apply (development or nightly build)"
+else
+    reminder="applies (free or unknown edition, release build)"
+fi
+echo "Free-licence reminder: $reminder"
 if [ -n "$active" ] && [ ! -x "$active/bin/scaleprof" ]; then
     echo "Note: the active scaleenv's install has no scaleprof; programs built in it can't be profiled with another"
     echo "install's scaleprof. Rebuild with an install that has it."

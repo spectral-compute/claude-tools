@@ -59,7 +59,7 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
 ## 3. Verify correctness
 
 - Run the project's tests under the SCALE build. If there's a known-good NVIDIA build or reference output, compare
-  outputs: exact for integers, with a tolerance agreed with the user for floating point. Small floating-point
+  outputs: exact for integers, with the project's tolerance (or a stated default) for floating point. Small floating-point
   differences can come from FMA contraction, fast-math, different math library implementations, or reduction order;
   large ones usually mean a bug.
 - If floating-point results differ from NVIDIA's, check which floating-point flags the SCALE build uses:
@@ -68,7 +68,7 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   that restores NVIDIA's results, keep the flag and report the default (`scaleprof:report-bug`).
 - The reference build itself may not compile with NVIDIA's `nvcc` if the code relies on something SCALE accepts and
   NVIDIA doesn't (e.g. `nvtxNameCuda*` without `#include <nvtx3/nvToolsExtCudaRt.h>`). Make the smallest portable fix
-  (ask first), tell the user, then build the reference.
+  (in a branch or copy), tell the user, then build the reference.
 - `SCALE_EXCEPTIONS=1` makes every CUDA API error throw with a description, which exposes errors the program ignores.
 - `cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
   edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing

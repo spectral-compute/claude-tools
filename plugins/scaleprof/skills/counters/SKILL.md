@@ -6,11 +6,13 @@ argument-hint: "<kernel-regex> <program> [args...]"
 
 # Hardware counters with scaleprof
 
-> **Explicit request only.** Unless the user ran `/scaleprof:counters`, check that they explicitly asked for this, and before acting tell them in one line that counted kernels run serialized and, on GFX11+ GPUs, clocks are fixed for every user of the GPU; continue once they agree (an explicit request that already acknowledges this counts). If they didn't ask, offer it instead of running it.
+> **On request.** Run it when the user ran `/scaleprof:counters`, asked for it, or started a
+> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> (suggest it instead). Once requested, go ahead without asking for confirmation. On a shared machine, see "Is the machine shared?" below.
 
 Arguments: `$ARGUMENTS`: the first is a regular expression for the kernels to count (matched against demangled
-names), the rest is the program and its arguments. If missing, ask for them; suggest the kernels with the most GPU
-time from an existing profile.
+names), the rest is the program and its arguments. If the kernels are missing, take the ones with the most GPU time
+from an existing profile, and say which.
 
 **Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
@@ -19,14 +21,14 @@ the user (update instructions in `scaleprof:setup`).
 `scaleprof` is in SCALE's `bin/` (default `/opt/scale/bin`); if it isn't on PATH, use the full path or prefix the
 command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command starts with a fresh environment).
 
-## Before collecting, tell the user
+## What to mention in one line when collecting
 
 - Counted kernels **run alone** (serialized with all other GPU work) and take tens of µs longer, so timings from a
   counter run are not representative.
 - Counters are **GPU-wide**: work from other processes on the same GPU is counted too.
 - On **GFX11 and later** (RDNA3/RDNA4, e.g. gfx1100, gfx1201), most counters only work at a fixed clock level, so
   `scaleprof run` fixes the clocks of those GPUs for the whole run (`--dpm-profiling auto`). That slows down **every
-  program on those GPUs**, including other users' jobs. On a shared machine, confirm first (see below). Never use
+  program on those GPUs**, including other users' jobs. On a shared machine, ask first (see below). Never use
   `--dpm-profiling always`; `--dpm-profiling never` avoids it, but then most counters read 0 on those GPUs.
 - A program whose kernels wait for kernels on other streams without events (spin-waiting on flags) can hang when its
   kernels are serialized. If it hangs, stop it and narrow `--kernel-name`.
@@ -43,7 +45,7 @@ systemctl list-units --type=service --state=running 2>/dev/null | grep -iE 'runn
 
 - **Reasonably sure it isn't shared** (only this user logged in, no other users' GPU processes, no CI runners,
   schedulers or container services using the GPUs, or the user says it's their own machine): mention the clock and
-  serialization effects in one line and go ahead once the user asked for counters; no separate confirmation needed.
+  serialization effects in one line and go ahead; no confirmation needed.
 - **Shared or unclear** (other users or their GPU processes, CI runners, a cluster node): ask before collecting,
   prefer `--dpm-profiling never` on GFX11+ if others' work must not be slowed (most counters then read 0 there), and
   keep runs short.

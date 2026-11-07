@@ -6,10 +6,11 @@ argument-hint: "<trace.json.gz | profile.scaleprof>..."
 
 # Viewing traces in Perfetto
 
-> **Explicit request only.** Unless the user ran `/scaleprof:view`, check that they explicitly asked for this, and before acting tell them in one line that it starts a local web server and opens a browser; continue once they agree (an explicit request that already acknowledges this counts). Agreement to a `/scaleprof:improve` or `/scaleprof:try-repo` run that includes this step also counts. If they
-didn't ask, offer it instead of running it.
+> **On request.** Run it when the user ran `/scaleprof:view`, asked for it, or started a
+> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> (suggest it instead). Once requested, go ahead without asking for confirmation.
 
-Arguments: `$ARGUMENTS`. If none, use the latest trace from this conversation or ask.
+Arguments: `$ARGUMENTS`. If none, use the latest trace from this conversation.
 
 **Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
@@ -21,8 +22,8 @@ command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command
 1. If given a `.scaleprof` profile, make a trace first: `scaleprof trace -o <profile>.json.gz <profile>`.
 2. `scaleprof view <trace>...` serves the traces on `127.0.0.1:9001`, opens `ui.perfetto.dev` in a browser to load
    them from there, and keeps running until Ctrl-C. **Never run it in the foreground**:
-   - Preferably give the user the command to run in their own terminal.
-   - Or, if they ask you to, start it in the background, report the URLs it prints, and stop it when they are done.
+   - Start it in the background, give the user the URLs it prints (and the command, if they'd rather run it
+     themselves), and stop it when they're done.
 3. Over SSH, the browser is on the user's machine: they must forward the port first,
    `ssh -L 9001:127.0.0.1:9001 <host>` (or `LocalForward 9001 127.0.0.1:9001` in `~/.ssh/config`), then open the
    printed URL locally.

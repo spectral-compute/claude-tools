@@ -155,7 +155,7 @@ Include `scaleprof-locate`'s line for the install used (version, nightly or deve
 collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
 build, e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with
 the SCALE package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or
-user name. If it says the SCALE version is unknown, ask the user for it. SCALE installs also include `scale_bugreport`, a much more detailed
+user name. If it says the SCALE version is unknown, leave a placeholder for the user to fill in. SCALE installs also include `scale_bugreport`, a much more detailed
 system dump (it includes the hostname via `uname -a` and the kernel configuration); mention that the user can attach
 its output if they're comfortable sharing it.
 
@@ -216,6 +216,8 @@ above were run on the reporter's machine; the analysis may contain mistakes.*
 After the block, tell the user where to send it (from SCALE's "Report a bug" page): GitHub issues at
 https://github.com/spectral-compute/scale-validation/issues (paste the block as the issue body), Discord
 https://discord.gg/KNpgGbTc38, or hello@spectralcompute.co.uk.
+
+Bug reports never mention the user's licence, edition or what their project is for.
 
 **Never submit anything yourself**: no issue creation, no uploads, no emails. Show the user the report and the
 reproducer, check with them that nothing confidential is in it, and let them send it.

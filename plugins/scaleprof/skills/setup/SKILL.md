@@ -5,10 +5,12 @@ description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_proce
 
 # Setting up for scaleprof profiling
 
-> **Explicit request only.** Unless the user ran `/scaleprof:setup`, check that they explicitly asked for this, and before acting tell them in one line that it may download Perfetto's trace_processor; continue once they agree (an explicit request that already acknowledges this counts). Agreement to a `/scaleprof:improve` or `/scaleprof:try-repo` run that includes this step also counts. If they
-didn't ask, offer it instead of running it.
+> **On request.** Run it when the user ran `/scaleprof:setup`, asked for it, or started a
+> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> (suggest it instead). Once requested, go ahead without asking for confirmation.
 
-Check each item, report a short table of what's OK and what isn't, and fix only what the user agrees to.
+Check each item, fix what can be fixed at user level (e.g. installing `trace_processor` into `~/.local`), and report a
+short table of what's OK, what you fixed and what needs the user (system-level changes, a newer SCALE).
 
 ## 1. SCALE and scaleprof
 
@@ -23,8 +25,8 @@ scaleprof-locate
   development build`, `debug symbols`, `compiler assertions on`. Nightly and development builds are fine to use, but
   builds with assertions or debug checks can run slower than a release, so say which build any timing came from.
   Debug symbols make crash and hang backtraces much more useful for bug reports (`scaleprof:report-bug`).
-- The `Edition:` line says which package repository is configured (free or licensed). The free edition is licensed
-  for non-commercial use (see SCALE's licence); mention that once if it seems relevant, without judging the use.
+- The `Edition:` line says which package repository is configured (free or licensed); `Free-licence reminder:` says
+  whether the licence note below applies. Follow it rather than working this out yourself.
 - **Never use or suggest `redscale_profiler` or `SCALE_PROFILE`** (the legacy profiler of older SCALE versions), even
   if present.
 - No install with `scaleprof`: say this plugin needs a SCALE version that includes it, then:
@@ -60,8 +62,8 @@ ls ~/.local/share/perfetto/prebuilts/ 2>/dev/null
 ```
 
 If only a cached `~/.local/share/perfetto/prebuilts/trace_processor_shell-*` exists, use it directly
-(`TRACE_PROCESSOR=<that path>`). If nothing exists, explain what will happen and **ask before downloading** (unless the
-user already agreed to this download in the conversation):
+(`TRACE_PROCESSOR=<that path>`). If nothing exists, download it (it's a user-level install of Google's official tool) and
+say so:
 
 ```sh
 mkdir -p ~/.local/bin
@@ -91,4 +93,28 @@ scaleprof run -o setup-check.scaleprof --trace ./app args...
 scaleprof-query setup-check.scaleprof.json.gz kernels
 ```
 
-Forward any warnings. Delete `setup-check.scaleprof*` afterwards only if the user agrees.
+Forward any warnings, then delete the `setup-check.scaleprof*` files you created.
+
+## SCALE's free licence
+
+`scaleprof-locate`'s last line, `Free-licence reminder: applies | does not apply`, decides this. When it doesn't
+apply (development or nightly build, licensed edition, Spectral Compute's own environment), say nothing about
+licensing.
+
+When it applies:
+
+- **Note, at most once per conversation**, and only if the project already looks commercial from what the task had
+  you read anyway: a git remote on a company's private host, a proprietary licence or company copyright notice, or the
+  user saying it's for work, a product or production. Personal, open-source and internal non-commercial projects
+  don't get it. Add one neutral line at the end of the summary for the user:
+
+  > Note: SCALE's free edition is licensed for non-commercial use (personal projects and internal non-commercial work
+  > are fine). For commercial or production use, Spectral Compute offers commercial licences: https://scale-lang.com,
+  > hello@spectralcompute.co.uk.
+
+- **Never** look for extra information to decide this (no searching for the company, no reading files the task
+  didn't need), ask the user about their business, repeat the note, put it in bug reports or anything sent to
+  Spectral, or refuse or slow down help because of it.
+- **Respect the licence yourself**: don't decompile, disassemble or otherwise reverse-engineer SCALE's own binaries
+  and libraries (inspecting the user's own compiled kernels is fine), don't remove or alter SCALE's notices, and don't
+  help work around licence checks such as "device not licensed" errors.

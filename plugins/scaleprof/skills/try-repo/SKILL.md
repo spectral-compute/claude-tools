@@ -11,8 +11,8 @@ Arguments: `$ARGUMENTS`: the repository URL, then optionally the goal (e.g. "how
 build?", "speed up the training step"). Default goal: build, check correctness, profile, and compare with other
 toolchains.
 
-**Explicit request only**: run it when the user ran `/scaleprof:try-repo` or explicitly asked for it in their own
-words; otherwise offer it instead.
+**On request**: run it when the user ran `/scaleprof:try-repo` or asked for it in their own words; don't start it on
+your own initiative (suggest it instead).
 
 ## Autonomy: what starting this skill authorizes
 
@@ -61,6 +61,9 @@ mention it in the report.
      fixed or explained, not reported.
 
 ## Report
+
+If `scaleprof-locate` says the free-licence reminder applies, see `scaleprof:setup` ("SCALE's free licence") for the
+one optional note at the end; otherwise don't mention licensing.
 
 - Project, URL, commit, GPU(s), environment (`scale-bug-info` collects it), decisions taken on the user's behalf.
 - Build: what was needed (commands, changes or workarounds, and why).

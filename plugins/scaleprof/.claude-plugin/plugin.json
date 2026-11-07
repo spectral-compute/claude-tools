@@ -1,7 +1,7 @@
 {
   "name": "scaleprof",
   "description": "Profile, optimize and port CUDA programs to AMD GPUs with SCALE: record with scaleprof, query traces with Perfetto's trace_processor, find what limits performance, apply measured optimizations, compare with CUDA and HIP builds, and report SCALE bugs with minimal reproducers.",
-  "version": "0.9.1",
+  "version": "0.11.0",
   "author": {
     "name": "Spectral Compute"
   },

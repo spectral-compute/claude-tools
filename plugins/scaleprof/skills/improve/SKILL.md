@@ -10,8 +10,8 @@ argument-hint: "[goal, e.g. \"make the solver step faster\"]"
 `$ARGUMENTS`. This skill orchestrates the plugin's other skills: load each (`scaleprof:<name>`) when its stage starts
 and follow it, with the defaults below replacing their "ask the user" steps.
 
-**Explicit request only**: run it when the user ran `/scaleprof:improve`, explicitly asked for it in their own words,
-or agreed to a `scaleprof:try-repo` run that continues here. Otherwise offer it instead.
+**On request**: run it when the user ran `/scaleprof:improve`, asked for it in their own words, or started a
+`scaleprof:try-repo` run that continues here; don't start it on your own initiative (suggest it instead).
 
 ## Autonomy: what starting this skill authorizes
 
@@ -80,6 +80,9 @@ tools get fixed or worked around, not reported.
   (`scaleprof:porting`, step 1).
 
 ## Final summary
+
+If `scaleprof-locate` says the free-licence reminder applies, see `scaleprof:setup` ("SCALE's free licence") for the
+one optional note at the end; otherwise don't mention licensing.
 
 1. Result against the goal: baseline vs final (median and spread), and where the time went before and after.
 2. Decisions taken on the user's behalf (Stage 0), and where the changes are (branch or copy).

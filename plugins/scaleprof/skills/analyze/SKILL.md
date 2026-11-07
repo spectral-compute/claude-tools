@@ -28,9 +28,14 @@ the user (update instructions in `scaleprof:setup`).
 - **Every claim cites a number from this data** and the command or query that produced it. Label hypotheses as
   hypotheses, with what would confirm them.
 - **Don't mix runs**: timings from counter runs, other inputs or other GPUs aren't comparable.
-- **Hardware counters change how the program runs** (counted kernels run alone, clocks may be fixed GPU-wide). Ask
-  the user before collecting them, or suggest `/scaleprof:counters <kernel-regex> <program>`. If they agree here,
-  load the `scaleprof:counters` skill and follow it.
+- **Hardware counters change how the program runs** (counted kernels run alone, clocks may be fixed GPU-wide). Collect
+  them via the `scaleprof:counters` skill when they're needed and the machine isn't shared; on a shared machine,
+  suggest `/scaleprof:counters <kernel-regex> <program>` instead.
+- **Work autonomously.** Claude Code's permission prompts already cover individual commands, so don't add
+  confirmation questions: act, then report what you did. Ask first only before destructive or outward-facing steps:
+  deleting or overwriting the user's files, changing their git history or branches, `sudo` or system-wide installs,
+  affecting other users of a shared GPU, sending anything off the machine, or changing the program's numerical
+  results beyond its tolerance.
 - **Keep traces local**: no uploads, no share links.
 
 ## Reading timings correctly
@@ -48,6 +53,9 @@ the user (update instructions in `scaleprof:setup`).
   run.
 
 ## Reporting
+
+If `scaleprof-locate` says the free-licence reminder applies, see `scaleprof:setup` ("SCALE's free licence") for the
+one optional note at the end; otherwise don't mention licensing.
 
 A quick question gets the numbers and the command that produced them. An investigation ends with:
 

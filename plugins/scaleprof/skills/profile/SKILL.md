@@ -16,15 +16,20 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
 
 ## Rules
 
+- **Work autonomously.** Claude Code's permission prompts already cover individual commands, so don't add
+  confirmation questions: act, then report what you did. Ask first only before destructive or outward-facing steps:
+  deleting or overwriting the user's files, changing their git history or branches, `sudo` or system-wide installs,
+  affecting other users of a shared GPU, sending anything off the machine, or changing the program's numerical
+  results beyond its tolerance.
 - **Forward every `warning:`, `error:` and `note:`** that `scaleprof` or the program prints to the user, verbatim,
   with what it means for the results. Never drop them to make a summary look clean.
 - **Numbers come from the data**: cite the value and the command that produced it.
 - **Don't destroy data**: a new `-o` name per run (`base.scaleprof`, `after-fix-1.scaleprof`, ...); `-f` only for
   profiles you made and no longer need.
-- **Ask before** using `--counters`, `--sample-counters` or `--dpm-profiling` (they affect the whole GPU, which only
-  matters much if others share it; see the `scaleprof:counters` skill), and before running anything that opens a browser or blocks (`--view`; see the `scaleprof:view` skill).
+- Use `--counters`, `--sample-counters` or `--dpm-profiling` only when hardware counters are wanted (they affect the
+  whole GPU, which matters if others share it; see the `scaleprof:counters` skill), and before running anything that opens a browser or blocks (`--view`; see the `scaleprof:view` skill).
 - **Keep traces local**: they contain kernel names and the command line. Never upload them or use share links.
-- Profile the program as the user normally builds and runs it. Don't edit their source without asking; suggesting
+- Profile the program as the user normally builds and runs it. Profiling doesn't edit their source; suggesting
   NVTX ranges around phases of interest is often worthwhile.
 
 ## Requirement: a SCALE with scaleprof
@@ -39,8 +44,8 @@ scaleprof-locate      # active scaleenv, SCALE installs, and which have a workin
   `env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c 'source <install>/bin/scaleenv <target> && ...'`.
 
 - Use only a `scaleprof` that `scaleprof-locate` lists as usable, from the same SCALE install the program is built and
-  run with. If the program's install lacks it but another install has it, ask the user whether to rebuild with that
-  install; don't mix installs.
+  run with. If the program's install lacks it but another install has it, rebuild the program with that install in a
+  separate build directory and say so; don't mix installs.
 - **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE` environment
   variable**, even if they are installed next to `scaleprof`. Ignore them completely and don't offer them as an
   alternative.

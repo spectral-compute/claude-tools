@@ -6,7 +6,7 @@ argument-hint: "[file, kernel or goal]"
 
 # Optimizing CUDA code
 
-Target: `$ARGUMENTS` (if empty, use the conversation's context or ask what to speed up and what "faster" means:
+Target: `$ARGUMENTS` (if empty, use the conversation's context or only ask if it's unclear what to speed up or what "faster" means:
 total runtime, a region, a kernel, throughput).
 
 Measure, change one thing, check it's still correct, measure again, keep or revert. Optimizations without
@@ -14,12 +14,13 @@ measurements are guesses; optimizations without correctness checks are bugs.
 
 ## Before changing code
 
-1. **Agree on the goal and the rules with the user**: the metric, the benchmark command and input, how correctness
+1. **Settle the goal and the rules** from the request and the repo, state them, and ask only if something essential
+   is genuinely unclear: the metric, the benchmark command and input, how correctness
    is checked (tests, or comparison with reference output and its tolerance), what may change (only kernels? the
    algorithm? data layout? public APIs?), and whether results may change numerically (e.g. fast-math, reordered
-   reductions). Changing numerical results needs explicit agreement.
+   reductions). Changing numerical results beyond the project's tolerance needs the user's agreement.
 2. **Get a correctness oracle.** Prefer the project's tests. Otherwise save the current output for a fixed input
-   (`./app ... > reference.out`) and compare after each change, exactly for integers and with an agreed tolerance for
+   (`./app ... > reference.out`) and compare after each change, exactly for integers and with the project's (or a stated default) tolerance for
    floating point.
 3. **Measure the baseline** several times (3+ runs; report median and spread). For GPU detail, profile it (the
    `scaleprof:profile` and `scaleprof:analyze` skills on SCALE/AMD; Nsight on NVIDIA).
@@ -55,6 +56,11 @@ could come next.
 
 ## Rules
 
+- **Work autonomously.** Claude Code's permission prompts already cover individual commands, so don't add
+  confirmation questions: act, then report what you did. Ask first only before destructive or outward-facing steps:
+  deleting or overwriting the user's files, changing their git history or branches, `sudo` or system-wide installs,
+  affecting other users of a shared GPU, sending anything off the machine, or changing the program's numerical
+  results beyond its tolerance.
 - **Never change what's being measured**: no edits to tests, the benchmark harness, inputs or the correctness check
   to make numbers look better.
 - **Never trade correctness for speed silently.** Removing a `__syncthreads()`, `cudaDeviceSynchronize()`, bounds

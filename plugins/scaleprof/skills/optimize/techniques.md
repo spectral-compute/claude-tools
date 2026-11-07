@@ -36,7 +36,7 @@ device information shows it); tile sizes tuned for an NVIDIA GPU may not fit or 
 
 | Technique | When | Notes |
 |---|---|---|
-| Faster math (medium) | Transcendentals or division dominate | Intrinsics (`__expf`, `__fdividef`, `rsqrtf`) or fast-math flags, only with the user's agreement on precision |
+| Faster math (medium) | Transcendentals or division dominate | Intrinsics (`__expf`, `__fdividef`, `rsqrtf`) or fast-math flags, only if results stay within the project's tolerance |
 | Avoid double precision where unneeded | `double` math, or float literals without `f` | `1.0f` not `1.0`; consumer GPUs have low FP64 throughput |
 | Strength reduction (low) | Integer division/modulo by constants or powers of two | Shifts and masks; precompute reciprocals |
 | Less redundant work | Same values recomputed per thread | Hoist out of loops, precompute tables, use shared memory |

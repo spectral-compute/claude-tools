@@ -6,11 +6,12 @@ argument-hint: "[toolchains to compare, e.g. scale-amd hip]"
 
 # Comparing CUDA, SCALE and HIP builds
 
-> **Explicit request only.** Unless the user ran `/scaleprof:cross-compare`, check that they explicitly asked for this, and before acting tell them in one line that it builds the project several times and runs it on every GPU; continue once they agree (an explicit request that already acknowledges this counts). Agreement to a `/scaleprof:improve` or `/scaleprof:try-repo` run that includes this step also counts. If they
-didn't ask, offer it instead of running it.
+> **On request.** Run it when the user ran `/scaleprof:cross-compare`, asked for it, or started a
+> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> (suggest it instead). Once requested, go ahead without asking for confirmation.
 
-Requested comparison: `$ARGUMENTS`. If unspecified, list what's available on this machine (below) and ask which
-pairs to compare and what the benchmark is.
+Requested comparison: `$ARGUMENTS`. If unspecified, compare every configuration available on this machine (below),
+with the project's own benchmark or tests, and say which.
 
 **Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
@@ -26,7 +27,7 @@ the user (update instructions in `scaleprof:setup`).
 | `hip` | the project's HIP port or backend (`hipcc`, or `hipify-perl`/`hipify-clang` output) | AMD GPU | `rocprofv3` |
 
 Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc rocprofv3 nsys`, SCALE in
-`/opt/scale` (ask if elsewhere). Don't install toolchains without asking.
+(`scaleprof-locate` finds it). Don't install toolchains system-wide; use only what's there.
 
 **Which comparisons are fair:**
 
@@ -48,7 +49,7 @@ Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc
   porting effort.
 - `scale-nv` needs SCALE's NVIDIA targets (`<scale>/targets/sm_*`); skip it if the install has none.
 - If the NVIDIA reference doesn't compile because the code relies on something SCALE accepts (see
-  `scaleprof:porting`, step 3), make the smallest portable fix with the user's agreement and note it.
+  `scaleprof:porting`, step 3), make the smallest portable fix (in a branch or copy) and note it.
 - Long builds and runs: in the background with a log, and program runs bounded with `timeout` (as in
   `scaleprof:porting`, step 1).
 - Same build type and flags everywhere (e.g. Release, same `-O`), except what the toolchain requires. Record the
@@ -60,7 +61,7 @@ Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc
 
 ## 2. Correctness first
 
-Run the same tests/inputs on every configuration and compare outputs (exact for integers, agreed tolerance for
+Run the same tests/inputs on every configuration and compare outputs (exact for integers, the project's tolerance for
 floating point). Don't compare the performance of a configuration that gives wrong results. Disagreements: work out
 which configuration is wrong; if it's SCALE and the cause is confirmed, `report-bug`.
 
@@ -85,6 +86,9 @@ which configuration is wrong; if it's SCALE and the cause is confirmed, `report-
   out first) and make sure it gets reported.
 
 ## Report
+
+If `scaleprof-locate` says the free-licence reminder applies, see `scaleprof:setup` ("SCALE's free licence") for the
+one optional note at the end; otherwise don't mention licensing.
 
 1. Configurations: toolchain versions, GPUs, exact build and run commands.
 2. Build: errors and warnings per configuration, and which matter.

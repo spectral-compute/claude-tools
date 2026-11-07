@@ -17,8 +17,8 @@ changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guar
 
 SCALE's `nvcc` aims to match NVIDIA's behaviour by default, which leaves some optimizations off. If results differ
 from NVIDIA's, check the floating-point flags actually used: `nvcc -### -c file.cu 2>&1 | tr ' ' '\n' | grep -E
-'reassoc|fast|contract'` (see `scaleprof:porting`, step 3). Opt-ins, each to be measured and agreed with the user since
-they can change results or expose undefined behaviour:
+'reassoc|fast|contract'` (see `scaleprof:porting`, step 3). Opt-ins, each to be measured, and kept only if results stay
+within the project's tolerance (they can change results or expose undefined behaviour); say which you kept:
 
 - `-use_fast_math`: same meaning as NVIDIA's (faster, less precise math functions, sqrt and division; denormals
   flushed to zero; FMA contraction).
@@ -30,7 +30,7 @@ they can change results or expose undefined behaviour:
   (`memcpy`, `__float_as_int`, unions where allowed) rather than avoiding the flag.
 
 A quick experiment the SCALE docs suggest: build with `-ffast-math -fstrict-aliasing`, run the tests, and see whether
-anything breaks or speeds up. Report both outcomes; don't keep the flags without the user's agreement.
+anything breaks or speeds up. Report both outcomes; keep the flags only if results stay correct, and say so.
 
 ## Warp size
 

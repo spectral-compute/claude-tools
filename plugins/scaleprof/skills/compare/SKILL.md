@@ -6,7 +6,8 @@ argument-hint: "<before> <after>"
 
 # Comparing two runs
 
-Arguments: `$ARGUMENTS` (before, then after). If missing, use the runs from this conversation or ask.
+Arguments: `$ARGUMENTS` (before, then after). If missing, use the latest runs from this conversation; ask only if there are
+none.
 
 **Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell

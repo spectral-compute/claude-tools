@@ -26,15 +26,17 @@ Claude uses these automatically when they fit the conversation; you can also run
 | `/scaleprof:report-bug [symptom]` | Confirm a problem is SCALE's (not undefined behaviour in the program), write a minimal standalone reproducer, and draft the report for you to send |
 | `/scaleprof:scale-tuning [file or question]` | SCALE/AMD specifics: fast-math and strict-aliasing flags, warp size 32/64, compute-capability checks, SCALE extensions, managed memory, error checking |
 
-These run when you invoke them, or when you explicitly ask Claude for them in your own words (Claude then confirms
-the risk in one line first), because they build or run code, change GPU state, download, open a browser, or write
-files. Claude only suggests them otherwise:
+These run when you invoke them or ask Claude for them in your own words; Claude doesn't start them on its own
+(it suggests them), because they build or run code, change GPU state, download, open a browser, or write files.
+Once requested, they work autonomously: Claude only stops to ask before destructive or outward-facing steps
+(deleting or overwriting your files, touching your git history, system-wide installs, affecting other users of a
+shared GPU, sending anything off the machine):
 
 | Skill | What it does |
 |---|---|
 | `/scaleprof:improve [goal]` | Autonomous whole loop for a CUDA project new to SCALE: setup, build, correctness, profile, cross-check, optimize, re-measure, report. Runs without interrupting you: it works on its own branch or copy and never uses sudo, touches your branches, uploads or submits anything |
 | `/scaleprof:try-repo <git-url> [goal]` | Autonomously clone a CUDA project into `~/scale-trials/`, build and run it with SCALE (this executes the project's code), cross-check, profile, and optionally improve it, towards your goal |
-| `/scaleprof:setup` | Check SCALE, scaleprof and the GPU; install Perfetto's `trace_processor` (asks first) |
+| `/scaleprof:setup` | Check SCALE, scaleprof and the GPU; install Perfetto's `trace_processor` into `~/.local` if missing |
 | `/scaleprof:counters <kernel-regex> <program> [args]` | Collect hardware counters for chosen kernels (serializes them and can fix GPU clocks for all users) |
 | `/scaleprof:view <trace>` | Open a trace in the Perfetto UI, including over SSH |
 | `/scaleprof:cross-compare [toolchains]` | Build and run the project with NVIDIA CUDA, SCALE (NVIDIA and AMD) and HIP; compare diagnostics, correctness and performance fairly |

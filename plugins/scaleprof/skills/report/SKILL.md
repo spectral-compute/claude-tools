@@ -6,11 +6,12 @@ argument-hint: "[output.md]"
 
 # Writing a profiling report
 
-> **Explicit request only.** Unless the user ran `/scaleprof:report`, check that they explicitly asked for this, and before acting tell them in one line that it writes a file; continue once they agree (an explicit request that already acknowledges this counts). Agreement to a `/scaleprof:improve` or `/scaleprof:try-repo` run that includes this step also counts. If they
-didn't ask, offer it instead of running it.
+> **On request.** Run it when the user ran `/scaleprof:report`, asked for it, or started a
+> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> (suggest it instead). Once requested, go ahead without asking for confirmation.
 
-Write the report to `$ARGUMENTS`, or `scaleprof-report.md` in the current directory if no path was given. Don't
-overwrite an existing file without asking.
+Write the report to `$ARGUMENTS`, or `scaleprof-report.md` in the current directory if no path was given. If that file
+exists, write to a new name (`-2`, `-3`, ...) instead of overwriting it.
 
 Build it only from what was measured in this conversation; re-run the query or summary (not the program) if a number isn't in the conversation
 verbatim. Mark anything inferred as a hypothesis.

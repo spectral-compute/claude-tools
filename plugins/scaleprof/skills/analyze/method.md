@@ -20,7 +20,7 @@ the trace into a session once (see the `scaleprof:query` skill).
   `counters` query, and on GFX11+ their `metadata` shows `power_level` `profile_standard` instead of `auto`.
 - If the program's source is available, read the parts that launch the hot work. Mapping trace events back to code
   (which buffer a copy moves, why a sync is there, what a kernel computes) is often what turns a measurement into a
-  fix. Don't edit it without asking.
+  fix. Analysis only reads it; changes belong to `scaleprof:optimize`.
 
 ## Step 1: Is the GPU the bottleneck?
 
@@ -106,14 +106,14 @@ Start with what doesn't need counters (from `summary -I '<kernel>'` or `longest-
 
 If the launch configuration already explains the time (e.g. a grid far too small for the GPU), say so and skip
 counters. If counters aren't allowed or can't be collected (e.g. a shared machine), skip them: classify from the
-launch configuration and timings, and label the result unconfirmed. Otherwise collect counters for that kernel, with
-the user's agreement, by loading the `scaleprof:counters` skill (the user can also run `/scaleprof:counters`). Never
+launch configuration and timings, and label the result unconfirmed. Otherwise collect counters for that kernel by
+loading the `scaleprof:counters` skill if the machine isn't shared (on a shared one, suggest it instead). Never
 take timings from counter runs. Then:
 
 1. **Memory traffic.** Achieved bandwidth = (`FETCH_SIZE` + `WRITE_SIZE`) / kernel time, using the duration of the
    *same counted launches* (`summary -I` in the counter profile, or `longest-launches` on its trace). Compare with
    the GPU's peak memory bandwidth. The trace only gives the architecture (e.g. `gfx1100`) and the
-   memory size; get the product name from `amd-smi static` or `rocm-smi --showproductname`, or ask the user, then look
+   memory size; get the product name from `amd-smi static` or `rocm-smi --showproductname` (or say it's unknown), then look
    up its bandwidth and say that you did.
    - Above ~60-70% of peak: **memory-bound**. Speedups come from moving fewer bytes: coalesced accesses, reuse through
      shared memory or cache, smaller data types, fusing kernels that re-read the same data.
@@ -173,6 +173,6 @@ scaleprof-query base.scaleprof.json.gz memory
 - **Theoretical is not achieved.** Theoretical occupancy and launch configuration say what is possible, counters say
   what happened.
 - **A fix is confirmed by re-measuring.** Prefer proposing the experiment (change, re-profile, compare) over
-  declaring the cause from one profile, and run it when the user agrees.
+  declaring the cause from one profile; run it yourself when the user wants the problem fixed.
 - **Know what's not covered.** scaleprof sees CUDA API calls, GPU work, NVTX and counters. It doesn't see host code
   outside the API, I/O, or other processes' work (except through GPU-wide counters). Say when an answer lies there.
