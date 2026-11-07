@@ -10,7 +10,8 @@ argument-hint: "<program> [args...]"
 unmodified CUDA programs for AMD GPUs, and its runtime implements the CUDA APIs on them. **`scaleprof`** is SCALE's
 profiler: it records API calls, kernels, copies, synchronization, NVTX ranges, allocations and optionally hardware
 counters of programs running on SCALE on AMD GPUs, prints summaries, and writes Chrome JSON traces for
-[Perfetto](https://ui.perfetto.dev). It doesn't profile programs running on NVIDIA GPUs (use Nsight there).
+[Perfetto](https://ui.perfetto.dev). It only profiles SCALE on AMD: on NVIDIA GPUs, SCALE-built programs use NVIDIA's own runtime, so use Nsight there
+(see `scale-core:environment`, "SCALE on AMD vs SCALE on NVIDIA").
 
 If arguments were given, the program to profile is: `$ARGUMENTS`
 

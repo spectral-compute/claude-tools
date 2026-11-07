@@ -63,7 +63,8 @@ Establish, with evidence:
    a lot, so put it in the report.
 2. **A reference toolchain behaves correctly**: the same code and input built with NVIDIA's `nvcc` on an NVIDIA GPU,
    or the same algorithm with HIP on the same AMD GPU. With SCALE on NVIDIA (`scaleenv sm_XX`) also failing, the
-   compiler is implicated; with only AMD failing, the runtime or AMD-specific code generation is.
+   compiler is implicated, since SCALE on NVIDIA uses NVIDIA's own runtime; with only AMD failing, SCALE's runtime or
+   AMD-specific code generation is.
 3. **The program isn't relying on undefined or unspecified behaviour.** Check, and say what you checked:
    - Out-of-bounds or uninitialized accesses and races: `compute-sanitizer --tool memcheck`/`racecheck`/`initcheck`
      on NVIDIA if available; otherwise review the indexing and synchronization of the failing kernel.

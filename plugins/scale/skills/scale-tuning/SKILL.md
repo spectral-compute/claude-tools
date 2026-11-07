@@ -73,6 +73,9 @@ on AMD than on NVIDIA. Measure with and without `SCALE_AMD_XNACK=1`: it doesn't 
 
 ## Checking correctness on SCALE
 
+The environment variables below are SCALE runtime features, so they only work for SCALE on AMD (on NVIDIA,
+SCALE-built programs use NVIDIA's runtime; see `scale-core:environment`).
+
 - `SCALE_EXCEPTIONS=1 ./app`: every CUDA API error throws a descriptive exception (`=2` prints it and continues), so
   ignored error codes surface. Use it after every change that touches API calls.
 - `SCALE_DETECT_LEAKS=1 ./app`: reports leaked internal GPU work resources (e.g. undestroyed graphs/events) at exit.

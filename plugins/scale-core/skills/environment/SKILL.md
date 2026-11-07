@@ -9,6 +9,25 @@ description: How to find and use the right SCALE install and run commands with i
 `scaleenv` points build systems at it. Check the project notes first (`scale-core:project-notes`): most of this only
 needs detecting once per project.
 
+## SCALE on AMD vs SCALE on NVIDIA
+
+SCALE's compiler targets both vendors, but its runtime is only used on AMD:
+
+| | Build | Runtime and libraries | GPU |
+|---|---|---|---|
+| NVIDIA CUDA | NVIDIA's `nvcc` | NVIDIA's | NVIDIA |
+| **SCALE on NVIDIA** | SCALE's `nvcc` (`scaleenv sm_XX`) | **NVIDIA's** CUDA runtime and libraries | NVIDIA |
+| **SCALE on AMD** | SCALE's `nvcc` (`scaleenv gfxXXXX`) | **SCALE's** runtime and libraries | AMD |
+
+So everything that lives in SCALE's runtime applies to SCALE on AMD only:
+
+- **`scaleprof`** records through SCALE's runtime: it profiles SCALE-on-AMD programs only. For SCALE on NVIDIA (or
+  NVIDIA CUDA), use NVIDIA's tools (`nsys`, `ncu`, `compute-sanitizer`).
+- **Runtime environment variables** (`SCALE_EXCEPTIONS`, `SCALE_DETECT_LEAKS`, `SCALE_AMD_XNACK`,
+  `REDSCALE_CRASH_*`) do nothing on NVIDIA.
+- On NVIDIA, a difference between SCALE's and NVIDIA's builds points at SCALE's compiler (code generation, headers,
+  flags), since the runtime is NVIDIA's own. On AMD it can be the compiler or the runtime.
+
 ## Which SCALE
 
 ```sh
