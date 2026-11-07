@@ -1,6 +1,6 @@
 # scale-all plugin for Claude Code
 
-> Part of the experimental [SCALE Claude Plugins](../../README.md) marketplace for closed-loop development and profiling.
+> Part of the experimental, unreviewed [SCALE Claude Plugins](../../README.md).
 
 Installs everything for [SCALE](https://docs.scale-lang.com) in Claude Code in one go. It has no skills of its own;
 it depends on:

@@ -1,6 +1,6 @@
 # scale-lsp plugin for Claude Code
 
-> Part of the experimental [SCALE Claude Plugins](../../README.md) marketplace for closed-loop development and profiling.
+> Part of the experimental, unreviewed [SCALE Claude Plugins](../../README.md).
 
 Runs SCALE's clangd as Claude Code's language server for CUDA (`.cu`, `.cuh`) and C/C++ files: go-to-definition,
 references, hover and diagnostics, including diagnostics inside inline PTX `asm` blocks.

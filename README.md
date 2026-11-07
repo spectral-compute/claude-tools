@@ -1,10 +1,12 @@
 # SCALE Claude Plugins
 
-An experimental Claude Code marketplace for closed-loop CUDA development with [SCALE](https://docs.scale-lang.com):
-Claude builds, checks, profiles, optimizes and re-measures your code on AMD GPUs, and turns SCALE problems it finds
-into minimal bug reports. It's a testbed for these workflows, so it moves fast and changes shape; that's why it lives
-here rather than in [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools), the place for
-stable plugins. `scale-lsp` started there and is carried here in an adapted form.
+Experimental Claude Code plugins for working on CUDA code with [SCALE](https://docs.scale-lang.com): profiling with
+`scaleprof`, porting and optimization help, and drafting SCALE bug reports.
+
+These were written by Claude and haven't been reviewed by a human yet. Expect rough edges and frequent changes; use
+them at your own risk and check what they do. That's also why they live here rather than in
+[spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools). `scale-lsp` is an adapted copy of
+the plugin there.
 
 | Plugin | Description |
 |---|---|
