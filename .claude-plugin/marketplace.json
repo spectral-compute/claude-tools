@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "scaleprof",
-      "description": "Profile and optimize CUDA programs on AMD GPUs with SCALE: record with scaleprof, query traces with Perfetto's trace_processor, find what limits performance, and apply measured, correctness-checked optimizations.",
+      "description": "Profile, optimize and port CUDA programs to AMD GPUs with SCALE: record with scaleprof, query traces with Perfetto's trace_processor, find what limits performance, apply measured optimizations, compare with CUDA and HIP builds, and report SCALE bugs with minimal reproducers.",
       "source": "./plugins/scaleprof",
       "category": "development"
     }

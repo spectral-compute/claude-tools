@@ -22,6 +22,8 @@ Claude uses these automatically when they fit the conversation; you can also run
 | `/scaleprof:compare <before> <after>` | Check whether a change really helped, and where |
 | `/scaleprof:query <trace> [question]` | Answer questions from a trace with SQL |
 | `/scaleprof:optimize [file, kernel or goal]` | Speed up CUDA code: one change at a time, correctness-checked and measured, with a catalogue of techniques by bottleneck |
+| `/scaleprof:porting [project or problem]` | Get a CUDA project building, correct and fast with SCALE on AMD |
+| `/scaleprof:report-bug [symptom]` | Confirm a problem is SCALE's (not undefined behaviour in the program), write a minimal standalone reproducer, and draft the report for you to send |
 | `/scaleprof:scale-tuning [file or question]` | SCALE/AMD specifics: fast-math and strict-aliasing flags, warp size 32/64, compute-capability checks, SCALE extensions, managed memory, error checking |
 
 These only run when you invoke them, because they change system or GPU state, open a browser, or write files:
@@ -31,6 +33,7 @@ These only run when you invoke them, because they change system or GPU state, op
 | `/scaleprof:setup` | Check SCALE, scaleprof and the GPU; install Perfetto's `trace_processor` (asks first) |
 | `/scaleprof:counters <kernel-regex> <program> [args]` | Collect hardware counters for chosen kernels (serializes them and can fix GPU clocks for all users) |
 | `/scaleprof:view <trace>` | Open a trace in the Perfetto UI, including over SSH |
+| `/scaleprof:cross-compare [toolchains]` | Build and run the project with NVIDIA CUDA, SCALE (NVIDIA and AMD) and HIP; compare diagnostics, correctness and performance fairly |
 | `/scaleprof:report [file.md]` | Save the investigation as a re-runnable markdown report |
 
 The `scaleprof-analyst` agent does trace analysis in its own context, so large query output doesn't fill the

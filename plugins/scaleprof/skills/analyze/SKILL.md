@@ -54,6 +54,9 @@ A quick question gets the numbers and the command that produced them. An investi
 4. **Caveats**: tool warnings, run-to-run spread, what wasn't measured, unconfirmed hypotheses.
 5. **How to confirm**: the experiment to run next (usually: make the change, re-profile, `/scaleprof:compare`).
 
+If the cause looks like SCALE itself rather than the program (e.g. API calls or copies pathologically slow, a simple
+kernel far below the hardware's capability while the program's code is reasonable), follow `report-bug`.
+
 To implement the recommendations, follow the `optimize` skill (one change at a time, correctness checked, measured);
 SCALE/AMD-specific options are in the `scale-tuning` skill.
 

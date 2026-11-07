@@ -79,6 +79,11 @@ on AMD than on NVIDIA. Measure with and without `SCALE_AMD_XNACK=1`: it doesn't 
 - Inline PTX is compiled for AMD by SCALE; it's supported, but hand-tuned PTX for NVIDIA hardware may not be the
   fastest form on AMD. Compare with plain CUDA C++ when such a kernel is hot.
 
+## When SCALE itself misbehaves
+
+Compiler crashes, valid code rejected, missing APIs, results or crashes that differ from NVIDIA CUDA after ruling out
+the program's own undefined behaviour: follow the `report-bug` skill.
+
 ## Code intelligence
 
 For go-to-definition, references, hover and SCALE compiler diagnostics (including inside inline PTX) while editing
