@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-porting
+tags: [trigger]
+execution:
+  prompt: "Help me get my existing CUDA project building and running on our AMD GPU with SCALE."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-porting
+    tool: "Skill"
+    input_match: "scale:porting"

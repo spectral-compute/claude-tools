@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-report-bug
+tags: [trigger]
+execution:
+  prompt: "SCALE's compiler crashes on a CUDA file that compiles fine with NVIDIA's nvcc. Is this a SCALE bug, and how do I report it?"
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-report-bug
+    tool: "Skill"
+    input_match: "scale:report-bug"

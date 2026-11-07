@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-debug
+tags: [trigger]
+execution:
+  prompt: "My CUDA project works fine with NVIDIA's nvcc, but when I build it with SCALE for our AMD GPU it crashes with an illegal memory access. Help me figure out why."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-debug
+    tool: "Skill"
+    input_match: "scale:debug"

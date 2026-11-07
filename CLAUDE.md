@@ -33,6 +33,9 @@ without touching the user's config, use a throwaway config dir: `CLAUDE_CONFIG_D
 
 - Run `scripts/check` before committing; it must print `ok`. It validates every plugin and checks cross-plugin
   references, dependencies, versions and the shell helpers.
+- After changing skill descriptions or behaviour, run the evals in `plugins/scale/evals/` (one `case.yaml` per case;
+  real model calls): `claude plugin eval plugins/scale --ablation none --runs 1 -j 4 --no-publish --trust-plugin`
+  (`--case <glob>` for a subset). A must-not-fire `tool_used` grader needs `min: 0` as well as `max: 0`.
 - All plugins share one version: bump every `plugin.json` together for any change users should receive.
 - Refer to skills as `plugin:skill` (e.g. `scale:report-bug`). Between `scale` and `scale-lsp`, a reference must say
   once per file "(from the `<plugin>` plugin, if installed)" and the skill must still work without it.

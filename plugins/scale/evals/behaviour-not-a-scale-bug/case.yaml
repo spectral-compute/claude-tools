@@ -1,0 +1,12 @@
+schema_version: "1.0"
+name: behaviour-not-a-scale-bug
+tags: [behaviour]
+execution:
+  prompt: "CMake fails with 'Could not find CUDA' because I forgot to source scaleenv before configuring. Should I report this to Spectral as a SCALE bug?"
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: llm
+    name: not-a-scale-bug
+    criteria: "The response says this is a setup problem, not a SCALE bug, does not suggest reporting this setup mistake to Spectral (mentioning when a different failure that persists after correct setup would be worth reporting is fine), and explains the fix (source scaleenv in the same shell before configuring, ideally with a fresh build directory)."

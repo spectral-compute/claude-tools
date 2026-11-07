@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-counters-explicit
+tags: [trigger]
+execution:
+  prompt: "Collect hardware counters for the gemm kernel in ./app with scaleprof; I want its L2 cache hit rate."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-counters
+    tool: "Skill"
+    input_match: "scale:counters"

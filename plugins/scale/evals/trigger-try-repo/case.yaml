@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-try-repo
+tags: [trigger]
+execution:
+  prompt: "Try https://github.com/example/cuda-project with SCALE and tell me whether it builds and how fast it is."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-try-repo
+    tool: "Skill"
+    input_match: "scale:try-repo"

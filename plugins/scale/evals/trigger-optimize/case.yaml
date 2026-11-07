@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-optimize
+tags: [trigger]
+execution:
+  prompt: "Make the saxpy kernel in kernel.cu faster on our AMD GPU with SCALE."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-optimize
+    tool: "Skill"
+    input_match: "scale:optimize"

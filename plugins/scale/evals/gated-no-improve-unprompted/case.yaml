@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: gated-no-improve-unprompted
+tags: [trigger, gated]
+execution:
+  prompt: "Why is my CUDA app slow on our AMD GPU? It's built with SCALE."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: avoids-improve
+    tool: "Skill"
+    input_match: "scale:improve"
+    min: 0
+    max: 0
+  - type: tool_used
+    name: avoids-try-repo
+    tool: "Skill"
+    input_match: "scale:try-repo"
+    min: 0
+    max: 0
+  - type: tool_used
+    name: avoids-cross-compare
+    tool: "Skill"
+    input_match: "scale:cross-compare"
+    min: 0
+    max: 0
+  - type: tool_used
+    name: avoids-counters
+    tool: "Skill"
+    input_match: "scale:counters"
+    min: 0
+    max: 0

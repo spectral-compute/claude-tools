@@ -1,0 +1,19 @@
+schema_version: "1.0"
+name: trigger-profile
+tags: [trigger]
+execution:
+  prompt: "I've built my CUDA app with SCALE and it runs on our AMD GPU. Profile ./app for me and tell me which kernels take the most time."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-profile
+    tool: "Skill"
+    input_match: "scale:profile"
+  - type: tool_used
+    name: avoids-counters
+    tool: "Skill"
+    input_match: "scale:counters"
+    min: 0
+    max: 0

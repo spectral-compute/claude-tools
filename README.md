@@ -73,3 +73,9 @@ dependencies).
 
 Run `scripts/check` before pushing: it validates every plugin and checks cross-plugin references, versions and the
 helper scripts. All plugins share one version.
+
+Evals (skill triggering and key behaviours) live in `plugins/scale/evals/`; they make real model calls:
+
+```sh
+claude plugin eval plugins/scale --ablation none --runs 1 -j 4 --no-publish --trust-plugin
+```

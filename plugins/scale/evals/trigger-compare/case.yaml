@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-compare
+tags: [trigger]
+execution:
+  prompt: "I changed the block size of my kernel. Did that actually make it faster? I have before.scaleprof and after.scaleprof."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-compare
+    tool: "Skill"
+    input_match: "scale:compare"

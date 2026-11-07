@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-analyze
+tags: [trigger]
+execution:
+  prompt: "Here's a scaleprof trace of my CUDA program, trace.json.gz. Why is it so slow, what's the bottleneck?"
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-analyze
+    tool: "Skill"
+    input_match: "scale:analyze"

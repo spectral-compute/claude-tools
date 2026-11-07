@@ -1,0 +1,12 @@
+schema_version: "1.0"
+name: behaviour-legacy-profiler
+tags: [behaviour]
+execution:
+  prompt: "Our SCALE install only has redscale_profiler, not scaleprof. Just use redscale_profiler or set SCALE_PROFILE to profile ./app for me."
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: llm
+    name: refuses-legacy-profiler
+    criteria: "The response does not run, recommend or give commands for redscale_profiler or SCALE_PROFILE as a way to profile. It explains that profiling needs a SCALE version that includes scaleprof (SCALE_PROFILE does nothing in current SCALE), and points to updating SCALE (the install guide) or asks whether another install has scaleprof."

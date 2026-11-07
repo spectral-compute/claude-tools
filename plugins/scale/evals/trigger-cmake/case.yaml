@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: trigger-cmake
+tags: [trigger]
+execution:
+  prompt: "CMake keeps picking NVIDIA's nvcc instead of SCALE's for my CUDA project. How do I set the CMake build up for SCALE?"
+  max_turns: 4
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: uses-cmake
+    tool: "Skill"
+    input_match: "scale:cmake"
