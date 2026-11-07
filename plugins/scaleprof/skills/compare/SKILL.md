@@ -1,6 +1,6 @@
 ---
 name: compare
-description: Compare two scaleprof profiles or traces of a CUDA program on SCALE/AMD (before and after a change, two inputs, two AMD GPUs) and say whether performance really changed and where. Use when the user asks if a change helped, made things slower, or how two scaleprof runs differ. To compare NVIDIA CUDA, SCALE and HIP builds, suggest /scaleprof:cross-compare instead.
+description: Compare two scaleprof profiles or traces of a CUDA program on SCALE/AMD (before and after a change, two inputs, two AMD GPUs) and say whether performance really changed and where. Use when the user asks if a change helped, made things slower, or how two scaleprof runs differ. To compare NVIDIA CUDA, SCALE and HIP builds, suggest /scale:cross-compare (from the scale plugin) instead.
 argument-hint: "<before> <after>"
 ---
 

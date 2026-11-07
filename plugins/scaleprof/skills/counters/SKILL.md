@@ -7,7 +7,7 @@ argument-hint: "<kernel-regex> <program> [args...]"
 # Hardware counters with scaleprof
 
 > **On request.** Run it when the user ran `/scaleprof:counters`, asked for it, or started a
-> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> `/scale:improve` (from the `scale` plugin, if installed) or `/scale:try-repo` run that includes it; don't start it on your own initiative
 > (suggest it instead). Once requested, go ahead without asking for confirmation. On a shared machine, see "Is the machine shared?" below.
 
 Arguments: `$ARGUMENTS`: the first is a regular expression for the kernels to count (matched against demangled

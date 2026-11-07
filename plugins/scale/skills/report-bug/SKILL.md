@@ -33,12 +33,12 @@ bug.
 
 - Bugs in tools unrelated to SCALE: CMake, make/ninja, the host compiler (gcc, system clang), Python and its packages,
   Perfetto/`trace_processor`, ROCm/HIP tools (`hipcc`, `hipify`, `rocprofv3`), NVIDIA's tools and drivers, editors,
-  container runtimes, this plugin's helper scripts. If anything, those go to their own maintainers, and only if the
+  container runtimes, the helper scripts of the scale plugins. If anything, those go to their own maintainers, and only if the
   user wants.
 - Setup and environment problems: `scaleenv` not activated (or sourced from an unsupported shell), wrong or
   unsupported GPU target, amdgpu driver not loaded, no access to `/dev/kfd`, libraries not found at run time because
   of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user, using
-  SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` and `scaleprof:porting`
+  SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` and `scale:porting`
   skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
 - "Device not licensed" errors (`cudaErrorDeviceNotLicensed`): the installed SCALE edition doesn't cover that GPU;
@@ -65,7 +65,7 @@ Establish, with evidence:
    - Out-of-bounds or uninitialized accesses and races: `compute-sanitizer --tool memcheck`/`racecheck`/`initcheck`
      on NVIDIA if available; otherwise review the indexing and synchronization of the failing kernel.
    - Warp-size assumptions: literal `32`, 32-bit warp masks, implicit warp-synchronous code without `__syncwarp()`.
-     These fail only on 64-wide-warp GPUs and are the user's bug (fixable portably; see `scaleprof:scale-tuning`).
+     These fail only on 64-wide-warp GPUs and are the user's bug (fixable portably; see `scale:scale-tuning`).
    - Compute-capability-dependent code paths that pick NVIDIA-specific code.
    - Type punning through pointers with `-fstrict-aliasing`, or numerical differences from fast-math or reduction
      order (differences within tolerance aren't bugs).
@@ -100,7 +100,7 @@ Before calling it SCALE's, rule out:
 - **Measurement artefacts**: no warm-up (first launches include one-off costs), too few runs (compare the spread),
   profiler overhead on one side only, counters enabled, other processes on the GPU, clocks not ramped up.
 - **Program behaviour that is slow on any AMD stack**: e.g. warp-size-dependent code on 64-wide-warp GPUs (try SCALE's
-  native warp size mode, see `scaleprof:scale-tuning`), compute-capability checks picking a slow generic path, managed memory
+  native warp size mode, see `scale:scale-tuning`), compute-capability checks picking a slow generic path, managed memory
   without XNACK. These are tuning issues, unless HIP on the same GPU doesn't suffer from them with equivalent code.
 
 For the reproducer, write a microbenchmark: the slow operation alone with synthetic data, warm-up, timed with CUDA
@@ -110,6 +110,10 @@ and put both numbers in the report. Include `scaleprof summary` output for the r
 time goes.
 
 ## 2. Build a minimal reproducer
+
+The compile-run-shrink loop is noisy: delegate it to the `scale-repro` agent (give it the symptom, the pattern in
+words, the SCALE install and target), and review what it returns. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
+lean: read only the tail of logs, and summarize long outputs.
 
 Write a **new, standalone** `.cu` file that reproduces the problem, rather than sending the user's code:
 
@@ -138,7 +142,7 @@ only, and no names, paths or code from the project:
 
 1. **Public**: the remote (`git remote get-url origin`) is on a public host, and an anonymous fetch works:
    `GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote https://<host>/<owner>/<repo>.git HEAD` succeeds
-   (convert SSH remotes to HTTPS first). Projects cloned by `scaleprof:try-repo` from a public URL pass this.
+   (convert SSH remotes to HTTPS first). Projects cloned by `scale:try-repo` from a public URL pass this.
 2. **Open-source licence**: a `LICENSE`/`COPYING` file (or the package metadata) with an OSI-approved licence (MIT,
    BSD, Apache-2.0, GPL/LGPL, MPL, ...). No licence file, or a proprietary or "source-available" licence: no link.
 3. **The exact code is published**: the commit is on the remote (`git branch -r --contains HEAD` is non-empty) and the

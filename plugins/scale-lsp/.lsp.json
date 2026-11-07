@@ -1,0 +1,26 @@
+{
+  "scale-clangd": {
+    "command": "${CLAUDE_PLUGIN_ROOT}/bin/scale-clangd",
+    "args": [
+      "--background-index",
+      "--header-insertion=never",
+      "--clang-tidy=false",
+      "--query-driver=**",
+      "--log=error"
+    ],
+    "extensionToLanguage": {
+      ".cu": "cuda",
+      ".cuh": "cuda",
+      ".cpp": "cpp",
+      ".cc": "cpp",
+      ".cxx": "cpp",
+      ".c": "c",
+      ".h": "cpp",
+      ".hpp": "cpp",
+      ".hh": "cpp",
+      ".hxx": "cpp"
+    },
+    "transport": "stdio",
+    "startupTimeout": 60000
+  }
+}

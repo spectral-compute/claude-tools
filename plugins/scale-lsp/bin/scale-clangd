@@ -1,0 +1,20 @@
+#!/bin/sh
+# Run SCALE's clangd: SCALE_CLANGD if set, else the active scaleenv's install, else the first SCALE install found.
+# SCALE ships clangd in <install>/llvm/bin, which scaleenv doesn't put on PATH.
+
+clangd=${SCALE_CLANGD:-}
+if [ -z "$clangd" ] && [ -n "$CUDA_PATH" ] && [ -n "$SCALE_ENV" ]; then
+    c=$(readlink -f "$CUDA_PATH/../../llvm/bin/clangd" 2>/dev/null)
+    [ -x "$c" ] && clangd=$c
+fi
+if [ -z "$clangd" ]; then
+    for c in /opt/scale/llvm/bin/clangd /opt/scale*/llvm/bin/clangd /usr/local/scale*/llvm/bin/clangd \
+        "$HOME"/scale*/llvm/bin/clangd "$HOME"/scale*/*/llvm/bin/clangd "$HOME"/scale*/*/*/llvm/bin/clangd; do
+        [ -x "$c" ] && { clangd=$c; break; }
+    done
+fi
+if [ -z "$clangd" ]; then
+    clangd=$(command -v clangd) || { echo "scale-clangd: SCALE's clangd not found (set SCALE_CLANGD)" >&2; exit 1; }
+    echo "scale-clangd: SCALE's clangd not found; using $clangd, which has no SCALE-specific diagnostics" >&2
+fi
+exec "$clangd" "$@"

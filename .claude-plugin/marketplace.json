@@ -6,9 +6,27 @@
   },
   "plugins": [
     {
+      "name": "scale-all",
+      "description": "Everything for SCALE in Claude Code: the scale, scaleprof and scale-lsp plugins.",
+      "source": "./plugins/scale-all",
+      "category": "development"
+    },
+    {
+      "name": "scale",
+      "description": "Port, optimize and compare CUDA programs on AMD GPUs with SCALE: porting help, SCALE-specific tuning, measured optimization loops, CUDA/SCALE/HIP cross-checks, autonomous improve and try-a-repo workflows, and SCALE bug reports with minimal reproducers. Includes scaleprof.",
+      "source": "./plugins/scale",
+      "category": "development"
+    },
+    {
       "name": "scaleprof",
-      "description": "Profile, optimize and port CUDA programs to AMD GPUs with SCALE: record with scaleprof, query traces with Perfetto's trace_processor, find what limits performance, apply measured optimizations, compare with CUDA and HIP builds, and report SCALE bugs with minimal reproducers.",
+      "description": "Profile CUDA programs running on AMD GPUs with SCALE's scaleprof: record, summarize, query traces with Perfetto's trace_processor, find what limits performance, and compare runs.",
       "source": "./plugins/scaleprof",
+      "category": "development"
+    },
+    {
+      "name": "scale-lsp",
+      "description": "SCALE's clangd language server for CUDA: navigation, hover and diagnostics, including inside inline PTX.",
+      "source": "./plugins/scale-lsp",
       "category": "development"
     }
   ]

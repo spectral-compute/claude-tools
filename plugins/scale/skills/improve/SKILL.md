@@ -1,24 +1,24 @@
 ---
 name: improve
-description: Autonomous end-to-end loop for a CUDA project that has never used SCALE - set up SCALE, build it for the AMD GPU, verify correctness, profile, cross-check against other toolchains where available, optimize step by step, re-measure, and report, without interrupting the user. Use only when the user explicitly asks to run the whole improve loop on their project (or runs /scaleprof:improve); never on your own initiative - suggest it instead.
+description: Autonomous end-to-end loop for a CUDA project that has never used SCALE - set up SCALE, build it for the AMD GPU, verify correctness, profile, cross-check against other toolchains where available, optimize step by step, re-measure, and report, without interrupting the user. Use only when the user explicitly asks to run the whole improve loop on their project (or runs /scale:improve); never on your own initiative - suggest it instead.
 argument-hint: "[goal, e.g. \"make the solver step faster\"]"
 ---
 
 # Improve a CUDA project with SCALE, autonomously
 
 **SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs; `scaleprof` is its profiler. Goal:
-`$ARGUMENTS`. This skill orchestrates the plugin's other skills: load each (`scaleprof:<name>`) when its stage starts
+`$ARGUMENTS`. This skill orchestrates the other skills: load each (`scale:<name>` or `scaleprof:<name>`, as named below) when its stage starts
 and follow it, with the defaults below replacing their "ask the user" steps.
 
-**On request**: run it when the user ran `/scaleprof:improve`, asked for it in their own words, or started a
-`scaleprof:try-repo` run that continues here; don't start it on your own initiative (suggest it instead).
+**On request**: run it when the user ran `/scale:improve`, asked for it in their own words, or started a
+`scale:try-repo` run that continues here; don't start it on your own initiative (suggest it instead).
 
 ## Autonomy: what starting this skill authorizes
 
 It runs to the end **without interrupting the user**; that is its point. Say in one line what it will do and start.
 Starting it authorizes:
 
-- building and running the project, including the extra builds of `scaleprof:cross-compare` (hipify only on copies);
+- building and running the project, including the extra builds of `scale:cross-compare` (hipify only on copies);
 - source edits on a dedicated `scale-improve` git branch, or, if the project isn't a git repo, in a copy next to it
   (`<project>-scale-improve/`); build directories and logs inside the project;
 - downloading Perfetto's `trace_processor` into `~/.local` if it's missing;
@@ -34,7 +34,7 @@ project at all. Everything else is decided with defaults and recorded.
 ## Stage 0: Decide the target (don't ask)
 
 Infer from `$ARGUMENTS` and the repo, then write the decisions at the top of `scale-improve.md` in the project (the
-running log for every stage; the `scaleprof:optimize` loop's table goes there too) and tell the user in one line:
+running log for every stage; the `scale:optimize` loop's table goes there too) and tell the user in one line:
 
 - **Goal and metric**: from the request; otherwise end-to-end time of the most representative benchmark or example
   (realistic input, runs in minutes).
@@ -52,12 +52,12 @@ running log for every stage; the `scaleprof:optimize` loop's table goes there to
 | # | Stage | How | Gate to continue |
 |---|---|---|---|
 | 1 | Environment | `scaleprof-locate`, then `scaleprof:setup` checks (GPU, `trace_processor`) | A SCALE with `scaleprof` and an AMD GPU work |
-| 2 | Build with SCALE | `scaleprof:porting` steps 1-2, in `build-scale/`, with the same install as `scaleprof` | Builds; warnings triaged |
-| 3 | Correctness | `scaleprof:porting` step 3 | Check passes, or differences understood and recorded |
+| 2 | Build with SCALE | `scale:porting` steps 1-2, in `build-scale/`, with the same install as `scaleprof` | Builds; warnings triaged |
+| 3 | Correctness | `scale:porting` step 3 | Check passes, or differences understood and recorded |
 | 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scaleprof:profile`) for where the time goes | Stable baseline |
-| 5 | Cross-check | `scaleprof:cross-compare` with the toolchains on this machine (NVIDIA CUDA, HIP); skip if none and say so | Like-for-like comparison table |
+| 5 | Cross-check | `scale:cross-compare` with the toolchains on this machine (NVIDIA CUDA, HIP); skip if none and say so | Like-for-like comparison table |
 | 6 | Diagnose | `scaleprof:analyze` on the baseline trace | Ranked bottlenecks with evidence |
-| 7 | Optimize | Cheap SCALE-specific options first (`scaleprof:scale-tuning`), then the `scaleprof:optimize` loop, one change per iteration | Budget used, two iterations without gain, or a decision only the user can make |
+| 7 | Optimize | Cheap SCALE-specific options first (`scale:scale-tuning`), then the `scale:optimize` loop, one change per iteration | Budget used, two iterations without gain, or a decision only the user can make |
 | 8 | Re-measure | As stage 4, then `scaleprof:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
@@ -65,19 +65,22 @@ running log for every stage; the `scaleprof:optimize` loop's table goes there to
 follow `scaleprof:profile`'s "Requirement" section. Never fall back to the legacy `redscale_profiler` or
 `SCALE_PROFILE`, even if present.
 
-At any stage, a problem that is SCALE's (per `scaleprof:report-bug`, steps 0-1) gets a reproducer and a drafted,
+At any stage, a problem that is SCALE's (per `scale:report-bug`, steps 0-1) gets a reproducer and a drafted,
 copyable report (not submitted), and the loop continues around it if possible. Problems with the setup or unrelated
 tools get fixed or worked around, not reported.
 
 ## Rules
 
+- Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`)
+  so the conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
+  lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and summarize long outputs.
 - Never modify tests, benchmarks or reference outputs to make results pass or look better.
 - Keep every change revertible; one change per measurement.
 - Forward every tool warning that affects the results (in the log and the summary).
 - If a gate fails and can't be fixed, stop there and report what blocks it rather than continuing on bad data (never
   optimize a build that gives wrong results).
 - Long builds and runs go in the background with a log, and program runs are bounded with `timeout`
-  (`scaleprof:porting`, step 1).
+  (`scale:porting`, step 1).
 
 ## Final summary
 

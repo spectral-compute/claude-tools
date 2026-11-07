@@ -1,0 +1,47 @@
+#!/bin/sh
+# Report whether Nix is in use for this system or project, and whether SCALE's Nix flake
+# (github.com/griffi-gh/scale-nix-flake) is relevant.
+#   scale-nix-detect [<project dir>]
+
+dir=${1:-.}
+nixos=no
+[ -e /etc/NIXOS ] && nixos=yes
+nix=$(command -v nix 2>/dev/null)
+shell=${IN_NIX_SHELL:-no}
+
+project=""
+for f in flake.nix shell.nix default.nix devenv.nix; do
+    [ -f "$dir/$f" ] && project="$project $f"
+done
+[ -f "$dir/.envrc" ] && grep -qE '^\s*use (flake|nix)' "$dir/.envrc" && project="$project .envrc"
+
+cuda=""
+uses_scale=no
+if [ -n "$project" ]; then
+    files=$(for f in $project; do echo "$dir/$f"; done)
+    # shellcheck disable=SC2086
+    cuda=$(grep -ohE 'cudaPackages[A-Za-z0-9_.]*|cudatoolkit|cudaSupport|cuda_nvcc' $files 2>/dev/null | sort -u | paste -sd ' ' -)
+    # shellcheck disable=SC2086
+    grep -qE 'scale-nix-flake|scalePackages' $files 2>/dev/null && uses_scale=yes
+fi
+nvcc_from_store=no
+case $(command -v nvcc 2>/dev/null) in /nix/store/*) nvcc_from_store=yes ;; esac
+
+echo "NixOS: $nixos"
+echo "nix command: ${nix:-not found}"
+echo "inside a nix shell: $shell"
+echo "project nix files:${project:- none}"
+echo "project nix mentions CUDA: ${cuda:-no}"
+echo "nvcc from the nix store: $nvcc_from_store"
+echo "project already uses SCALE's flake: $uses_scale"
+
+if [ "$uses_scale" = yes ]; then
+    verdict="already in use"
+elif [ -n "$cuda" ] || [ "$nvcc_from_store" = yes ]; then
+    verdict="relevant (the project gets CUDA from nix)"
+elif [ "$nixos" = yes ] || { [ -n "$project" ] && [ "$shell" != no ]; }; then
+    verdict="possibly relevant (nix-based system or project)"
+else
+    verdict="not relevant"
+fi
+echo "scale-nix-flake: $verdict"

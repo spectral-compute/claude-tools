@@ -2,14 +2,17 @@
 
 | Plugin | Description |
 |---|---|
-| [scaleprof](plugins/scaleprof) | Profile and optimize CUDA programs on AMD GPUs with SCALE |
+| [scale-all](plugins/scale-all) | Everything below in one install |
+| [scale](plugins/scale) | Port, optimize and compare CUDA programs on AMD GPUs with SCALE, and report SCALE bugs. Installs scaleprof and scale-lsp |
+| [scaleprof](plugins/scaleprof) | Profile CUDA programs on AMD GPUs with SCALE's `scaleprof` |
+| [scale-lsp](plugins/scale-lsp) | SCALE's clangd language server for `.cu` files, with inline PTX diagnostics |
 
-See also [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools) for `scale-lsp`, SCALE's
-language server integration for Claude Code.
-
-Install:
+Install everything:
 
 ```
-/plugin marketplace add ssh://git@forgejo.spectral.vpn/luna/_claude-plugin-scaleprof-wip.git
-/plugin install scaleprof@scale
+/plugin marketplace add https://code.spectralcompute.com/luna/_claude-plugins.git
+/plugin install scale-all@scale
 ```
+
+`scale-lsp` needs a `.clangd` file in your project; see [its README](plugins/scale-lsp/README.md). If you already
+installed it from the `spectral-compute` marketplace, disable one of the two copies.

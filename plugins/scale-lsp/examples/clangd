@@ -1,0 +1,40 @@
+# Example .clangd for CUDA projects using SCALE.
+#
+# Copy to the root of your CUDA project as `.clangd` and replace <SCALE_INSTALL> (e.g. /opt/scale) and
+# <TARGET_ARCH> (e.g. gfx1100, gfx942, or sm_89 for NVIDIA).
+#
+# Using SCALE's nvcc as the compiler driver gives clangd the same headers and flags as a real SCALE build.
+
+CompileFlags:
+  Compiler: <SCALE_INSTALL>/targets/<TARGET_ARCH>/bin/nvcc
+  Add:
+    - -xcuda
+    - --cuda-path=<SCALE_INSTALL>/targets/<TARGET_ARCH>
+    - --cuda-gpu-arch=<TARGET_ARCH>
+    - --std=c++17
+    - -ferror-limit=0
+  Remove:
+    # nvcc flags (e.g. from an nvcc-generated compile_commands.json) that clang-based tools don't understand.
+    - -gencode*
+    - --generate-code*
+    - -ccbin*
+    - --compiler-options*
+    - --expt-extended-lambda
+    - --expt-relaxed-constexpr
+    - -forward-unknown-to-host-compiler
+    - -Xcompiler*
+    - -Xfatbin*
+    - -Xptxas*
+    - --threads*
+
+Diagnostics:
+  UnusedIncludes: None
+  Suppress:
+    - variadic_device_fn
+    - attributes_not_allowed
+
+Hover:
+  ShowAKA: No
+
+InlayHints:
+  Enabled: No

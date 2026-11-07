@@ -49,6 +49,9 @@ scaleprof-locate      # active scaleenv, SCALE installs, and which have a workin
 - **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE` environment
   variable**, even if they are installed next to `scaleprof`. Ignore them completely and don't offer them as an
   alternative.
+- **`SCALE_PROFILE` is dead.** Current SCALE ignores it apart from a warning (``SCALE_PROFILE is not supported; use
+  `scaleprof run` ``) and records nothing; in older versions it drove the legacy profiler. Never set it. If a user's script or
+  environment sets it, tell them it does nothing now and that `scaleprof run` replaces it.
 - **If no install has `scaleprof`, stop all profiling work immediately** and tell the user their SCALE version
   predates `scaleprof`:
   - Ask whether they have another SCALE install that includes `scaleprof` (`scaleprof-locate <dir>` checks a given
@@ -120,7 +123,7 @@ without `scaleprof run` (same warm-up and number of runs) and report the differe
 ## Edge cases
 
 - **"no profile was written: no process used SCALE"**: the program didn't run on SCALE (wrong binary, another CUDA
-  runtime on its library path, or it never used the GPU). Building it with SCALE is covered by `scaleprof:porting`.
+  runtime on its library path, or it never used the GPU). Building it with SCALE is covered by `scale:porting` (from the `scale` plugin, if installed).
 - **Crashed or killed program**: the profile keeps what was recorded except roughly the last few milliseconds, and
   scaleprof warns that a process exited before finishing its profile. If the crash came right after the GPU work,
   there may be no kernels at all: say data is missing, not that nothing ran.
@@ -131,9 +134,9 @@ without `scaleprof run` (same warm-up and number of runs) and report the differe
   `mpirun -n 4 sh -c 'scaleprof run -o out/rank$OMPI_COMM_WORLD_RANK.scaleprof ./app'`, then
   `scaleprof trace -o all.json.gz out/rank*.scaleprof` (or `scaleprof join`). `summary` reads one profile at a time.
 - **Program hangs under the profiler**: stop it, tell the user, and retry without counter options; if it still hangs,
-  try a shorter `--duration`. If it runs fine without `scaleprof`, it's a profiler problem: `scaleprof:report-bug`.
+  try a shorter `--duration`. If it runs fine without `scaleprof`, it's a profiler problem: `scale:report-bug`.
 - **Profiler bugs**: `scaleprof` crashing, or a trace that contradicts itself (work overlapping on one stream lane,
   arrows pointing backwards in time, totals that disagree with `scaleprof summary`) is a SCALE bug too:
-  `scaleprof:report-bug`.
+  `scale:report-bug`.
 - **Huge output**: never `cat` or `Read` a trace into context; query it (the `scaleprof:query` skill). `scaleprof dump`
   prints every record; use it only with `grep`/`head`.

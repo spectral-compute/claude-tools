@@ -7,7 +7,7 @@ argument-hint: "<trace.json.gz | profile.scaleprof>..."
 # Viewing traces in Perfetto
 
 > **On request.** Run it when the user ran `/scaleprof:view`, asked for it, or started a
-> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> `/scale:improve` (from the `scale` plugin, if installed) or `/scale:try-repo` run that includes it; don't start it on your own initiative
 > (suggest it instead). Once requested, go ahead without asking for confirmation.
 
 Arguments: `$ARGUMENTS`. If none, use the latest trace from this conversation.

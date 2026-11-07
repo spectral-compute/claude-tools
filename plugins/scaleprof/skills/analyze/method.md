@@ -20,7 +20,7 @@ the trace into a session once (see the `scaleprof:query` skill).
   `counters` query, and on GFX11+ their `metadata` shows `power_level` `profile_standard` instead of `auto`.
 - If the program's source is available, read the parts that launch the hot work. Mapping trace events back to code
   (which buffer a copy moves, why a sync is there, what a kernel computes) is often what turns a measurement into a
-  fix. Analysis only reads it; changes belong to `scaleprof:optimize`.
+  fix. Analysis only reads it; changes belong to `scale:optimize` (from the `scale` plugin, if installed).
 
 ## Step 1: Is the GPU the bottleneck?
 
@@ -138,7 +138,7 @@ on some GPUs (`scaleprof counters` lists what's missing).
 - A CUDA warp is an AMD wavefront: 64 lanes on GFX9/CDNA (e.g. MI-series), 32 on RDNA (GFX10-12). scaleprof's
   "multiprocessor" is the unit a block runs on (summary's device information lists its compute units and SIMDs).
 - Warp-size emulation, managed memory/XNACK and compute-capability code paths all affect kernel speed on AMD: see the
-  `scaleprof:scale-tuning` skill.
+  `scale:scale-tuning` skill.
 - On GFX11+, counter runs fix the clocks, so kernels can take much longer in them than in normal runs.
 
 ## Step 5: Copies

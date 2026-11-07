@@ -9,7 +9,7 @@ argument-hint: "[file or question]"
 **SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs with its own `nvcc`. Code tuned for
 NVIDIA usually runs well, but some assumptions don't carry over. Topic: `$ARGUMENTS`.
 
-Always measure (the `scaleprof:profile` / `scaleprof:analyze` skills) before and after; follow the loop in the `scaleprof:optimize` skill. Keep
+Always measure (the `scaleprof:profile` / `scaleprof:analyze` skills) before and after; follow the loop in the `scale:optimize` skill. Keep
 changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guard SCALE-only code with
 `#ifdef __REDSCALE__`.
 
@@ -17,7 +17,7 @@ changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guar
 
 SCALE's `nvcc` aims to match NVIDIA's behaviour by default, which leaves some optimizations off. If results differ
 from NVIDIA's, check the floating-point flags actually used: `nvcc -### -c file.cu 2>&1 | tr ' ' '\n' | grep -E
-'reassoc|fast|contract'` (see `scaleprof:porting`, step 3). Opt-ins, each to be measured, and kept only if results stay
+'reassoc|fast|contract'` (see `scale:porting`, step 3). Opt-ins, each to be measured, and kept only if results stay
 within the project's tolerance (they can change results or expose undefined behaviour); say which you kept:
 
 - `-use_fast_math`: same meaning as NVIDIA's (faster, less precise math functions, sqrt and division; denormals
@@ -84,10 +84,10 @@ on AMD than on NVIDIA. Measure with and without `SCALE_AMD_XNACK=1`: it doesn't 
 ## When SCALE itself misbehaves
 
 Compiler crashes, valid code rejected, missing APIs, results or crashes that differ from NVIDIA CUDA after ruling out
-the program's own undefined behaviour: follow the `scaleprof:report-bug` skill.
+the program's own undefined behaviour: follow the `scale:report-bug` skill.
 
 ## Code intelligence
 
-For go-to-definition, references, hover and SCALE compiler diagnostics (including inside inline PTX) while editing
-`.cu` files, the SCALE language server plugin for Claude Code is at https://github.com/spectral-compute/claude-tools
-(plugin `scale-lsp`). Suggest it if the user edits CUDA with Claude and doesn't have it.
+This plugin installs `scale-lsp`, SCALE's clangd language server: go-to-definition, references, hover and SCALE
+compiler diagnostics (including inside inline PTX) for `.cu` files. Use it while editing CUDA code. If the project has
+no `.clangd` yet, set it up with the `scale-lsp:configure` skill.

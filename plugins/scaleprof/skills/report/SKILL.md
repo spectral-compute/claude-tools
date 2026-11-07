@@ -7,7 +7,7 @@ argument-hint: "[output.md]"
 # Writing a profiling report
 
 > **On request.** Run it when the user ran `/scaleprof:report`, asked for it, or started a
-> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> `/scale:improve` (from the `scale` plugin, if installed) or `/scale:try-repo` run that includes it; don't start it on your own initiative
 > (suggest it instead). Once requested, go ahead without asking for confirmation.
 
 Write the report to `$ARGUMENTS`, or `scaleprof-report.md` in the current directory if no path was given. If that file

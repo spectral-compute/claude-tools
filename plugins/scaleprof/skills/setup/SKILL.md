@@ -6,7 +6,7 @@ description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_proce
 # Setting up for scaleprof profiling
 
 > **On request.** Run it when the user ran `/scaleprof:setup`, asked for it, or started a
-> `/scaleprof:improve` or `/scaleprof:try-repo` run that includes it; don't start it on your own initiative
+> `/scale:improve` (from the `scale` plugin, if installed) or `/scale:try-repo` run that includes it; don't start it on your own initiative
 > (suggest it instead). Once requested, go ahead without asking for confirmation.
 
 Check each item, fix what can be fixed at user level (e.g. installing `trace_processor` into `~/.local`), and report a
@@ -24,11 +24,14 @@ scaleprof-locate
 - Under each install it prints what can be told about the build: package and version, `nightly` or `untagged
   development build`, `debug symbols`, `compiler assertions on`. Nightly and development builds are fine to use, but
   builds with assertions or debug checks can run slower than a release, so say which build any timing came from.
-  Debug symbols make crash and hang backtraces much more useful for bug reports (`scaleprof:report-bug`).
+  Debug symbols make crash and hang backtraces much more useful for bug reports (`scale:report-bug`).
 - The `Edition:` line says which package repository is configured (free or licensed); `Free-licence reminder:` says
   whether the licence note below applies. Follow it rather than working this out yourself.
 - **Never use or suggest `redscale_profiler` or `SCALE_PROFILE`** (the legacy profiler of older SCALE versions), even
-  if present.
+  if present. **`SCALE_PROFILE` is dead.** Current SCALE ignores it apart from a warning (``SCALE_PROFILE is not supported; use
+  `scaleprof run` ``) and records nothing; in older versions it drove the legacy profiler. Never set it. If a user's script or
+  environment sets it, tell them it does nothing now and that `scaleprof run` replaces it. If `SCALE_PROFILE` is set in the current environment
+  (`env | grep '^SCALE_PROFILE'`), say so in the setup table.
 - No install with `scaleprof`: say this plugin needs a SCALE version that includes it, then:
   - Ask whether they have another SCALE install that includes `scaleprof` (`scaleprof-locate <dir>` checks a given
     directory).
@@ -82,9 +85,9 @@ chmod +x ~/.local/bin/trace_processor
 
 ## 4. Code intelligence (optional)
 
-For go-to-definition, hover and SCALE compiler diagnostics (including inline PTX) when Claude edits `.cu` files,
-suggest the SCALE language server plugin from https://github.com/spectral-compute/claude-tools (plugin
-`scale-lsp`; needs SCALE's `clangd` on PATH and a `.clangd` file in the project, see its README).
+For go-to-definition, hover and SCALE compiler diagnostics (including inline PTX) when Claude edits `.cu` files, the
+`scale-lsp` plugin (installed with `scale` and `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` skill
+writes and checks the project's `.clangd`. With only `scaleprof` installed, suggest `/plugin install scale-all@scale`.
 
 ## 5. Smoke test (optional, if the user has a program ready)
 
