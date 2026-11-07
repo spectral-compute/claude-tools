@@ -30,6 +30,8 @@ These only run when you invoke them, because they change system or GPU state, op
 
 | Skill | What it does |
 |---|---|
+| `/scaleprof:improve [goal]` | The whole loop for a CUDA project new to SCALE: setup, build, correctness, profile, cross-check, optimize, re-measure, report |
+| `/scaleprof:try-repo <git-url> [goal]` | Clone a CUDA project, build and run it with SCALE, cross-check, profile, and optionally improve it, towards your goal |
 | `/scaleprof:setup` | Check SCALE, scaleprof and the GPU; install Perfetto's `trace_processor` (asks first) |
 | `/scaleprof:counters <kernel-regex> <program> [args]` | Collect hardware counters for chosen kernels (serializes them and can fix GPU clocks for all users) |
 | `/scaleprof:view <trace>` | Open a trace in the Perfetto UI, including over SSH |
