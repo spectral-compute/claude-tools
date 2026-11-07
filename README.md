@@ -21,5 +21,6 @@ Install everything:
 /plugin install scale-all@scale
 ```
 
-`scale-lsp` needs a `.clangd` file in your project; see [its README](plugins/scale-lsp/README.md). If you already
-installed it from the `spectral-compute` marketplace, disable one of the two copies.
+`scale-lsp` needs a `.clangd` file in your project (Claude can write it: `/scale-lsp:configure`); see
+[its README](plugins/scale-lsp/README.md). If claude-tools' `scale-lsp` is enabled as well, Claude is told at session
+start to suggest disabling one of the two copies.

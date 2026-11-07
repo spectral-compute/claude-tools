@@ -1,5 +1,7 @@
 # scaleprof plugin for Claude Code
 
+> Part of the experimental [SCALE closed-loop development and profiling marketplace](../../README.md).
+
 Teaches Claude to profile CUDA programs running on AMD GPUs with [SCALE](https://docs.scale-lang.com)'s `scaleprof`:
 record, summarize, query traces with Perfetto's `trace_processor`, work out what limits performance, and compare runs.
 
