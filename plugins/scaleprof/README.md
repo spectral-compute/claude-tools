@@ -53,9 +53,9 @@ are in [`scale-core`](../scale-core), installed with this plugin):
 
 ## Requirements
 
-- A SCALE version that includes `scaleprof`. It's very recent, so many installs don't have it yet (older versions' `redscale_profiler` is not supported, and the
-  `SCALE_PROFILE` environment variable no longer does anything; see the
-  [install guide](https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/) to update), and an AMD GPU.
+- A SCALE version that includes `scaleprof`. It's very recent, so many installs don't have it yet; older versions'
+  `redscale_profiler` is not supported, and the `SCALE_PROFILE` environment variable no longer does anything. See the
+  [install guide](https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/) to update. And an AMD GPU.
 - For trace queries: Perfetto's `trace_processor` (needs Python 3); `/scaleprof:setup` installs it.
 
 Traces and reports contain kernel names and command lines. Everything stays on your machine.
