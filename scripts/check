@@ -26,14 +26,15 @@ for path in glob.glob("plugins/*/**/*", recursive=True):
         continue
     plugin = path.split("/")[1]
     text = open(path, errors="ignore").read()
+    flat = " ".join(text.split())
     for m in re.finditer(r"\b(scale(?:prof|-core|-lsp)?):([a-z-]+)", text):
         ns, skill = m.groups()
         if skill not in skills:
             problems.append(f"{path}: {m.group(0)}: no such skill")
         elif skills[skill] != ns:
             problems.append(f"{path}: {m.group(0)}: that skill is in {skills[skill]}")
-        elif ns != plugin and ns not in deps[plugin] and f"from the `{ns}` plugin" not in text \
-                and f"from the {ns} plugin" not in text and not path.endswith("README.md"):
+        elif ns != plugin and ns not in deps[plugin] and f"from the `{ns}` plugin" not in flat \
+                and f"from the {ns} plugin" not in flat and not path.endswith("README.md"):
             problems.append(f"{path}: {m.group(0)}: {ns} isn't a dependency; say it's from that plugin")
     if path.endswith("README.md"):
         continue

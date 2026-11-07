@@ -6,8 +6,8 @@ argument-hint: "[file, kernel or goal]"
 
 # Optimizing CUDA code
 
-Target: `$ARGUMENTS` (if empty, use the conversation's context or only ask if it's unclear what to speed up or what "faster" means:
-total runtime, a region, a kernel, throughput).
+Target: `$ARGUMENTS` (if empty, use the conversation's context or only ask if it's unclear what to speed up or what
+"faster" means: total runtime, a region, a kernel, throughput).
 
 Measure, change one thing, check it's still correct, measure again, keep or revert. Optimizations without
 measurements are guesses; optimizations without correctness checks are bugs.
@@ -20,13 +20,13 @@ measurements are guesses; optimizations without correctness checks are bugs.
    algorithm? data layout? public APIs?), and whether results may change numerically (e.g. fast-math, reordered
    reductions). Changing numerical results beyond the project's tolerance needs the user's agreement.
 2. **Get a correctness oracle.** Prefer the project's tests. Otherwise save the current output for a fixed input
-   (`./app ... > reference.out`) and compare after each change, exactly for integers and with the project's (or a stated default) tolerance for
-   floating point.
+   (`./app ... > reference.out`) and compare after each change, exactly for integers and with the project's (or a
+   stated default) tolerance for floating point.
 3. **Measure the baseline** several times (3+ runs; report median and spread). For GPU detail, profile it (the
    `scaleprof:profile` and `scaleprof:analyze` skills on SCALE/AMD; Nsight on NVIDIA).
 4. **Find the bottleneck before choosing a technique.** Rank the work by time, decide whether the GPU is idle
-   (host-bound) or busy, and classify the hot kernels as memory-, compute- or latency-bound (`scaleprof:analyze` skill). Bound
-   the gain by Amdahl's law: a kernel at 10% of the runtime can save at most 10%.
+   (host-bound) or busy, and classify the hot kernels as memory-, compute- or latency-bound (`scaleprof:analyze`
+   skill). Bound the gain by Amdahl's law: a kernel at 10% of the runtime can save at most 10%.
 5. Work on a branch or keep the original files, so every step can be reverted. Don't commit without asking.
 
 ## The loop

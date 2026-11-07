@@ -32,7 +32,8 @@ tolerance; downloads over ~5 GB or that need accounts or licences. Skip those an
 Ask the user only for **hard blockers**: no SCALE with `scaleprof` (below), no AMD GPU, no way to run or check the
 project at all. Everything else is decided with defaults and recorded.
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
+`scale-core:project-notes`).
 
 ## Stage 0: Decide the target (don't ask)
 
@@ -62,9 +63,9 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
 | 8 | Re-measure | As stage 4, then `scaleprof:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
-**Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and
-follow `scale-core:environment` ("scaleprof, never the legacy profiler"). Never fall back to the legacy `redscale_profiler` or
-`SCALE_PROFILE`, even if present.
+**Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and follow
+`scale-core:environment` ("scaleprof, never the legacy profiler"). Never fall back to the legacy `redscale_profiler`
+or `SCALE_PROFILE`, even if present.
 
 At any stage, a problem that is SCALE's (per `scale-core:report-bug`, steps 0-1) gets a reproducer and a drafted,
 copyable report (not submitted), and the loop continues around it if possible. Problems with the setup or unrelated
@@ -72,9 +73,10 @@ tools get fixed or worked around, not reported.
 
 ## Rules
 
-- Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`)
-  so the conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
-  lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and summarize long outputs.
+- Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`) so the
+  conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work
+  inline and keep the conversation lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and
+  summarize long outputs.
 - Never modify tests, benchmarks or reference outputs to make results pass or look better.
 - Keep every change revertible; one change per measurement.
 - Forward every tool warning that affects the results (in the log and the summary).

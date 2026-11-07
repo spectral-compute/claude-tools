@@ -1,7 +1,8 @@
 # Profiling edge cases
 
 - **"no profile was written: no process used SCALE"**: the program didn't run on SCALE (wrong binary, another CUDA
-  runtime on its library path, or it never used the GPU). Building it with SCALE is covered by `scale:porting` (from the `scale` plugin, if installed).
+  runtime on its library path, or it never used the GPU). Building it with SCALE is covered by `scale:porting` (from
+  the `scale` plugin, if installed).
 - **Crashed or killed program**: the profile keeps what was recorded except roughly the last few milliseconds, and
   scaleprof warns that a process exited before finishing its profile. If the crash came right after the GPU work,
   there may be no kernels at all: say data is missing, not that nothing ran.

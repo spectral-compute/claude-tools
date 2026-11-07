@@ -8,11 +8,11 @@ argument-hint: "[symptom]"
 
 Problem: `$ARGUMENTS` (or the one found in this conversation).
 
-SCALE aims to run CUDA programs exactly as NVIDIA's CUDA does, so a program that works with NVIDIA CUDA and fails
-with SCALE is usually a SCALE bug, and SCALE is fixed on the strength of user reports. **When a problem is confirmed
-to be SCALE's, insist on reporting it**: tell the user plainly that it should be reported, prepare the report, and
-remind them once at the end of the task, unless they've sent it or declined. A workaround in the user's code is fine to get them
-unblocked, but it doesn't replace the report, and the workaround should be marked in the code as one.
+SCALE aims to run CUDA programs exactly as NVIDIA's CUDA does, so a program that works with NVIDIA CUDA and fails with
+SCALE is usually a SCALE bug, and SCALE is fixed on the strength of user reports. **When a problem is confirmed to be
+SCALE's, insist on reporting it**: tell the user plainly that it should be reported, prepare the report, and remind
+them once at the end of the task, unless they've sent it or declined. A workaround in the user's code is fine to get
+them unblocked, but it doesn't replace the report, and the workaround should be marked in the code as one.
 
 But first make sure it really is SCALE: every report is reviewed by a person, so a report that isn't about SCALE
 wastes their time, and undefined behaviour in the program that NVIDIA's toolchain happens to tolerate is the user's
@@ -36,13 +36,13 @@ there (see `scale-core:project-notes`).
 
 - Bugs in tools unrelated to SCALE: CMake, make/ninja, the host compiler (gcc, system clang), Python and its packages,
   Perfetto/`trace_processor`, ROCm/HIP tools (`hipcc`, `hipify`, `rocprofv3`), NVIDIA's tools and drivers, editors,
-  container runtimes, the helper scripts of the scale plugins. If anything, those go to their own maintainers, and only if the
-  user wants.
+  container runtimes, the helper scripts of the scale plugins. If anything, those go to their own maintainers, and
+  only if the user wants.
 - Setup and environment problems: `scaleenv` not activated (or sourced from an unsupported shell), wrong or
   unsupported GPU target, amdgpu driver not loaded, no access to `/dev/kfd`, libraries not found at run time because
-  of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user, using
-  SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` (from the `scaleprof` plugin, if installed) and `scale:porting` (from the `scale` plugin, if installed)
-  skills.
+  of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user,
+  using SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` (from the `scaleprof`
+  plugin, if installed) and `scale:porting` (from the `scale` plugin, if installed) skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
 - "Device not licensed" errors (`cudaErrorDeviceNotLicensed`): the installed SCALE edition doesn't cover that GPU;
   a licensing matter for Spectral's sales contact (hello@spectralcompute.co.uk), not a bug report.
@@ -90,8 +90,9 @@ Severe slowness is a SCALE bug too. The criteria and what to rule out first are 
 ## 2. Build a minimal reproducer
 
 The compile-run-shrink loop is noisy: delegate it to the `scale-repro` agent (give it the symptom, the pattern in
-words, the SCALE install and target), and review what it returns. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
-lean: read only the tail of logs, and summarize long outputs.
+words, the SCALE install and target), and review what it returns. If the user doesn't want subagents (or they aren't
+available), do the same work inline and keep the conversation lean: read only the tail of logs, and summarize long
+outputs.
 
 Write a **new, standalone** `.cu` file that reproduces the problem, rather than sending the user's code:
 
@@ -120,13 +121,13 @@ Only for projects that are public under an open-source licence; the checks and w
 
 ## 3. Write the report
 
-Include `scale-locate`'s line for the install used (version, nightly or development build, debug symbols), and
-collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
-build, e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with
-the SCALE package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or
-user name. If it says the SCALE version is unknown, leave a placeholder for the user to fill in. SCALE installs also include `scale_bugreport`, a much more detailed
-system dump (it includes the hostname via `uname -a` and the kernel configuration); mention that the user can attach
-its output if they're comfortable sharing it.
+Include `scale-locate`'s line for the install used (version, nightly or development build, debug symbols), and collect
+the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing build,
+e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with the SCALE
+package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or user name.
+If it says the SCALE version is unknown, leave a placeholder for the user to fill in. SCALE installs also include
+`scale_bugreport`, a much more detailed system dump (it includes the hostname via `uname -a` and the kernel
+configuration); mention that the user can attach its output if they're comfortable sharing it.
 
 Make reporting effortless: one self-contained markdown block the user can paste as-is into a GitHub issue, Discord or
 an email, saved as `scale-bug-report-<topic>.md` too. Follow the template and rules in

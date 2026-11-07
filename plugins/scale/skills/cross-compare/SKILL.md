@@ -17,7 +17,8 @@ with the project's own benchmark or tests, and say which.
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scale-core:environment`).
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
+`scale-core:project-notes`).
 
 ## The configurations
 
@@ -44,9 +45,10 @@ Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc
 
 ## 1. Build each configuration separately
 
-- Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`)
-  so the conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
-  lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and summarize long outputs.
+- Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`) so the
+  conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work
+  inline and keep the conversation lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and
+  summarize long outputs.
 - One build directory per configuration (`build-cuda/`, `build-scale-amd/`, ...), never reusing or modifying the
   user's own build directory or build files. Fresh shells per configuration, so environments don't leak (each
   `scaleenv` in its own `bash -c '...'`).
@@ -87,10 +89,10 @@ which configuration is wrong; if it's SCALE and the cause is confirmed, `scale-c
     without profilers.
 - Match kernels across configurations by name (demangled; HIP and CUDA builds usually keep the same kernel names).
   Present one table: kernel, launches and total time per configuration, ratio.
-- Explain the big differences with the `scaleprof:analyze` method (memory-, compute- or latency-bound on each GPU, occupancy,
-  launch overhead). A kernel, copy or API call about 2x or more slower with `scale-amd` than with `hip` on the same
-  GPU, or with `scale-nv` than `cuda`, is a probable SCALE performance bug: follow `scale-core:report-bug` (it lists what to rule
-  out first) and make sure it gets reported.
+- Explain the big differences with the `scaleprof:analyze` method (memory-, compute- or latency-bound on each GPU,
+  occupancy, launch overhead). A kernel, copy or API call about 2x or more slower with `scale-amd` than with `hip` on
+  the same GPU, or with `scale-nv` than `cuda`, is a probable SCALE performance bug: follow `scale-core:report-bug`
+  (it lists what to rule out first) and make sure it gets reported.
 
 ## Report
 

@@ -40,10 +40,10 @@ instance of each NVTX range (e.g. one iteration) is made of, which is often the 
   and whether independent pieces could run concurrently on other streams.
 - **Idle well above that:** the GPU is waiting for the host. Go to step 2. Speeding up kernels will barely help until
   the gaps are gone; say so.
-- Also compare the GPU span with the program's wall time (`spans` gives the host's first to last API call; the
-  user's own timing is better if they have one). If the GPU span is a small part of the wall time, most of the time is host code before, after
-  or between GPU phases; scaleprof shows when that happens but not which host code it is. Suggest NVTX ranges, or a
-  CPU profiler such as `perf`, for that part.
+- Also compare the GPU span with the program's wall time (`spans` gives the host's first to last API call; the user's
+  own timing is better if they have one). If the GPU span is a small part of the wall time, most of the time is host
+  code before, after or between GPU phases; scaleprof shows when that happens but not which host code it is. Suggest
+  NVTX ranges, or a CPU profiler such as `perf`, for that part.
 - Measure the floor: a program that only calls `cudaFree(0)`, built and run the same way, shows how much of the wall
   time is runtime start-up and shutdown. Possible gains are bounded by wall time minus that floor.
 
@@ -111,10 +111,10 @@ loading the `scaleprof:counters` skill if the machine isn't shared (on a shared 
 take timings from counter runs. Then:
 
 1. **Memory traffic.** Achieved bandwidth = (`FETCH_SIZE` + `WRITE_SIZE`) / kernel time, using the duration of the
-   *same counted launches* (`summary -I` in the counter profile, or `longest-launches` on its trace). Compare with
-   the GPU's peak memory bandwidth. The trace only gives the architecture (e.g. `gfx1100`) and the
-   memory size; get the product name from `amd-smi static` or `rocm-smi --showproductname` (or say it's unknown), then look
-   up its bandwidth and say that you did.
+   *same counted launches* (`summary -I` in the counter profile, or `longest-launches` on its trace). Compare with the
+   GPU's peak memory bandwidth. The trace only gives the architecture (e.g. `gfx1100`) and the memory size; get the
+   product name from `amd-smi static` or `rocm-smi --showproductname` (or say it's unknown), then look up its
+   bandwidth and say that you did.
    - Above ~60-70% of peak: **memory-bound**. Speedups come from moving fewer bytes: coalesced accesses, reuse through
      shared memory or cache, smaller data types, fusing kernels that re-read the same data.
    - High `MemUnitBusy` with low achieved bandwidth: the memory pipeline is busy but not moving much data, typically
@@ -148,13 +148,21 @@ scaleprof summary -m base.scaleprof
 scaleprof-query base.scaleprof.json.gz memory
 ```
 
-- Compare host-device bandwidth with the link: roughly 25 GB/s for PCIe 4.0 x16 and 50 GB/s for PCIe 5.0 x16 in
-  each direction, half that at x8. `p=$(readlink -f /sys/bus/pci/devices/<bdf>); while [ -e "$p/current_link_width" ]; do echo "$p: $(cat $p/current_link_speed) x$(cat $p/current_link_width)"; p=$(dirname "$p"); done`
-  (the GPU's PCI address is in the trace's GPU names and in `scaleinfo`) prints the speed and width of the GPU's link
-  *and every upstream port*: the slowest one is the real limit. Much lower than the slowest link usually means pageable
-  host memory, small transfers, or contention. The trace doesn't label host memory as pinned or pageable;
-  `implementation` says how the copy was done and `staged in pinned memory` whether it went through a pinned
-  buffer. Check the program's allocation (`cudaMallocHost`/`cudaHostRegister` vs `malloc`/`new`/`std::vector`).
+- Compare host-device bandwidth with the link: roughly 25 GB/s for PCIe 4.0 x16 and 50 GB/s for PCIe 5.0 x16 in each
+  direction, half that at x8. This prints the speed and width of the GPU's link *and every upstream port* (the GPU's
+  PCI address is in the trace's GPU names and in `scaleinfo`); the slowest one is the real limit:
+
+  ```sh
+  p=$(readlink -f /sys/bus/pci/devices/<bdf>)
+  while [ -e "$p/current_link_width" ]; do
+      echo "$p: $(cat $p/current_link_speed) x$(cat $p/current_link_width)"; p=$(dirname "$p")
+  done
+  ```
+
+  Much lower than the slowest link usually means pageable host memory, small transfers, or contention. The trace
+  doesn't label host memory as pinned or pageable; `implementation` says how the copy was done and `staged in pinned
+  memory` whether it went through a pinned buffer. Check the program's allocation (`cudaMallocHost`/`cudaHostRegister`
+  vs `malloc`/`new`/`std::vector`).
 - Copies that move data the program doesn't need on the other side (copied out and straight back in) are the
   cheapest copies to remove.
 - Many small copies: batch them into fewer large ones.

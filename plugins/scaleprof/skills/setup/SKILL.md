@@ -12,7 +12,8 @@ description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_proce
 Check each item, fix what can be fixed at user level (e.g. installing `trace_processor` into `~/.local`), and report a
 short table of what's OK, what you fixed and what needs the user (system-level changes, a newer SCALE).
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
+`scale-core:project-notes`).
 
 ## 1. SCALE, scaleprof and the GPU
 
@@ -29,8 +30,8 @@ ls ~/.local/share/perfetto/prebuilts/ 2>/dev/null
 ```
 
 If only a cached `~/.local/share/perfetto/prebuilts/trace_processor_shell-*` exists, use it directly
-(`TRACE_PROCESSOR=<that path>`). If nothing exists, download it (it's a user-level install of Google's official tool) and
-say so:
+(`TRACE_PROCESSOR=<that path>`). If nothing exists, download it (it's a user-level install of Google's official tool)
+and say so:
 
 ```sh
 mkdir -p ~/.local/bin
@@ -50,8 +51,9 @@ chmod +x ~/.local/bin/trace_processor
 ## 3. Code intelligence (optional)
 
 For go-to-definition, hover and SCALE compiler diagnostics (including inline PTX) when Claude edits `.cu` files, the
-`scale-lsp` plugin (installed with `scale` and `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` (from the `scale-lsp` plugin, if installed) skill
-writes and checks the project's `.clangd`. With only `scaleprof` installed, suggest `/plugin install scale-all@scale`.
+`scale-lsp` plugin (installed with `scale` and `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` (from the
+`scale-lsp` plugin, if installed) skill writes and checks the project's `.clangd`. With only `scaleprof` installed,
+suggest `/plugin install scale-all@scale`.
 
 ## 4. Smoke test (optional, if the user has a program ready)
 

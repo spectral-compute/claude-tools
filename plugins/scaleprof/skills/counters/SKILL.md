@@ -33,7 +33,8 @@ command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command
 - A program whose kernels wait for kernels on other streams without events (spin-waiting on flags) can hang when its
   kernels are serialized. If it hangs, stop it and narrow `--kernel-name`.
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
+`scale-core:project-notes`).
 
 ## Is the machine shared?
 
@@ -76,6 +77,6 @@ needs write access to that file).
 
 ## Then
 
-Interpret the values with the `scaleprof:analyze` skill (its `method.md`, step 4): compute achieved bandwidth from the counted
-launches' own durations, classify the kernel as memory-, compute- or latency-bound, and say which counters support
-it. Take timings only from runs without counters.
+Interpret the values with the `scaleprof:analyze` skill (its `method.md`, step 4): compute achieved bandwidth from the
+counted launches' own durations, classify the kernel as memory-, compute- or latency-bound, and say which counters
+support it. Take timings only from runs without counters.

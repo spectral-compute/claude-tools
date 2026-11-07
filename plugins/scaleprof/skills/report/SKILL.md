@@ -13,8 +13,8 @@ argument-hint: "[output.md]"
 Write the report to `$ARGUMENTS`, or `scaleprof-report.md` in the current directory if no path was given. If that file
 exists, write to a new name (`-2`, `-3`, ...) instead of overwriting it.
 
-Build it only from what was measured in this conversation; re-run the query or summary (not the program) if a number isn't in the conversation
-verbatim. Mark anything inferred as a hypothesis.
+Build it only from what was measured in this conversation; re-run the query or summary (not the program) if a number
+isn't in the conversation verbatim. Mark anything inferred as a hypothesis.
 
 ```markdown
 # Performance report: <program>

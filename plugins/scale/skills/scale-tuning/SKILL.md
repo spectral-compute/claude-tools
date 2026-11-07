@@ -9,9 +9,9 @@ argument-hint: "[file or question]"
 **SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs with its own `nvcc`. Code tuned for
 NVIDIA usually runs well, but some assumptions don't carry over. Topic: `$ARGUMENTS`.
 
-Always measure (the `scaleprof:profile` / `scaleprof:analyze` skills) before and after; follow the loop in the `scale:optimize` skill. Keep
-changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guard SCALE-only code with
-`#ifdef __REDSCALE__`.
+Always measure (the `scaleprof:profile` / `scaleprof:analyze` skills) before and after; follow the loop in the
+`scale:optimize` skill. Keep changes compatible with NVIDIA's `nvcc` unless the user only targets SCALE: guard
+SCALE-only code with `#ifdef __REDSCALE__`.
 
 ## Compiler flags
 

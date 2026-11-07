@@ -13,10 +13,11 @@ rewriting. Context: `$ARGUMENTS`.
 Work in stages and don't skip ahead: a performance comparison of a build that gives wrong answers is meaningless.
 
 **If anything looks like a SCALE bug** (a compiler crash, a missing API, wrong results or a crash that doesn't happen
-with NVIDIA CUDA), follow the `scale-core:report-bug` skill: confirm SCALE is the cause, write a minimal reproducer, and get it
-reported. A workaround in the user's code doesn't replace the report.
+with NVIDIA CUDA), follow the `scale-core:report-bug` skill: confirm SCALE is the cause, write a minimal reproducer,
+and get it reported. A workaround in the user's code doesn't replace the report.
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
+`scale-core:project-notes`).
 
 ## 1. Build
 
@@ -33,8 +34,8 @@ nvcc --version                              # must report SCALE, not NVIDIA
   find SCALE's libraries at run time; otherwise keep `scaleenv` active when running them.
 - `NVCC_APPEND_FLAGS=--require-scale` makes the build fail if NVIDIA's `nvcc` gets used by accident.
 - Hard-coded `-arch=sm_XX`/`-gencode` flags are fine: under `scaleenv` they map to the AMD target.
-- "No such function: cudaXxx/cuXxx" or a missing CUDA library function is a gap in SCALE: report it (`scale-core:report-bug`),
-  don't stub it out silently.
+- "No such function: cudaXxx/cuXxx" or a missing CUDA library function is a gap in SCALE: report it
+  (`scale-core:report-bug`), don't stub it out silently.
 
 ### Nix
 
@@ -58,9 +59,9 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
 ## 3. Verify correctness
 
 - Run the project's tests under the SCALE build. If there's a known-good NVIDIA build or reference output, compare
-  outputs: exact for integers, with the project's tolerance (or a stated default) for floating point. Small floating-point
-  differences can come from FMA contraction, fast-math, different math library implementations, or reduction order;
-  large ones usually mean a bug.
+  outputs: exact for integers, with the project's tolerance (or a stated default) for floating point. Small
+  floating-point differences can come from FMA contraction, fast-math, different math library implementations, or
+  reduction order; large ones usually mean a bug.
 - If floating-point results differ from NVIDIA's, check which floating-point flags the SCALE build uses:
   `nvcc -### -c file.cu 2>&1 | tr ' ' '\n' | grep -E 'reassoc|fast|contract'`. If `-mreassociate` or fast-math
   flags show up without the project asking for them, rebuild with `-fno-associative-math` (or `-fno-fast-math`); if
@@ -74,16 +75,16 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.co.uk for an edition
   that covers the GPU, and stop work that needs that GPU.
 - Warp-size assumptions are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
-- Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scale-core:report-bug` lists how to
-  tell a SCALE bug from undefined behaviour that NVIDIA happens to tolerate.
+- Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scale-core:report-bug`
+  lists how to tell a SCALE bug from undefined behaviour that NVIDIA happens to tolerate.
 
 ## 4. Make it fast
 
 1. Profile the SCALE build (`scaleprof:profile`, then `scaleprof:analyze`; needs a SCALE with `scaleprof`, see
-   `scale-locate`, and never the legacy `redscale_profiler`): find out whether it's host-bound, which kernels dominate and
-   why.
-2. Try SCALE/AMD-specific options first, since they're cheap (`scale:scale-tuning`: fast-math/strict-aliasing flags, native
-   warp size, managed memory/XNACK, compute-capability paths).
+   `scale-locate`, and never the legacy `redscale_profiler`): find out whether it's host-bound, which kernels dominate
+   and why.
+2. Try SCALE/AMD-specific options first, since they're cheap (`scale:scale-tuning`: fast-math/strict-aliasing flags,
+   native warp size, managed memory/XNACK, compute-capability paths).
 3. Then general optimizations with the `scale:optimize` loop.
 4. To know how good "good" is, compare with another toolchain on the same hardware (HIP on the AMD GPU) or with the
    NVIDIA build: `/scale:cross-compare`. Hardware differences make cross-vendor numbers easy to misread; that

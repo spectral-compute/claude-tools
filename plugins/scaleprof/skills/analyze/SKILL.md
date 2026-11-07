@@ -9,21 +9,23 @@ argument-hint: "[profile.scaleprof | trace.json.gz]"
 If arguments were given, analyse: `$ARGUMENTS`. Otherwise use the profile/trace from this conversation, or record
 one first with the `scaleprof:profile` skill.
 
-Read `${CLAUDE_SKILL_DIR}/method.md` and follow it: it goes from whole-program questions (is the GPU even busy?)
-down to single kernels, with the evidence for each pattern and the usual fix. Most checks are SQL queries on the
-trace, run with `scaleprof-query <trace> <section>...` (on PATH with this plugin; no arguments lists the sections).
-For ad-hoc SQL, the trace layout and `trace_processor` usage are in the `scaleprof:query` skill. If there's only a profile,
-make a trace: `scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
+Read `${CLAUDE_SKILL_DIR}/method.md` and follow it: it goes from whole-program questions (is the GPU even busy?) down
+to single kernels, with the evidence for each pattern and the usual fix. Most checks are SQL queries on the trace, run
+with `scaleprof-query <trace> <section>...` (on PATH with this plugin; no arguments lists the sections). For ad-hoc
+SQL, the trace layout and `trace_processor` usage are in the `scaleprof:query` skill. If there's only a profile, make
+a trace: `scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
 
 For a big trace or an investigation spanning several runs, consider delegating the query work to the
-`scaleprof-analyst` agent so the raw query output stays out of the conversation. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
-lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and summarize long outputs.
+`scaleprof-analyst` agent so the raw query output stays out of the conversation. If the user doesn't want subagents
+(or they aren't available), do the same work inline and keep the conversation lean: aggregate in SQL instead of
+dumping rows, read only the tail of logs, and summarize long outputs.
 
 **Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale-core:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scale-core:environment`).
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
+`scale-core:project-notes`).
 
 ## Rules
 
@@ -72,7 +74,7 @@ A quick question gets the numbers and the command that produced them. An investi
 If the cause looks like SCALE itself rather than the program (e.g. API calls or copies pathologically slow, a simple
 kernel far below the hardware's capability while the program's code is reasonable), follow `scale-core:report-bug`.
 
-To implement the recommendations, follow the `scale:optimize` (from the `scale` plugin, if installed) skill (one change at a time, correctness checked, measured);
-SCALE/AMD-specific options are in the `scale:scale-tuning` skill.
+To implement the recommendations, follow the `scale:optimize` (from the `scale` plugin, if installed) skill (one
+change at a time, correctness checked, measured); SCALE/AMD-specific options are in the `scale:scale-tuning` skill.
 
 After a multi-step investigation, mention that `/scaleprof:report` saves it as a re-runnable markdown report.

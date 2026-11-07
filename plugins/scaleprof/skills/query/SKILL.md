@@ -41,8 +41,9 @@ scaleprof-query base kernels gpu-idle          # the skill's queries work on ses
 trace_processor server kill base
 ```
 
-- `--quiet` drops the load/timing lines. Run by Claude Code, `query` prints compact markdown tables and caps long results (first and last rows, with a
-  footer). Aggregate or `LIMIT` instead of raising the caps. `--format csv` gives plain CSV for scripts.
+- `--quiet` drops the load/timing lines. Run by Claude Code, `query` prints compact markdown tables and caps long
+  results (first and last rows, with a footer). Aggregate or `LIMIT` instead of raising the caps. `--format csv` gives
+  plain CSV for scripts.
 - Errors come back as one JSON line with the failing location and often a hint.
 - Sessions stop by themselves after 30 minutes idle. Kill the ones you start when done.
 - `trace_processor help agent` has more tips for scripted use.
@@ -100,8 +101,8 @@ SELECT DISTINCT s.category, a.key FROM slice s JOIN args a USING (arg_set_id) OR
 - `scaleprof-query` shows at most 40 rows per result (first and last rows, with a footer); narrow the query, or set
   `SCALEPROF_QUERY_MAX_ROWS=0` when you really need every row.
 - Tested queries are in `${CLAUDE_SKILL_DIR}/queries.sql`; `scaleprof-query <trace> <section>...` runs them (no
-  arguments lists the sections). They are a starting point; copy one into a file and adapt it for follow-up questions, and
-  keep the queries you used so the user can re-run them.
+  arguments lists the sections). They are a starting point; copy one into a file and adapt it for follow-up questions,
+  and keep the queries you used so the user can re-run them.
 
 ## Comparing two traces
 

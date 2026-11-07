@@ -10,8 +10,8 @@ argument-hint: "<program> [args...]"
 unmodified CUDA programs for AMD GPUs, and its runtime implements the CUDA APIs on them. **`scaleprof`** is SCALE's
 profiler: it records API calls, kernels, copies, synchronization, NVTX ranges, allocations and optionally hardware
 counters of programs running on SCALE on AMD GPUs, prints summaries, and writes Chrome JSON traces for
-[Perfetto](https://ui.perfetto.dev). It only profiles SCALE on AMD: on NVIDIA GPUs, SCALE-built programs use NVIDIA's own runtime, so use Nsight there
-(see `scale-core:environment`, "SCALE on AMD vs SCALE on NVIDIA").
+[Perfetto](https://ui.perfetto.dev). It only profiles SCALE on AMD: on NVIDIA GPUs, SCALE-built programs use NVIDIA's
+own runtime, so use Nsight there (see `scale-core:environment`, "SCALE on AMD vs SCALE on NVIDIA").
 
 If arguments were given, the program to profile is: `$ARGUMENTS`
 
@@ -28,7 +28,8 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
 - **Don't destroy data**: a new `-o` name per run (`base.scaleprof`, `after-fix-1.scaleprof`, ...); `-f` only for
   profiles you made and no longer need.
 - Use `--counters`, `--sample-counters` or `--dpm-profiling` only when hardware counters are wanted (they affect the
-  whole GPU, which matters if others share it; see the `scaleprof:counters` skill), and before running anything that opens a browser or blocks (`--view`; see the `scaleprof:view` skill).
+  whole GPU, which matters if others share it; see the `scaleprof:counters` skill), and before running anything that
+  opens a browser or blocks (`--view`; see the `scaleprof:view` skill).
 - **Keep traces local**: they contain kernel names and the command line. Never upload them or use share links.
 - Profile the program as the user normally builds and runs it. Profiling doesn't edit their source; suggesting
   NVTX ranges around phases of interest is often worthwhile.
@@ -56,8 +57,8 @@ scaleprof run -o base.scaleprof --trace ./app args...
   session; stop only processes you started.
 - `scaleprof run` exits with the program's status. Non-zero, or "killed by signal", means the program failed: tell
   the user, and don't treat the profile as a normal run.
-- One run is not a measurement. Run the program once untimed first (a GPU waking from idle can make the first run
-  more than 10x slower), then repeat at least 3 times (`base-2.scaleprof`, ...) before trusting a timing; clocks ramp up,
+- One run is not a measurement. Run the program once untimed first (a GPU waking from idle can make the first run more
+  than 10x slower), then repeat at least 3 times (`base-2.scaleprof`, ...) before trusting a timing; clocks ramp up,
   first launches pay one-off costs, and other processes on the GPU interfere (`amd-smi` / `rocm-smi` show them).
 
 Record only part of a long program:
@@ -83,8 +84,8 @@ scaleprof summary -p base.scaleprof       # per kernel and launch configuration
 
 Without `-I`, `summary` prints a block for every kernel: for programs with many kernels, start from the top-kernels
 list `run` printed (or `scaleprof-query <trace> kernels`) and then `summary -I '<kernel>'` for the ones that matter;
-`-l` (every launch) only together with `-I`. `-I`/`-E` take regular expressions matched against demangled names (quote them; `--mangled` shows mangled names).
-Summaries are per process and long: narrow with `-I` or pipe through `head`.
+`-l` (every launch) only together with `-I`. `-I`/`-E` take regular expressions matched against demangled names (quote
+them; `--mangled` shows mangled names). Summaries are per process and long: narrow with `-I` or pipe through `head`.
 
 Report the top items with their share of GPU time, then, unless the user only wanted the numbers, continue with
 the `scaleprof:analyze` skill to find out *why*; to compare against another run, `scaleprof:compare`. A trace can be

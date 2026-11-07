@@ -34,7 +34,8 @@ Claude Code was started inside one); the first SCALE install found in `/opt/scal
 ## Project setup
 
 clangd needs to know how to compile your files. Ask Claude to set it up (`/scale-lsp:configure`), or copy
-[`examples/clangd`](examples/clangd) to your project root as `.clangd` and fill in the install path and GPU target. Check it with:
+[`examples/clangd`](examples/clangd) to your project root as `.clangd` and fill in the install path and GPU target.
+Check it with:
 
 ```sh
 <SCALE_INSTALL>/llvm/bin/clangd --check=path/to/kernel.cu

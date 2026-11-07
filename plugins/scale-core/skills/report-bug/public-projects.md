@@ -6,7 +6,8 @@ only, and no names, paths or code from the project:
 
 1. **Public**: the remote (`git remote get-url origin`) is on a public host, and an anonymous fetch works:
    `GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote https://<host>/<owner>/<repo>.git HEAD` succeeds
-   (convert SSH remotes to HTTPS first). Projects cloned by `scale:try-repo` (from the `scale` plugin, if installed) from a public URL pass this.
+   (convert SSH remotes to HTTPS first). Projects cloned by `scale:try-repo` (from the `scale` plugin, if installed)
+   from a public URL pass this.
 2. **Open-source licence**: a `LICENSE`/`COPYING` file (or the package metadata) with an OSI-approved licence (MIT,
    BSD, Apache-2.0, GPL/LGPL, MPL, ...). No licence file, or a proprietary or "source-available" licence: no link.
 3. **The exact code is published**: the commit is on the remote (`git branch -r --contains HEAD` is non-empty) and the
