@@ -2,7 +2,7 @@
 # Report the active scaleenv (if any), find SCALE installs and the scaleprof each provides. Exits 0 and prints the
 # usable scaleprof paths, or exits 1 when none has scaleprof. The legacy redscale_profiler is reported only so it can
 # be ignored: never use it.
-#   scaleprof-locate [<SCALE install dir or scaleprof binary>...]
+#   scale-locate [<SCALE install dir or scaleprof binary>...]
 
 # The SCALE install that provides a file: the nearest ancestor directory with bin/scaleenv.
 install_of() {

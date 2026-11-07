@@ -31,8 +31,7 @@ tolerance; downloads over ~5 GB or that need accounts or licences. Skip those an
 Ask the user only for **hard blockers**: no SCALE with `scaleprof` (below), no AMD GPU, no way to run or check the
 project at all. Everything else is decided with defaults and recorded.
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
-"Project notes").
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
 
 ## Stage 0: Decide the target (don't ask)
 
@@ -54,7 +53,7 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
 
 | # | Stage | How | Gate to continue |
 |---|---|---|---|
-| 1 | Environment | `scaleprof-locate`, then `scaleprof:setup` checks (GPU, `trace_processor`) | A SCALE with `scaleprof` and an AMD GPU work |
+| 1 | Environment | `scale-locate`, then `scaleprof:setup` checks (GPU, `trace_processor`) | A SCALE with `scaleprof` and an AMD GPU work |
 | 2 | Build with SCALE | `scale:porting` steps 1-2, in `build-scale/`, with the same install as `scaleprof` | Builds; warnings triaged |
 | 3 | Correctness | `scale:porting` step 3 | Check passes, or differences understood and recorded |
 | 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scaleprof:profile`) for where the time goes | Stable baseline |
@@ -64,11 +63,11 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
 | 8 | Re-measure | As stage 4, then `scaleprof:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
-**Stage 1 blocker:** if `scaleprof-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and
+**Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and
 follow `scaleprof:profile`'s "Requirement" section. Never fall back to the legacy `redscale_profiler` or
 `SCALE_PROFILE`, even if present.
 
-At any stage, a problem that is SCALE's (per `scale:report-bug`, steps 0-1) gets a reproducer and a drafted,
+At any stage, a problem that is SCALE's (per `scale-core:report-bug`, steps 0-1) gets a reproducer and a drafted,
 copyable report (not submitted), and the loop continues around it if possible. Problems with the setup or unrelated
 tools get fixed or worked around, not reported.
 
@@ -87,7 +86,7 @@ tools get fixed or worked around, not reported.
 
 ## Final summary
 
-If `scaleprof-locate` says the free-licence reminder applies, see `scaleprof:setup` ("SCALE's free licence") for the
+If `scale-locate` says the free-licence reminder applies, load the `scale-core:licensing` skill for the
 one optional note at the end; otherwise don't mention licensing.
 
 1. Result against the goal: baseline vs final (median and spread), and where the time went before and after.

@@ -3,8 +3,9 @@
 | Plugin | Description |
 |---|---|
 | [scale-all](plugins/scale-all) | Everything below in one install |
-| [scale](plugins/scale) | Port, optimize and compare CUDA programs on AMD GPUs with SCALE, and report SCALE bugs. Installs scaleprof and scale-lsp |
+| [scale](plugins/scale) | Port, optimize and compare CUDA programs on AMD GPUs with SCALE. Installs scaleprof, scale-lsp and scale-core |
 | [scaleprof](plugins/scaleprof) | Profile CUDA programs on AMD GPUs with SCALE's `scaleprof` |
+| [scale-core](plugins/scale-core) | Shared base: SCALE bug reports, licensing etiquette, per-project notes, install and Nix detection |
 | [scale-lsp](plugins/scale-lsp) | SCALE's clangd language server for `.cu` files, with inline PTX diagnostics |
 
 Install everything:

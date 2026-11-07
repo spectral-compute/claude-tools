@@ -1,7 +1,7 @@
 {
   "name": "scale-all",
-  "description": "Everything for SCALE in Claude Code: installs the scale (porting, optimization, bug reports), scaleprof (profiling) and scale-lsp (language server) plugins.",
-  "version": "0.16.0",
+  "description": "Everything for SCALE in Claude Code: installs the scale, scaleprof, scale-lsp and scale-core plugins.",
+  "version": "0.17.0",
   "author": {
     "name": "Spectral Compute"
   },
@@ -15,6 +15,7 @@
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
   "dependencies": [
+    "scale-core",
     "scale",
     "scaleprof",
     "scale-lsp"

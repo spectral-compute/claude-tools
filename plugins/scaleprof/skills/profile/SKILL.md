@@ -32,36 +32,20 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
 - Profile the program as the user normally builds and runs it. Profiling doesn't edit their source; suggesting
   NVTX ranges around phases of interest is often worthwhile.
 
-## Project notes (reuse across sessions)
-
-Facts that take effort to gather are kept in per-project notes, managed with `scale-project-notes` (a markdown file in
-`~/.local/state/scale-claude/`, outside the project; local only, never shared):
-
-- **First**, `scale-project-notes show`. Reuse what still applies instead of re-detecting it. If it says the
-  environment changed, re-check the environment facts (installs, `scaleprof`, GPU, edition) and update them. Project
-  facts (build, run and benchmark commands, tolerances) still apply unless they fail or the project has changed a lot
-  since the noted commit.
-- **After gathering something**, update the file (`scale-project-notes path` gives it) with short bullets, then run
-  `scale-project-notes stamp`.
-- **Worth keeping**: the SCALE install and target used, usable `scaleprof`, edition and whether the free-licence note
-  was already shown (show it once per project, not per session), shared-machine verdict, GPU product and its peak
-  memory bandwidth, PCIe link limits, Nix verdict, build/test/benchmark commands that worked, correctness check and
-  tolerance, baseline numbers with their commit, SCALE bugs already reported or drafted (don't redo them), `.clangd`
-  status.
-- Facts only: no secrets, source code or data. If the user asks to forget, delete the file.
+Use the project notes (`scale-core:project-notes`): check them first, save what you learn.
 
 ## Requirement: a SCALE with scaleprof
 
 ```sh
-scaleprof-locate      # active scaleenv, SCALE installs, and which have a working scaleprof (helper from this plugin)
+scale-locate      # active scaleenv, SCALE installs, and which have a working scaleprof (helper from this plugin)
 ```
 
-- **Active scaleenv**: if Claude Code was started inside a `scaleenv`, `scaleprof-locate` shows its target and
+- **Active scaleenv**: if Claude Code was started inside a `scaleenv`, `scale-locate` shows its target and
   install, and every command already runs in it. Use that install unless it has no `scaleprof` or the user wants
   another one. Don't source a second `scaleenv` on top of it; to use a different install, run in a clean environment:
   `env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c 'source <install>/bin/scaleenv <target> && ...'`.
 
-- Use only a `scaleprof` that `scaleprof-locate` lists as usable, from the same SCALE install the program is built and
+- Use only a `scaleprof` that `scale-locate` lists as usable, from the same SCALE install the program is built and
   run with. If the program's install lacks it but another install has it, rebuild the program with that install in a
   separate build directory and say so; don't mix installs.
 - **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE` environment
@@ -72,14 +56,14 @@ scaleprof-locate      # active scaleenv, SCALE installs, and which have a workin
   environment sets it, tell them it does nothing now and that `scaleprof run` replaces it.
 - **If no install has `scaleprof`, stop all profiling work immediately** and tell the user their SCALE version
   predates `scaleprof`:
-  - Ask whether they have another SCALE install that includes `scaleprof` (`scaleprof-locate <dir>` checks a given
+  - Ask whether they have another SCALE install that includes `scaleprof` (`scale-locate <dir>` checks a given
     directory).
   - Otherwise they need a newer SCALE: point them to the installation instructions at
     https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/ (package installs upgrade through their package
     manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
   Nothing in this plugin that records or summarizes profiles continues until a SCALE with `scaleprof` is available.
 
-`scaleprof-locate` also says whether an install is a nightly or development build (debug symbols, compiler
+`scale-locate` also says whether an install is a nightly or development build (debug symbols, compiler
 assertions). Those are fine to profile with, but can run slower than a release: say which build the numbers came
 from.
 
@@ -152,9 +136,9 @@ without `scaleprof run` (same warm-up and number of runs) and report the differe
   `mpirun -n 4 sh -c 'scaleprof run -o out/rank$OMPI_COMM_WORLD_RANK.scaleprof ./app'`, then
   `scaleprof trace -o all.json.gz out/rank*.scaleprof` (or `scaleprof join`). `summary` reads one profile at a time.
 - **Program hangs under the profiler**: stop it, tell the user, and retry without counter options; if it still hangs,
-  try a shorter `--duration`. If it runs fine without `scaleprof`, it's a profiler problem: `scale:report-bug`.
+  try a shorter `--duration`. If it runs fine without `scaleprof`, it's a profiler problem: `scale-core:report-bug`.
 - **Profiler bugs**: `scaleprof` crashing, or a trace that contradicts itself (work overlapping on one stream lane,
   arrows pointing backwards in time, totals that disagree with `scaleprof summary`) is a SCALE bug too:
-  `scale:report-bug`.
+  `scale-core:report-bug`.
 - **Huge output**: never `cat` or `Read` a trace into context; query it (the `scaleprof:query` skill). `scaleprof dump`
   prints every record; use it only with `grep`/`head`.

@@ -19,12 +19,11 @@ For a big trace or an investigation spanning several runs, consider delegating t
 `scaleprof-analyst` agent so the raw query output stays out of the conversation. If the user doesn't want subagents (or they aren't available), do the same work inline and keep the conversation
 lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and summarize long outputs.
 
-**Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scaleprof:setup`).
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
-"Project notes").
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
 
 ## Rules
 
@@ -58,7 +57,7 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 
 ## Reporting
 
-If `scaleprof-locate` says the free-licence reminder applies, see `scaleprof:setup` ("SCALE's free licence") for the
+If `scale-locate` says the free-licence reminder applies, load the `scale-core:licensing` skill for the
 one optional note at the end; otherwise don't mention licensing.
 
 A quick question gets the numbers and the command that produced them. An investigation ends with:
@@ -71,7 +70,7 @@ A quick question gets the numbers and the command that produced them. An investi
 5. **How to confirm**: the experiment to run next (usually: make the change, re-profile, `/scaleprof:compare`).
 
 If the cause looks like SCALE itself rather than the program (e.g. API calls or copies pathologically slow, a simple
-kernel far below the hardware's capability while the program's code is reasonable), follow `scale:report-bug`.
+kernel far below the hardware's capability while the program's code is reasonable), follow `scale-core:report-bug`.
 
 To implement the recommendations, follow the `scale:optimize` (from the `scale` plugin, if installed) skill (one change at a time, correctness checked, measured);
 SCALE/AMD-specific options are in the `scale:scale-tuning` skill.

@@ -84,7 +84,7 @@ on AMD than on NVIDIA. Measure with and without `SCALE_AMD_XNACK=1`: it doesn't 
 ## When SCALE itself misbehaves
 
 Compiler crashes, valid code rejected, missing APIs, results or crashes that differ from NVIDIA CUDA after ruling out
-the program's own undefined behaviour: follow the `scale:report-bug` skill.
+the program's own undefined behaviour: follow the `scale-core:report-bug` skill.
 
 ## Code intelligence
 

@@ -1,11 +1,11 @@
 ---
 name: scale-repro
-description: Builds and minimizes a standalone reproducer for a suspected SCALE bug in its own context, and returns the reproducer, the exact commands and the verified outputs. Use it for the noisy compile-run-shrink loop of the scale:report-bug skill; give it the symptom, what the failing code does (in words, not the user's code), and the SCALE install and GPU target to use.
+description: Builds and minimizes a standalone reproducer for a suspected SCALE bug in its own context, and returns the reproducer, the exact commands and the verified outputs. Use it for the noisy compile-run-shrink loop of the scale-core:report-bug skill; give it the symptom, what the failing code does (in words, not the user's code), and the SCALE install and GPU target to use.
 tools: Bash, Read, Write, Edit, Grep, Glob, Skill
 ---
 
 You build minimal reproducers for suspected SCALE bugs (SCALE compiles CUDA for AMD GPUs). Load the
-`scale:report-bug` skill and follow its step 2 ("Build a minimal reproducer"):
+`scale-core:report-bug` skill and follow its step 2 ("Build a minimal reproducer"):
 
 - Write a new standalone `.cu` file from scratch with synthetic data, in a new directory outside the project
   (default `~/scale-repro-<short-name>/`). Never copy the user's code, names or data into it.

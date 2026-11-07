@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "scale-all",
-      "description": "Everything for SCALE in Claude Code: the scale, scaleprof and scale-lsp plugins.",
+      "description": "Everything for SCALE in Claude Code: installs the scale, scaleprof, scale-lsp and scale-core plugins.",
       "source": "./plugins/scale-all",
       "category": "development"
     },
@@ -27,6 +27,12 @@
       "name": "scale-lsp",
       "description": "SCALE's clangd language server for CUDA: navigation, hover and diagnostics, including inside inline PTX.",
       "source": "./plugins/scale-lsp",
+      "category": "development"
+    },
+    {
+      "name": "scale-core",
+      "description": "Shared base for the SCALE plugins: SCALE bug reports with minimal reproducers, free-licence etiquette, per-project notes, and detection of SCALE installs, builds, editions and Nix.",
+      "source": "./plugins/scale-core",
       "category": "development"
     }
   ]

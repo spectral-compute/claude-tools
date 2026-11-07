@@ -14,7 +14,7 @@ Arguments: `$ARGUMENTS`: the first is a regular expression for the kernels to co
 names), the rest is the program and its arguments. If the kernels are missing, take the ones with the most GPU time
 from an existing profile, and say which.
 
-**Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scaleprof:setup`).
 
@@ -33,8 +33,7 @@ command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command
 - A program whose kernels wait for kernels on other streams without events (spin-waiting on flags) can hang when its
   kernels are serialized. If it hangs, stop it and narrow `--kernel-name`.
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
-"Project notes").
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
 
 ## Is the machine shared?
 

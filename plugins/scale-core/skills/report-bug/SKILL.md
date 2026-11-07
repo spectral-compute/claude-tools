@@ -19,7 +19,7 @@ wastes their time, and undefined behaviour in the program that NVIDIA's toolchai
 bug.
 
 Check `scale-project-notes show` for SCALE bugs already reported or drafted for this project, and add new ones
-there (rules in `scaleprof:profile`, "Project notes").
+there (see `scale-core:project-notes`).
 
 ## 0. Is SCALE involved at all?
 
@@ -41,7 +41,7 @@ there (rules in `scaleprof:profile`, "Project notes").
 - Setup and environment problems: `scaleenv` not activated (or sourced from an unsupported shell), wrong or
   unsupported GPU target, amdgpu driver not loaded, no access to `/dev/kfd`, libraries not found at run time because
   of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user, using
-  SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` and `scale:porting`
+  SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scaleprof:setup` (from the `scaleprof` plugin, if installed) and `scale:porting` (from the `scale` plugin, if installed)
   skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
 - "Device not licensed" errors (`cudaErrorDeviceNotLicensed`): the installed SCALE edition doesn't cover that GPU;
@@ -59,7 +59,7 @@ Establish, with evidence:
 
 1. **It reproduces** reliably with SCALE (same input, several runs), with the current SCALE version. If the user is on
    an old version, try the latest first if they can. If several SCALE versions or builds are installed
-   (`scaleprof-locate` lists them), check which are affected: the newest one that still works narrows the cause down
+   (`scale-locate` lists them), check which are affected: the newest one that still works narrows the cause down
    a lot, so put it in the report.
 2. **A reference toolchain behaves correctly**: the same code and input built with NVIDIA's `nvcc` on an NVIDIA GPU,
    or the same algorithm with HIP on the same AMD GPU. With SCALE on NVIDIA (`scaleenv sm_XX`) also failing, the
@@ -130,7 +130,7 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
 - Shrink it while it still fails: remove code, reduce sizes, simplify types.
 - Crashes and hangs: get a backtrace of the reproducer. Crash: `gdb -batch -ex run -ex 'thread apply all bt' --args
   ./repro`; hang: `gdb -p <pid> -batch -ex 'thread apply all bt'`. If the SCALE install has debug symbols
-  (`scaleprof-locate` says so for development builds), SCALE's own frames show function names and source lines:
+  (`scale-locate` says so for development builds), SCALE's own frames show function names and source lines:
   include them. Trim frames from the user's own code if they're confidential.
 - For compiler crashes, the compiler prints paths to a preprocessed source and run script (usually in `/tmp`). They
   contain the user's code: tell the user that attaching them helps most if they may share them; otherwise reduce
@@ -158,7 +158,7 @@ project, so they can drop the link if they prefer.
 
 ## 3. Write the report
 
-Include `scaleprof-locate`'s line for the install used (version, nightly or development build, debug symbols), and
+Include `scale-locate`'s line for the install used (version, nightly or development build, debug symbols), and
 collect the environment with `scale-bug-info` (on PATH with this plugin), run in the same environment as the failing
 build, e.g. `bash -c 'source /opt/scale/bin/scaleenv gfx1100 && scale-bug-info'`. It prints a markdown section with
 the SCALE package version, compiler, OS, kernel, driver, GPUs and relevant environment variables, without hostname or

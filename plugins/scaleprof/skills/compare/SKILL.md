@@ -9,7 +9,7 @@ argument-hint: "<before> <after>"
 Arguments: `$ARGUMENTS` (before, then after). If missing, use the latest runs from this conversation; ask only if there are
 none.
 
-**Needs a SCALE with `scaleprof`**: check with `scaleprof-locate` (rules in `scaleprof:profile`, "Requirement"). Never
+**Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scaleprof:profile`, "Requirement"). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
 the user (update instructions in `scaleprof:setup`).
 

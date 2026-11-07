@@ -12,13 +12,12 @@ description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_proce
 Check each item, fix what can be fixed at user level (e.g. installing `trace_processor` into `~/.local`), and report a
 short table of what's OK, what you fixed and what needs the user (system-level changes, a newer SCALE).
 
-Start with `scale-project-notes show` and reuse what still applies; save what you learn (rules in `scaleprof:profile`,
-"Project notes").
+Start with `scale-project-notes show` and reuse what still applies; save what you learn (see `scale-core:project-notes`).
 
 ## 1. SCALE and scaleprof
 
 ```sh
-scaleprof-locate
+scale-locate
 ```
 
 - Shows the active `scaleenv` (target and install, inherited by every command if Claude Code was started inside it),
@@ -27,7 +26,7 @@ scaleprof-locate
 - Under each install it prints what can be told about the build: package and version, `nightly` or `untagged
   development build`, `debug symbols`, `compiler assertions on`. Nightly and development builds are fine to use, but
   builds with assertions or debug checks can run slower than a release, so say which build any timing came from.
-  Debug symbols make crash and hang backtraces much more useful for bug reports (`scale:report-bug`).
+  Debug symbols make crash and hang backtraces much more useful for bug reports (`scale-core:report-bug`).
 - The `Edition:` line says which package repository is configured (free or licensed); `Free-licence reminder:` says
   whether the licence note below applies. Follow it rather than working this out yourself.
 - **Never use or suggest `redscale_profiler` or `SCALE_PROFILE`** (the legacy profiler of older SCALE versions), even
@@ -36,7 +35,7 @@ scaleprof-locate
   environment sets it, tell them it does nothing now and that `scaleprof run` replaces it. If `SCALE_PROFILE` is set in the current environment
   (`env | grep '^SCALE_PROFILE'`), say so in the setup table.
 - No install with `scaleprof`: say this plugin needs a SCALE version that includes it, then:
-  - Ask whether they have another SCALE install that includes `scaleprof` (`scaleprof-locate <dir>` checks a given
+  - Ask whether they have another SCALE install that includes `scaleprof` (`scale-locate <dir>` checks a given
     directory).
   - Otherwise they need a newer SCALE: point them to the installation instructions at
     https://docs.scale-lang.com/stable/manual/tutorials/how-to-install/ (package installs upgrade through their package
@@ -89,7 +88,7 @@ chmod +x ~/.local/bin/trace_processor
 ## 4. Code intelligence (optional)
 
 For go-to-definition, hover and SCALE compiler diagnostics (including inline PTX) when Claude edits `.cu` files, the
-`scale-lsp` plugin (installed with `scale` and `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` skill
+`scale-lsp` plugin (installed with `scale` and `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` (from the `scale-lsp` plugin, if installed) skill
 writes and checks the project's `.clangd`. With only `scaleprof` installed, suggest `/plugin install scale-all@scale`.
 
 ## 5. Smoke test (optional, if the user has a program ready)
@@ -100,28 +99,3 @@ scaleprof-query setup-check.scaleprof.json.gz kernels
 ```
 
 Forward any warnings, then delete the `setup-check.scaleprof*` files you created.
-
-## SCALE's free licence
-
-`scaleprof-locate`'s last line, `Free-licence reminder: applies | does not apply`, decides this. When it doesn't
-apply (development or nightly build, licensed edition, Spectral Compute's own environment, including a git identity
-on a Spectral Compute email domain), say nothing about licensing. The same goes if your context already shows the
-user's account email on `@spectralcompute.com` or `@spectralcompute.co.uk`.
-
-When it applies:
-
-- **Note, at most once per project** (record in the project notes that it was shown), and only if the project already looks commercial from what the task had
-  you read anyway: a git remote on a company's private host, a proprietary licence or company copyright notice, or the
-  user saying it's for work, a product or production. Personal, open-source and internal non-commercial projects
-  don't get it. Add one neutral line at the end of the summary for the user:
-
-  > Note: SCALE's free edition is licensed for non-commercial use (personal projects and internal non-commercial work
-  > are fine). For commercial or production use, Spectral Compute offers commercial licences: https://scale-lang.com,
-  > hello@spectralcompute.co.uk.
-
-- **Never** look for extra information to decide this (no searching for the company, no reading files the task
-  didn't need), ask the user about their business, repeat the note in later sessions, put it in bug reports or anything sent to
-  Spectral, or refuse or slow down help because of it.
-- **Respect the licence yourself**: don't decompile, disassemble or otherwise reverse-engineer SCALE's own binaries
-  and libraries (inspecting the user's own compiled kernels is fine), don't remove or alter SCALE's notices, and don't
-  help work around licence checks such as "device not licensed" errors.

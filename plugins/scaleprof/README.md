@@ -41,17 +41,13 @@ conversation.
 
 ## Commands
 
-Helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`):
+Helpers on Claude's PATH (also usable from your shell at `<plugin>/bin`; the shared ones such as `scale-locate`
+are in [`scale-core`](../scale-core), installed with this plugin):
 
-- `scaleprof-locate [<dir or scaleprof>...]`: the active `scaleenv`, SCALE installs with their version and kind of
-  build (release, nightly, development, debug symbols), the edition, and which have a working `scaleprof`.
 - `scaleprof-query <trace> <section>...`: tested SQL queries over a trace (kernels, GPU idle time and gaps, what the
   host did during gaps, blocking calls, launch latency, copies, NVTX breakdown, counters, ...). No arguments lists
   them.
 - `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
-- `scale-project-notes path|show|stamp`: per-project notes in `~/.local/state/scale-claude/` so facts gathered once
-  (installs, GPU, build and benchmark commands, ...) are reused in later sessions; `show` says whether the environment
-  changed since they were recorded.
 
 ## Requirements
 
