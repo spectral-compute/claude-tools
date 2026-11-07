@@ -59,11 +59,13 @@ some rely on Claude Code features (plugin `bin/` helpers on `PATH`, `${CLAUDE_SK
 dependencies).
 
 - **Codex**: `codex plugin marketplace add <this repo>` reads `.agents/plugins/marketplace.json`. Codex has no plugin
-  dependencies, so install `scale-core` along with the others you want, and put each plugin's `bin/` on `PATH`.
+  dependencies, so install `scale-core` along with the others you want.
 - **Gemini CLI / Antigravity**: each plugin directory has a `gemini-extension.json` and can be installed as an
   extension.
 - **OpenCode and others reading Agent Skills**: link `plugins/*/skills/*` into a skills directory such as
-  `~/.agents/skills`, and put the plugins' `bin/` directories on `PATH`.
+  `~/.agents/skills`.
+- Outside Claude Code the plugins' `bin/` helpers aren't on `PATH` automatically; the skills tell the agent to add
+  them to `PATH` in its own shell.
 - `AGENTS.md`/`GEMINI.md` (symlinks to `CLAUDE.md`) describe the repo for agents working on it.
 
 ## Development

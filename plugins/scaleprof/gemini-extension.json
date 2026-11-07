@@ -1,5 +1,5 @@
 {
   "name": "scaleprof",
-  "version": "0.23.1",
+  "version": "0.23.2",
   "description": "Profile CUDA programs running on AMD GPUs with SCALE's scaleprof: record, summarize, query traces with Perfetto's trace_processor, find what limits performance, and compare runs."
 }

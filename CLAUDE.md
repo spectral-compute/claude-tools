@@ -21,7 +21,10 @@ claude plugin marketplace add <path-or-url-of-this-repo>
 claude plugin install scale-all@scale          # or one plugin, e.g. scaleprof@scale
 ```
 
-Then the user restarts Claude Code. After pulling or editing a checkout used as the marketplace:
+Then the user restarts Claude Code. In other harnesses (see the README), the agent puts each plugin's `bin/`
+directory on `PATH` in its own shell commands (or its harness's environment setting).
+
+After pulling or editing a checkout used as the marketplace:
 `claude plugin marketplace update scale && claude plugin update scale-all@scale`, then restart. To try changes
 without touching the user's config, use a throwaway config dir: `CLAUDE_CONFIG_DIR=$(mktemp -d) claude plugin ...`.
 

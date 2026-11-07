@@ -79,6 +79,11 @@ and handle it as below rather than treating it as a broken install.
 - **Long commands**: builds, test suites and benchmarks can outlast a foreground command. Run them in the background
   with output to a log and read its tail; bound program runs with `timeout <seconds>` so a hang can't block the
   session. Stop only processes you started (by PID).
+- **Helper commands** (`scale-locate`, `scale-project-notes` and the other plugins' helpers) live in each plugin's
+  `bin/`.
+  Claude Code puts them on `PATH`; other harnesses may not. If `command -v scale-locate` finds nothing, add the
+  plugins' `bin/` directories to `PATH` in your own commands (`export PATH="<plugins dir>/<plugin>/bin:$PATH"` at the
+  start of each, or use your harness's way of setting the agent's environment), or call them by full path.
 - **Keep output small**: it all lands in the conversation. Send build and test output to a log and read
   `tail -40` or `grep -E 'error|warning' log | sort | uniq -c | sort -rn | head`; use `--quiet` flags; pipe listings
   and long reports through `head` or `grep`; never `cat` traces, profiles, `scaleprof dump` output or whole logs.
