@@ -25,6 +25,8 @@ So everything that lives in SCALE's runtime applies to SCALE on AMD only:
   NVIDIA CUDA), use NVIDIA's tools (`nsys`, `ncu`, `compute-sanitizer`).
 - **Runtime environment variables** (`SCALE_EXCEPTIONS`, `SCALE_DETECT_LEAKS`, `SCALE_AMD_XNACK`,
   `REDSCALE_CRASH_*`) do nothing on NVIDIA.
+- SCALE on NVIDIA therefore still needs a real NVIDIA CUDA install: `scaleenv sm_XX` points `CUDACXX` at SCALE's
+  compiler but the CUDA paths at NVIDIA's toolkit. SCALE on AMD needs nothing from NVIDIA.
 - On NVIDIA, a difference between SCALE's and NVIDIA's builds points at SCALE's compiler (code generation, headers,
   flags), since the runtime is NVIDIA's own. On AMD it can be the compiler or the runtime.
 
@@ -80,6 +82,11 @@ scale-locate      # active scaleenv, SCALE installs and their builds, edition, w
 
 ## GPU
 
+Check the GPU is usable before debugging anything else: run `scaleinfo` (lists the devices SCALE sees). If it, or a
+minimal CUDA program, fails or crashes at startup, the problem is the system, not the program: check that the
+`amdgpu` driver is loaded (`lsmod | grep amdgpu`) and that `/dev/kfd` exists and is accessible, and run `scalediag`
+(ships with SCALE; it looks for common driver, kernel and BIOS-setting problems).
+
 ```sh
 amdgpu-arch 2>/dev/null || amd-smi static --asic 2>/dev/null | grep -E 'MARKET_NAME|TARGET_GRAPHICS_VERSION'
 ```
@@ -101,7 +108,8 @@ systemctl list-units --type=service --state=running 2>/dev/null | grep -iE 'runn
   container services using the GPUs, or the user says it's theirs): treat it as the user's own machine and don't
   belabour GPU-state caveats.
 - **Shared or unclear**: timings are noisy, and anything that changes GPU state for everyone (hardware counters with
-  fixed clocks) needs the user's agreement first.
+  fixed clocks) needs the user's agreement first. A GPU fault from crashing code can reset the GPU and take other
+  users' jobs on it down too, so don't rerun known-crashing GPU code there more than needed.
 
 ## Nix
 

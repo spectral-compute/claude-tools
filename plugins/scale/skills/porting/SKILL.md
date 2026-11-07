@@ -33,7 +33,14 @@ nvcc --version                              # must report SCALE, not NVIDIA
   user's existing NVIDIA build stays untouched. With CMake, `-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON` helps binaries
   find SCALE's libraries at run time; otherwise keep `scaleenv` active when running them.
 - `NVCC_APPEND_FLAGS=--require-scale` makes the build fail if NVIDIA's `nvcc` gets used by accident.
-- Hard-coded `-arch=sm_XX`/`-gencode` flags are fine: under `scaleenv` they map to the AMD target.
+- Hard-coded `-arch=sm_XX`/`-gencode` flags are fine: under `scaleenv` they map to the AMD target. SCALE's `nvcc` also
+  accepts AMD targets directly (`-arch gfx1100`). Code that picks paths by compute capability, multi-arch builds and
+  NVRTC can be steered with a ccmap file (`SCALE_CCMAP`, or `~/.scale/ccmap.conf`), which maps compute capabilities
+  to AMD targets; see SCALE's "Compute Capability Mapping" docs.
+- **CMake caches the compiler and what it detected.** Never switch an existing build directory between NVIDIA's
+  `nvcc` and SCALE's; use one build directory per toolchain. If configure fails after a toolchain change (compiler
+  checks failing, `No known features for CXX compiler`), start a fresh build directory rather than deleting parts of
+  `CMakeFiles`.
 - "No such function: cudaXxx/cuXxx" or a missing CUDA library function is a gap in SCALE: report it
   (`scale-core:report-bug`), don't stub it out silently.
 
@@ -41,6 +48,21 @@ nvcc --version                              # must report SCALE, not NVIDIA
 
 If the system or project uses Nix (`scale-nix-detect <project dir>`), build inside the project's nix environment and
 follow `scale-core:environment` ("Nix"), including when to mention SCALE's Nix flake.
+
+### Error 302 at the first launch
+
+`cudaErrorSharedObjectSymbolNotFound` (302) at the first kernel launch means the GPU code of that binary or library
+failed to load because a device symbol is undefined. It's module-wide: every kernel in it fails, not just the one
+using the symbol. Find the symbol:
+
+```sh
+mkdir -p keep && nvcc <usual flags> -keep -keep-dir=keep -c file.cu -o /dev/null
+<install>/llvm/bin/llvm-nm keep/*-gfx*.o | grep ' U ' | c++filt   # device object; SCALE's llvm-nm, not the system one
+```
+
+An undefined function from the program (a device function defined in another file without `-rdc=true`, a missing
+definition) is the program's to fix; an undefined CUDA API or library function is a SCALE gap
+(`scale-core:report-bug`).
 
 ## 2. Fix what the compiler finds
 

@@ -32,6 +32,12 @@ within the project's tolerance (they can change results or expose undefined beha
 A quick experiment the SCALE docs suggest: build with `-ffast-math -fstrict-aliasing`, run the tests, and see whether
 anything breaks or speeds up. Report both outcomes; keep the flags only if results stay correct, and say so.
 
+## Looking at the generated code
+
+When a kernel is unexpectedly slow, inspect what SCALE generates: get the exact compile command (`make VERBOSE=1`,
+`ninja -v`), then add `-S --cuda-device-only` for the device assembly or `-emit-llvm` for LLVM IR. `-save-temps`
+keeps all intermediates. Compare before and after a change rather than reading one listing in isolation.
+
 ## Warp size
 
 - AMD GFX9/CDNA GPUs (e.g. MI-series) have 64-wide warps (wavefronts); RDNA GPUs (GFX10-12) run 32-wide.
