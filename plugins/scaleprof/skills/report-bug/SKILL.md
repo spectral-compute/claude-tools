@@ -130,6 +130,25 @@ Write a **new, standalone** `.cu` file that reproduces the problem, rather than 
   them (by hand, or with `cvise` if installed) or report only the compiler output.
 - If no standalone reproducer can be made, describe the failing program's pattern in words and say so.
 
+### Linking the original project (public open-source projects only)
+
+A link to where the problem shows up in the real project helps, but only for code that is already public under an
+open-source licence. Check all of these; if any fails or is unclear, the report contains the standalone reproducer
+only, and no names, paths or code from the project:
+
+1. **Public**: the remote (`git remote get-url origin`) is on a public host, and an anonymous fetch works:
+   `GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote https://<host>/<owner>/<repo>.git HEAD` succeeds
+   (convert SSH remotes to HTTPS first). Projects cloned by `scaleprof:try-repo` from a public URL pass this.
+2. **Open-source licence**: a `LICENSE`/`COPYING` file (or the package metadata) with an OSI-approved licence (MIT,
+   BSD, Apache-2.0, GPL/LGPL, MPL, ...). No licence file, or a proprietary or "source-available" licence: no link.
+3. **The exact code is published**: the commit is on the remote (`git branch -r --contains HEAD` is non-empty) and the
+   relevant files have no local changes (`git status --porcelain -- <files>` is empty).
+
+When all pass, add to the report the repository URL, the commit, and permalinks to the relevant lines at that commit
+(e.g. `https://github.com/<owner>/<repo>/blob/<commit>/<path>#L10-L25`), plus the project's build and run commands.
+Still keep the standalone reproducer: it's what gets the bug fixed. Tell the user that the report links their public
+project, so they can drop the link if they prefer.
+
 ## 3. Write the report
 
 Include `scaleprof-locate`'s line for the install used (version, nightly or development build, debug symbols), and
@@ -173,6 +192,9 @@ Output with <reference toolchain and GPU>:
 <verbatim, or "not available">
 ```
 
+### Original project (only if public and open source)
+<repository URL, commit, permalinks to the relevant lines, build and run commands; omit this section otherwise>
+
 ### What was ruled out
 <undefined behaviour, warp-size assumptions, unequal comparison, measurement artefacts, ... and how>
 
@@ -188,7 +210,8 @@ above were run on the reporter's machine; the analysis may contain mistakes.*
   details: registers and some symbol names) or `REDSCALE_CRASH_DUMP=<file>` (writes the crashing kernel's machine
   code, i.e. part of the user's compiled program). Explain what each shares; the user decides whether to include it.
 - Only verbatim outputs that were actually produced go in the block. Nothing from the user's own code, paths or data
-  unless the user agrees.
+  unless the project passed the public open-source checks above (then links only, at the published commit) or the
+  user agrees.
 
 After the block, tell the user where to send it (from SCALE's "Report a bug" page): GitHub issues at
 https://github.com/spectral-compute/scale-validation/issues (paste the block as the issue body), Discord
