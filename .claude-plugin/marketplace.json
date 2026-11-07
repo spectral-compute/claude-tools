@@ -1,0 +1,15 @@
+{
+  "name": "scale",
+  "description": "Claude Code plugins for SCALE by Spectral Compute",
+  "owner": {
+    "name": "Spectral Compute"
+  },
+  "plugins": [
+    {
+      "name": "scaleprof",
+      "description": "Profile CUDA programs running on AMD GPUs with SCALE's scaleprof, query the traces with Perfetto's trace_processor, and find what limits performance.",
+      "source": "./plugins/scaleprof",
+      "category": "development"
+    }
+  ]
+}
