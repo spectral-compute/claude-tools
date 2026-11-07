@@ -9,6 +9,9 @@ description: How to find and use the right SCALE install and run commands with i
 `scaleenv` points build systems at it. Check the project notes first (`scale-core:project-notes`): most of this only
 needs detecting once per project.
 
+This describes SCALE as a user sees it in public releases. When the work is on SCALE's own source, that source
+and its documentation take precedence over anything here, which may lag behind.
+
 ## SCALE on AMD vs SCALE on NVIDIA
 
 SCALE's compiler targets both vendors, but its runtime is only used on AMD:

@@ -10,6 +10,9 @@ argument-hint: "[project dir or problem]"
 command line, and `scaleenv` points build systems at it. Porting is mostly *building, verifying and measuring*, not
 rewriting. Context: `$ARGUMENTS`.
 
+This describes SCALE as a user sees it in public releases. When the work is on SCALE's own source, that source
+and its documentation take precedence over anything here, which may lag behind.
+
 Work in stages and don't skip ahead: a performance comparison of a build that gives wrong answers is meaningless.
 
 **If anything looks like a SCALE bug** (a compiler crash, a missing API, wrong results or a crash that doesn't happen

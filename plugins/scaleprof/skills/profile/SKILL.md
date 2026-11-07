@@ -13,6 +13,9 @@ counters of programs running on SCALE on AMD GPUs, prints summaries, and writes 
 [Perfetto](https://ui.perfetto.dev). It only profiles SCALE on AMD: on NVIDIA GPUs, SCALE-built programs use NVIDIA's
 own runtime, so use Nsight there (see `scale-core:environment`, "SCALE on AMD vs SCALE on NVIDIA").
 
+This describes SCALE as a user sees it in public releases. When the work is on SCALE's own source, that source
+and its documentation take precedence over anything here, which may lag behind.
+
 If arguments were given, the program to profile is: `$ARGUMENTS`
 
 ## Rules
