@@ -2,7 +2,10 @@
 
 | Plugin | Description |
 |---|---|
-| [scaleprof](plugins/scaleprof) | Profile CUDA programs on AMD GPUs with SCALE's `scaleprof` and find what limits performance |
+| [scaleprof](plugins/scaleprof) | Profile and optimize CUDA programs on AMD GPUs with SCALE |
+
+See also [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools) for `scale-lsp`, SCALE's
+language server integration for Claude Code.
 
 Install:
 

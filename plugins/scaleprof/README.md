@@ -1,7 +1,15 @@
 # scaleprof plugin for Claude Code
 
-Teaches Claude to profile CUDA programs running on AMD GPUs with [SCALE](https://docs.scale-lang.com)'s `scaleprof`,
-query the traces with Perfetto's `trace_processor`, and work out what limits performance.
+Teaches Claude to profile and optimize CUDA programs running on AMD GPUs with [SCALE](https://docs.scale-lang.com):
+record with `scaleprof`, query traces with Perfetto's `trace_processor`, work out what limits performance, and
+apply optimizations one measured, correctness-checked step at a time.
+
+## Install
+
+```
+/plugin marketplace add ssh://git@forgejo.spectral.vpn/luna/_claude-plugin-scaleprof-wip.git
+/plugin install scaleprof@scale
+```
 
 ## Skills
 
@@ -13,6 +21,8 @@ Claude uses these automatically when they fit the conversation; you can also run
 | `/scaleprof:analyze [profile or trace]` | Find why the program is slow and what to change |
 | `/scaleprof:compare <before> <after>` | Check whether a change really helped, and where |
 | `/scaleprof:query <trace> [question]` | Answer questions from a trace with SQL |
+| `/scaleprof:optimize [file, kernel or goal]` | Speed up CUDA code: one change at a time, correctness-checked and measured, with a catalogue of techniques by bottleneck |
+| `/scaleprof:scale-tuning [file or question]` | SCALE/AMD specifics: fast-math and strict-aliasing flags, warp size 32/64, compute-capability checks, SCALE extensions, managed memory, error checking |
 
 These only run when you invoke them, because they change system or GPU state, open a browser, or write files:
 
@@ -34,6 +44,11 @@ The plugin puts two helpers on Claude's PATH (also usable from your shell at `<p
   host did during gaps, blocking calls, launch latency, copies, NVTX breakdown, counters, ...). No arguments lists
   them.
 - `scaleprof-compare <before> <after>`: overall and per-kernel/per-copy differences between two traces.
+
+## Related
+
+For code navigation and SCALE compiler diagnostics (including inline PTX) while Claude edits CUDA, install the SCALE
+language server plugin `scale-lsp` from [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools).
 
 ## Requirements
 

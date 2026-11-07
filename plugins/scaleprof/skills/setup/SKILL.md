@@ -55,7 +55,13 @@ chmod +x ~/.local/bin/trace_processor
 - No internet on this machine: run the launcher once on a connected machine and copy the cached
   `trace_processor_shell-*` binary across; it takes the same commands.
 
-## 4. Smoke test (optional, if the user has a program ready)
+## 4. Code intelligence (optional)
+
+For go-to-definition, hover and SCALE compiler diagnostics (including inline PTX) when Claude edits `.cu` files,
+suggest the SCALE language server plugin from https://github.com/spectral-compute/claude-tools (plugin
+`scale-lsp`; needs SCALE's `clangd` on PATH and a `.clangd` file in the project, see its README).
+
+## 5. Smoke test (optional, if the user has a program ready)
 
 ```sh
 scaleprof run -o setup-check.scaleprof --trace ./app args...

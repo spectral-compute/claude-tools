@@ -54,4 +54,7 @@ A quick question gets the numbers and the command that produced them. An investi
 4. **Caveats**: tool warnings, run-to-run spread, what wasn't measured, unconfirmed hypotheses.
 5. **How to confirm**: the experiment to run next (usually: make the change, re-profile, `/scaleprof:compare`).
 
+To implement the recommendations, follow the `optimize` skill (one change at a time, correctness checked, measured);
+SCALE/AMD-specific options are in the `scale-tuning` skill.
+
 After a multi-step investigation, mention that `/scaleprof:report` saves it as a re-runnable markdown report.
