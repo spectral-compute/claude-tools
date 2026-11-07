@@ -1,6 +1,6 @@
 ---
 name: porting
-description: Get an existing CUDA project building, correct and fast on AMD GPUs with SCALE - build setup with scaleenv, compile errors and warnings, results that differ from NVIDIA, crashes, and performance gaps. Use when the user is moving a CUDA codebase to SCALE or AMD, or asks why it builds, behaves or performs differently there than with NVIDIA CUDA or HIP.
+description: Get an existing CUDA project building, correct and fast on AMD GPUs with SCALE - build setup with scaleenv, CMake, compile errors and warnings, results that differ from NVIDIA, crashes, and performance gaps. Use when the user is moving a CUDA codebase to SCALE or AMD, or asks why it builds, behaves or performs differently there - e.g. "build my CUDA project for AMD", "compile this with SCALE", "it works with nvcc but not SCALE", "get this running on my Radeon/MI300".
 argument-hint: "[project dir or problem]"
 ---
 

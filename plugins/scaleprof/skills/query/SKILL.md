@@ -1,6 +1,6 @@
 ---
 name: query
-description: Query scaleprof traces (.json/.json.gz) with SQL using Perfetto's trace_processor, including the trace layout (tables, categories, args, flows, counter tracks) and tested queries. Use whenever you need numbers from a scaleprof trace beyond what `scaleprof summary` prints, or write ad-hoc PerfettoSQL against one.
+description: Query scaleprof traces (.json/.json.gz) with SQL using Perfetto's trace_processor, including the trace layout (tables, categories, args, flows, counter tracks) and tested queries. Use whenever numbers are needed from a scaleprof trace beyond what `scaleprof summary` prints (e.g. "how long is the GPU idle", "what happens in each iteration", "which syncs block"), or to write ad-hoc PerfettoSQL against one.
 argument-hint: "<trace> [question]"
 ---
 

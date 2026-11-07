@@ -1,6 +1,6 @@
 ---
 name: project-notes
-description: Per-project notes for SCALE work, so facts gathered once (SCALE installs and target, GPU, edition, build/test/benchmark commands, baselines, bugs already reported) are reused in later sessions while they still apply. Use at the start of any SCALE profiling, porting, optimization or bug-report work in a project, and after gathering such facts.
+description: Per-project notes for SCALE work, so facts gathered once (SCALE installs and target, GPU, edition, build/test/benchmark commands, baselines, bugs already reported) are reused in later sessions while they still apply. Use at the start of any SCALE profiling, porting, optimization or bug-report work in a project, after gathering such facts, and when the user asks what's known about the project or to forget it.
 ---
 
 # Project notes (reuse across sessions)

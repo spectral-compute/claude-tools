@@ -1,6 +1,6 @@
 ---
 name: licensing
-description: SCALE free-edition licensing etiquette - whether and how to mention that SCALE's free edition is licensed for non-commercial use, and how to respect the licence while working. Use when finishing a summary or report for a user of SCALE (other scale skills point here), when "device not licensed" errors appear, or when the user asks about SCALE's licence or editions.
+description: SCALE free-edition licensing etiquette - whether and how to mention that SCALE's free edition is licensed for non-commercial use, and how to respect the licence while working. Use when finishing a summary or report for a SCALE user (other scale skills point here), when "device not licensed" errors appear, or when the user asks about SCALE's licence or editions - e.g. "can I use SCALE for work", "do I need a licence".
 ---
 
 # SCALE's free licence

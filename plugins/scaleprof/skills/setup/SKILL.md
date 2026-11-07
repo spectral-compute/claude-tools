@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_processor are ready for profiling, and install trace_processor if it's missing. Use only when the user explicitly asks to check or set up their environment for scaleprof, or install trace_processor (or runs /scaleprof:setup); never on your own initiative - suggest it instead.
+description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_processor are ready for profiling, and install trace_processor if it's missing. Use only when the user explicitly asks to check or set up their environment for profiling - e.g. "is my setup ready to profile", "check my SCALE install", "install trace_processor" - or runs /scaleprof:setup; never on your own initiative - suggest it instead.
 ---
 
 # Setting up for scaleprof profiling

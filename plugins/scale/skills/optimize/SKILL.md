@@ -1,6 +1,6 @@
 ---
 name: optimize
-description: Make a CUDA program or kernel faster, on SCALE/AMD GPUs or in general, through a measured loop of one change at a time with correctness checks. Use when the user asks to optimize, speed up or tune CUDA code (kernels, memory transfers, streams, launch overhead), or to apply the fix found by a profiling analysis.
+description: Make a CUDA program or kernel faster, on SCALE/AMD GPUs or in general, through a measured loop of one change at a time with correctness checks. Use when the user asks to optimize, speed up or tune CUDA code (kernels, memory transfers, streams, launch overhead), or to apply the fix a profiling analysis found - e.g. "make this kernel faster", "speed this up", "fix the bottleneck".
 argument-hint: "[file, kernel or goal]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: counters
-description: Collect AMD GPU hardware counters (occupancy, memory traffic, cache hit rates, instruction mix) for chosen kernels with scaleprof. Use only when the user explicitly asks to collect hardware counters (or runs /scaleprof:counters); never on your own initiative - suggest it instead.
+description: Collect AMD GPU hardware counters (occupancy, memory traffic, cache hit rates, instruction mix) for chosen kernels with scaleprof. Use only when the user explicitly asks for hardware counters or the measurements they give - e.g. "collect counters for this kernel", "what's the L2 hit rate", "measure achieved occupancy", "how much memory traffic does it do" - or runs /scaleprof:counters; never on your own initiative - suggest it instead.
 argument-hint: "<kernel-regex> <program> [args...]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: configure
-description: Set up SCALE's clangd language server for a CUDA project - write the project's .clangd for the right SCALE install and GPU target, and check that it parses. Use when the user wants code navigation, hover or diagnostics for CUDA (.cu/.cuh) files with SCALE, when LSP diagnostics on .cu files are missing or full of header errors, or when no .clangd exists yet in a CUDA project being worked on with SCALE.
+description: Set up SCALE's clangd language server for a CUDA project - write the project's .clangd for the right SCALE install and GPU target, and check that it parses. Use when the user wants code navigation, hover or diagnostics for CUDA (.cu/.cuh) files with SCALE, when LSP diagnostics on .cu files are missing or full of header errors, or when no .clangd exists yet in a CUDA project being worked on with SCALE - e.g. "set up clangd", "go-to-definition doesn't work in .cu files", "enable the language server".
 argument-hint: "[project dir]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: report-bug
-description: Confirm that a problem is caused by SCALE (not the user's code, their setup, or unrelated tools), build a minimal standalone reproducer, and get it reported to Spectral Compute. Use whenever a CUDA program built with SCALE hits a compiler crash or rejection of valid code, a missing CUDA API or library function, wrong results, a GPU crash or hang, or a severe performance gap against NVIDIA CUDA or HIP (a kernel, copy or API call several times slower on the same GPU, or pathologically slow).
+description: Confirm that a problem is caused by SCALE (not the user's code, their setup, or unrelated tools), build a minimal standalone reproducer, and get it reported to Spectral Compute. Use whenever a CUDA program built with SCALE hits a compiler crash or rejection of valid code, a missing CUDA API or library function, wrong results, a GPU crash or hang, or a severe performance gap against NVIDIA CUDA or HIP, or the user asks - e.g. "is this a SCALE bug", "report this to Spectral", "make a reproducer".
 argument-hint: "[symptom]"
 ---
 

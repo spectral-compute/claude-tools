@@ -1,6 +1,6 @@
 ---
 name: report
-description: Save the current scaleprof performance investigation as a markdown report with findings, evidence and the exact commands and queries to re-run it. Use only when the user explicitly asks to save the investigation as a report file (or runs /scaleprof:report); never on your own initiative - suggest it instead.
+description: Save the current scaleprof performance investigation as a markdown report with findings, evidence and the exact commands and queries to re-run it. Use only when the user explicitly asks for a written report - e.g. "write this up", "save a report", "give me a summary file" - or runs /scaleprof:report; never on your own initiative - suggest it instead.
 argument-hint: "[output.md]"
 ---
 

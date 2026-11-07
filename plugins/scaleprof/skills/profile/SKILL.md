@@ -1,6 +1,6 @@
 ---
 name: profile
-description: Record a profile of a CUDA program running on an AMD GPU with SCALE's `scaleprof`, and summarize where the time goes. Use when the user wants to profile, time or find hot spots in a CUDA/SCALE program on an AMD GPU, or asks which kernels, copies or API calls take the time.
+description: Record a profile of a CUDA program running on SCALE on an AMD GPU with `scaleprof`, and summarize where the time goes. Use when the user wants to profile, time or find hot spots in a CUDA/SCALE program on AMD - e.g. "profile my app", "what's slow", "where does the time go", "which kernels take longest", "run it under scaleprof".
 argument-hint: "<program> [args...]"
 ---
 

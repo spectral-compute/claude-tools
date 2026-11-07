@@ -1,6 +1,6 @@
 ---
 name: scale-tuning
-description: SCALE-specific performance and portability knowledge for CUDA code on AMD GPUs - compiler flags (fast-math, strict aliasing), warp size 32 vs 64, warp masks, compute-capability checks, SCALE language extensions, managed memory/XNACK, SCALE error and leak checking. Use when tuning or porting CUDA code built with SCALE, when code behaves or performs differently on AMD than on NVIDIA, or when choosing SCALE build options.
+description: SCALE-specific performance and portability knowledge for CUDA code on AMD GPUs - compiler flags (fast-math, strict aliasing), warp size 32 vs 64, warp masks, compute-capability checks, SCALE language extensions, managed memory/XNACK, SCALE error and leak checking, inspecting generated code. Use when tuning or porting CUDA code built with SCALE, when code behaves or performs differently on AMD than on NVIDIA, or when choosing SCALE build options - e.g. "which flags should I use", "is warp size 64 a problem", "why does __ballot misbehave on AMD".
 argument-hint: "[file or question]"
 ---
 

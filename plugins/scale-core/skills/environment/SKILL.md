@@ -1,6 +1,6 @@
 ---
 name: environment
-description: How to find and use the right SCALE install and run commands with it - SCALE installs and the active scaleenv, kinds of builds and editions, the scaleprof requirement (never the legacy redscale_profiler or SCALE_PROFILE), GPU detection and "device not licensed" errors, shared machines, Nix systems and projects, and running long or environment-dependent commands. Use before building, running or profiling anything with SCALE, and whenever SCALE or GPU setup questions come up.
+description: How to find and use the right SCALE install and run commands with it - installs and the active scaleenv, kinds of builds and editions, SCALE on AMD vs NVIDIA, the scaleprof requirement (never the legacy redscale_profiler or SCALE_PROFILE), GPU checks and "device not licensed" errors, shared machines, Nix, and running long commands. Use before building, running or profiling anything with SCALE, and for setup questions - e.g. "which SCALE am I using", "how do I use scaleenv", "nvcc isn't SCALE's", "no GPU found", "SCALE on NixOS".
 ---
 
 # The SCALE environment

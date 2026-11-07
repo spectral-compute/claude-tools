@@ -1,6 +1,6 @@
 {
   "name": "scale-lsp",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "description": "SCALE's clangd language server for CUDA in Claude Code: go-to-definition, references, hover and diagnostics, including inside inline PTX.",
   "author": {
     "name": "Spectral Compute",

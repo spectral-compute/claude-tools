@@ -1,6 +1,6 @@
 ---
 name: cross-compare
-description: Build and run the user's CUDA project with several toolchains - NVIDIA CUDA (nvcc), SCALE on NVIDIA, SCALE on AMD, HIP on AMD - and compare build diagnostics, correctness and performance fairly. Use only when the user explicitly asks to compare their project across toolchains (NVIDIA CUDA, SCALE, HIP) (or runs /scale:cross-compare); never on your own initiative - suggest it instead.
+description: Build and run the user's CUDA project with several toolchains - NVIDIA CUDA (nvcc), SCALE on NVIDIA, SCALE on AMD, HIP on AMD - and compare build diagnostics, correctness and performance fairly. Use only when the user explicitly asks for such a comparison - e.g. "how does SCALE compare to CUDA/HIP", "benchmark it against nvcc", "is SCALE faster than HIP for this" - or runs /scale:cross-compare; never on your own initiative - suggest it instead.
 argument-hint: "[toolchains to compare, e.g. scale-amd hip]"
 ---
 
