@@ -1,12 +1,7 @@
 # SCALE Claude Plugins
 
-Experimental Claude Code plugins for working on CUDA code with [SCALE](https://docs.scale-lang.com): profiling with
-`scaleprof`, porting and optimization help, and drafting SCALE bug reports.
-
-These were written by Claude and haven't been reviewed by a human yet. Expect rough edges and frequent changes; use
-them at your own risk and check what they do. That's also why they live here rather than in
-[spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools). `scale-lsp` is an adapted copy of
-the plugin there.
+Claude Code plugins for SCALE, mainly `scaleprof` profiling. Experimental, written by Claude, not human-reviewed.
+Not part of [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools) for that reason.
 
 | Plugin | Description |
 |---|---|
@@ -26,3 +21,8 @@ Install everything:
 `scale-lsp` needs a `.clangd` file in your project (Claude can write it: `/scale-lsp:configure`); see
 [its README](plugins/scale-lsp/README.md). If claude-tools' `scale-lsp` is enabled as well, Claude is told at session
 start to suggest disabling one of the two copies.
+
+## Development
+
+Run `scripts/check` before pushing: it validates every plugin and checks cross-plugin references, versions and the
+helper scripts. All plugins share one version.
