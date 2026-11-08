@@ -1,5 +1,5 @@
 {
   "name": "scale-lsp",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "SCALE's clangd language server for CUDA in Claude Code: go-to-definition, references, hover and diagnostics, including inside inline PTX."
 }

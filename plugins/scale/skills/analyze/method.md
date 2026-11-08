@@ -16,8 +16,9 @@ the trace into a session once (see the `scale:query` skill).
   can dominate. Either profile a longer run, record only the steady part (`--nvtx-range`, `--from-api`, `--delay`),
   or exclude warm-up explicitly in your numbers.
 - Was anything else using the GPU? Timings and counters include the effects of other processes.
-- Was it a counter run? Timings from runs with `--counters` aren't representative: such traces have rows in the
-  `counters` query, and on GFX11+ their `metadata` shows `power_level` `profile_standard` instead of `auto`.
+- Was it a counter run? Timings from runs with `--counters` or `--sample-counters` aren't representative: their
+  `metadata` shows `power_level` `profile_standard` instead of `auto`, and `--counters` traces have rows in the
+  `counters` query.
 - If the program's source is available, read the parts that launch the hot work. Mapping trace events back to code
   (which buffer a copy moves, why a sync is there, what a kernel computes) is often what turns a measurement into a
   fix. Analysis only reads it; changes belong to `scale:optimize`.
@@ -139,7 +140,7 @@ on some GPUs (`scaleprof counters` lists what's missing).
   "multiprocessor" is the unit a block runs on (summary's device information lists its compute units and SIMDs).
 - Warp-size emulation, managed memory/XNACK and compute-capability code paths all affect kernel speed on AMD: see the
   `scale:scale-tuning` skill.
-- On GFX11+, counter runs fix the clocks, so kernels can take much longer in them than in normal runs.
+- Counter runs (including sampling) fix the clocks, so kernels can take much longer in them than in normal runs.
 
 ## Step 5: Copies
 

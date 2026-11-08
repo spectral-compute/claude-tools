@@ -33,7 +33,7 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 - **Every claim cites a number from this data** and the command or query that produced it. Label hypotheses as
   hypotheses, with what would confirm them.
 - **Don't mix runs**: timings from counter runs, other inputs or other GPUs aren't comparable.
-- **Hardware counters change how the program runs** (counted kernels run alone, clocks may be fixed GPU-wide). Collect
+- **Hardware counters change how the program runs** (counted kernels run alone, clocks are fixed GPU-wide). Collect
   them via the `scale:counters` skill when they're needed and the machine isn't shared; on a shared machine,
   suggest `/scale:counters <kernel-regex> <program>` instead.
 - **Work autonomously.** Claude Code's permission prompts already cover individual commands, so don't add

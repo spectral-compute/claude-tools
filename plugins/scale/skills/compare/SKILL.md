@@ -27,9 +27,9 @@ Before comparing numbers, check and state:
   a regression) is fine when that is the only difference: same program binary rebuilt the same way, same input, same
   GPU. Builds with assertions or debug checks enabled can be much slower than release builds; say which kind each
   run used (`scale_version` in `metadata`).
-- **Same recording options**: neither run used `--counters`/`--sample-counters` (a `--counters` run has rows in
-  `scaleprof-query <trace> counters`; on GFX11+ `metadata` shows `power_level` `profile_standard` instead of `auto`),
-  and both used the same `--nvtx-range`/`--from-api`/`--delay`/`--duration` (not stored in the trace: check the
+- **Same recording options**: neither run used `--counters`/`--sample-counters` (a `--counters` run has rows
+  in `scaleprof-query <trace> counters`; counter runs' `metadata` shows `power_level` `profile_standard` instead of
+  `auto`), and both used the same `--nvtx-range`/`--from-api`/`--delay`/`--duration` (not stored in the trace: check the
   commands that recorded them).
 - **Both runs succeeded**, with no new warnings or `errors` in either.
 

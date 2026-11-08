@@ -26,10 +26,11 @@ command with `source /opt/scale/bin/scaleenv <gfx-arch> && ` (each shell command
 - Counted kernels **run alone** (serialized with all other GPU work) and take tens of µs longer, so timings from a
   counter run are not representative.
 - Counters are **GPU-wide**: work from other processes on the same GPU is counted too.
-- On **GFX11 and later** (RDNA3/RDNA4, e.g. gfx1100, gfx1201), most counters only work at a fixed clock level, so
-  `scaleprof run` fixes the clocks of those GPUs for the whole run (`--dpm-profiling auto`). That slows down **every
+- Whenever counters are read (`--counters` or `--sample-counters`), `scaleprof run` fixes the GPUs' clocks for the
+  whole run (`--dpm-profiling auto`), so counter values are comparable between runs. That can slow down **every
   program on those GPUs**, including other users' jobs. On a shared machine, ask first (see below). Never use
-  `--dpm-profiling always`; `--dpm-profiling never` avoids it, but then most counters read 0 on those GPUs.
+  `--dpm-profiling always`; `--dpm-profiling never` avoids it, but on **GFX11 and later** (RDNA3/RDNA4, e.g. gfx1100,
+  gfx1201) most counters then read 0 (scaleprof warns), and elsewhere values vary with the clocks.
 - A program whose kernels wait for kernels on other streams without events (spin-waiting on flags) can hang when its
   kernels are serialized. If it hangs, stop it and narrow `--kernel-name`.
 
@@ -42,8 +43,8 @@ Check as in `scale:environment` ("Is the machine shared?").
 
 - **The user's own machine**: mention the clock and serialization effects in one line and go ahead; no confirmation
   needed.
-- **Shared or unclear**: ask before collecting, prefer `--dpm-profiling never` on GFX11+ if others' work must not be
-  slowed (most counters then read 0 there), and keep runs short.
+- **Shared or unclear**: ask before collecting, prefer `--dpm-profiling never` if others' work must not be slowed (on
+  GFX11+ most counters then read 0), and keep runs short.
 
 ## Collect
 
@@ -67,8 +68,8 @@ scaleprof summary -I '<regex>' ctr.scaleprof
 
 ## Sampling instead
 
-`--sample-counters basic --sample-interval 200` samples counters every 200 µs without serializing kernels (the clock
-caveat above still applies). Results are counter tracks in the trace only, not in `summary`:
+`--sample-counters basic --sample-interval 200` samples counters every 200 µs without serializing kernels, but the
+clocks are still fixed as above. Results are counter tracks in the trace only, not in `summary`:
 `scaleprof-query <trace> sampled-counters`. Not combinable with `--counters`.
 
 If a counter run was killed or timed out, check
