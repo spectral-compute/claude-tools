@@ -34,8 +34,10 @@ private arrays) and what declaring the block size would allow. It does this for 
 ## Likely bound
 
 With hardware counters (`scale:counters`), each kernel's summary gets a `Likely bound: <class> (...)` line with the
-figures behind it, and the first time a class appears, a `Next step to try:` line from scaleprof. Without counters one line saying no bound counters
-were collected follows the kernel list. The classes:
+figures behind it, and the first time a class appears, a `Next step to try:` line from scaleprof. `summary --brief`
+prints a few lines per kernel instead of every statistic, with the next step on the `Likely bound:` line itself; `--top
+<n>` keeps the `<n>` kernels that took the most time. Without counters one line saying no bound counters were collected
+follows the kernel list. The classes:
 
 - `memory (DRAM bandwidth, ...)`: DRAM traffic over the kernel's time is a large share of the GPU's bandwidth (the
   published peak, or the measured streaming rate when `scaleprof bw` has a usable result, `isa-bw.md`). FETCH_SIZE and

@@ -64,7 +64,7 @@ scaleprof counters                 # the sets and counters this GPU has
 scaleprof counters -d | grep -A3 '<name>'   # one counter's description (the full list is long)
 # `scaleprof counters <arch>` for another GPU
 scaleprof run -o ctr.scaleprof --trace --counters basic --kernel-name '<regex>' --launch-skip 1 --launch-count 5 ./app args...
-scaleprof summary -I '<regex>' ctr.scaleprof
+scaleprof summary --brief -I '<regex>' ctr.scaleprof   # a few lines per kernel; without --brief, every statistic
 ```
 
 - Always narrow with `--kernel-name` and `--launch-count`; `--launch-skip 1` skips the warm-up launch.

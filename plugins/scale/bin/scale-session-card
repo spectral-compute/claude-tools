@@ -18,8 +18,9 @@ The order that matters:
 3. Then knobs (block shape, launch bounds, unroll, flags): one sweep per command, and re-sweep after a restructure.
 4. About to stop, or out of ideas: re-profile, re-rank, and take the biggest untried item from step 2, not another knob.
 - When the project's instructions give a hardware-counter command, run it once the first restructure is in and
-  whenever a change doesn't do what you expected: `scaleprof summary` on that profile prints a `Likely bound:` line
-  per kernel (memory traffic, memory instructions, ALU, shared-memory bank conflicts, occupancy) and a next step.
+  whenever a change doesn't do what you expected: `scaleprof summary --brief` on that profile prints a `Likely bound:`
+  line per kernel (memory traffic, memory instructions, ALU, shared-memory bank conflicts, occupancy) with a next step
+  on the same line. It is short: read it whole rather than through a filter.
   For a kernel that uses shared memory, add `LDSBankConflict` to that command's counters.
 - A wave-uniform value (table entry, coefficient) that the build reports as kept in a vector load costs every lane a
   load and a register: load it before the barrier, or pass data no thread writes during the kernel as a

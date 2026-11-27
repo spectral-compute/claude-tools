@@ -63,7 +63,7 @@ and mnemonic by mnemonic. Without it: `nvcc --cuda-device-only -S`, and diff opc
 | Scratch above zero, zero spills | private arrays in memory | compile-time sizes, or state across lanes |
 
 `scaleprof summary` prints a `Likely bound:` line per kernel when the run had the counters it reads, with a next step
-under it. "memory-instruction-bound" only says the memory pipeline was active; split it with the rows above (DRAM
+(on the same line with `--brief`). "memory-instruction-bound" only says the memory pipeline was active; split it with the rows above (DRAM
 traffic, and `L2CacheHit` in a second run). Treat the class as a pointer to the figures, not a verdict.
 
 ## E. Correctness under reordering

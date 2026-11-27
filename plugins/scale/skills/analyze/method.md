@@ -83,7 +83,7 @@ Check the dependency chain before blaming one call: in the trace, arrows (`flow`
 ## Step 3: Which kernels matter?
 
 ```sh
-scaleprof summary base.scaleprof | head -80
+scaleprof summary --brief --top 10 base.scaleprof   # most time first; without --brief, every statistic per kernel
 scaleprof-query base.scaleprof.json.gz kernels longest-launches
 ```
 

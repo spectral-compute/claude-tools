@@ -89,6 +89,7 @@ in `${CLAUDE_SKILL_DIR}/scaleprof-output.md`.
 
 ```sh
 scaleprof summary base.scaleprof          # kernels: time, launches, occupancy and what limits it
+scaleprof summary --brief --top 10 base.scaleprof   # the same in a few lines per kernel, most time first
 scaleprof summary -a base.scaleprof       # API calls, including time blocked waiting for the GPU
 scaleprof summary -m base.scaleprof       # copies and memsets: sizes, bandwidth, how they were done
 scaleprof summary -M base.scaleprof       # allocations
