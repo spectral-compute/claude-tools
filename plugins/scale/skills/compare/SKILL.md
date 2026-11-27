@@ -51,8 +51,9 @@ compare them; `scaleprof summary` on both profiles also works.
 ## Judge the difference
 
 - **Noise first.** If there are several runs of each side, use them: report the spread, and treat a change smaller
-  than the run-to-run spread as no change. With one run per side, say the result is preliminary and offer to repeat
-  both at least 3 times.
+  than it as no change. When repeating runs, follow the measuring rule in `scale:optimize` (alternate the sides, note
+  what else was on the GPU; a gain must beat twice the spread). With one run per side, say the result is preliminary
+  and offer to repeat both at least 3 times.
 - Look at the metric the user cares about (usually wall time or a region's time from `nvtx`), not just the kernel
   that was changed: a faster kernel can expose a sync or copy that now dominates.
 - Explain changes with their cause where the data shows it (e.g. "slowKernel -65%, and the GPU idle time between

@@ -62,7 +62,7 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
 | 4 | Baseline | One untimed warm-up run, then at least 3 timed runs **without** the profiler (median, min-max), plus one `scaleprof run --trace` (`scale:profile`) for where the time goes | Stable baseline |
 | 5 | Cross-check | `scale:cross-compare` with the toolchains on this machine (NVIDIA CUDA, HIP); skip if none and say so | Like-for-like comparison table |
 | 6 | Diagnose | `scale:analyze` on the baseline trace | Ranked bottlenecks with evidence |
-| 7 | Optimize | Cheap SCALE-specific options first (`scale:scale-tuning`), then the `scale:optimize` loop, one change per iteration | Budget used, two iterations without gain, or a decision only the user can make |
+| 7 | Optimize | Cheap SCALE-specific options first (`scale:scale-tuning`), then the `scale:optimize` loop, one change per iteration | Budget used, `scale:optimize`'s stopping rule met (it defers to the project's own), or a decision only the user can make |
 | 8 | Re-measure | As stage 4, then `scale:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
@@ -80,7 +80,7 @@ tools get fixed or worked around, not reported.
 - Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`) so the
   conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work
   inline and keep the conversation lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and
-  summarize long outputs.
+  summarise long outputs.
 - Never modify tests, benchmarks or reference outputs to make results pass or look better.
 - Keep every change revertible; one change per measurement.
 - Forward every tool warning that affects the results (in the log and the summary).

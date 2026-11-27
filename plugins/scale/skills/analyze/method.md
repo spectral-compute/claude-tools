@@ -46,7 +46,9 @@ instance of each NVTX range (e.g. one iteration) is made of, which is often the 
   code before, after or between GPU phases; scaleprof shows when that happens but not which host code it is. Suggest
   NVTX ranges, or a CPU profiler such as `perf`, for that part.
 - Measure the floor: a program that only calls `cudaFree(0)`, built and run the same way, shows how much of the wall
-  time is runtime start-up and shutdown. Possible gains are bounded by wall time minus that floor.
+  time is runtime start-up and shutdown. Possible gains are bounded by wall time minus that floor. Likewise, kernels
+  shorter than a few tens of µs are mostly launch cost: time an empty kernel launched the same way before attributing
+  time to the kernel body.
 
 ## Step 2: Why is the GPU idle?
 
