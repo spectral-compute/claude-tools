@@ -43,7 +43,7 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 Delegate noisy work to agents where it helps (`scaleprof-analyst` for traces, `scale-repro` for reproducers); if the
 user doesn't want subagents, do it inline and keep the conversation lean.
 
-1. **Check the toolchain**: `scale-locate` (stop now if it fails, as above).
+1. **Check the toolchain**: `scale-locate` (exit 1: stop now, as above; exit 2: run that `scaleprof help run` yourself and decide).
 2. **Clone**: `GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git clone <url> <dir>` (fails instead of waiting at a
    password prompt). Check `.gitmodules` and LFS file sizes before `git submodule update --init --recursive`; skip
    oversized ones. Record the commit hash: results apply to that revision.

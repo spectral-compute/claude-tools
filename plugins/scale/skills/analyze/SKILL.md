@@ -25,7 +25,7 @@ use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no in
 the user (update instructions in `scale:environment`).
 
 Start with `scale-project-notes show` and reuse what still applies; save what you learn (see
-`scale:project-notes`).
+`scale:project-notes`), unless you're about to stop because there's no `scaleprof`.
 
 ## Rules
 

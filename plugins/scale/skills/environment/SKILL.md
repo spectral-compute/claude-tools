@@ -64,10 +64,10 @@ and handle it as below rather than treating it as a broken install.
 - **`SCALE_PROFILE` is dead.** Current SCALE ignores it apart from a warning (``SCALE_PROFILE is not supported; use
   `scaleprof run` ``) and records nothing. Never set it; if a script or the environment sets it, tell the user it does
   nothing now and that `scaleprof run` replaces it.
-- **No install has `scaleprof`: stop all profiling work** and tell the user their SCALE predates it. Ask whether they
-  have another install with it (`scale-locate <dir>` checks one); otherwise point them to the install guide above
-  (package installs upgrade through their package manager; tarball installs are replaced with a newer tarball). Don't
-  run the upgrade yourself.
+- **No install has `scaleprof` (`scale-locate` exit 1; on exit 2 run that `scaleprof help run` yourself and decide):
+  stop all profiling work** and tell the user their SCALE predates it. Ask whether they have another install with it
+  (`scale-locate <dir>` checks one); otherwise point them to the install guide above (package installs upgrade through
+  their package manager; tarball installs are replaced with a newer tarball). Don't run the upgrade yourself.
 
 ## Running commands
 

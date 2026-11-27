@@ -38,7 +38,8 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
 - Profile the program as the user normally builds and runs it. Profiling doesn't edit their source; suggesting
   NVTX ranges around phases of interest is often worthwhile.
 
-Use the project notes (`scale:project-notes`): check them first, save what you learn.
+Use the project notes (`scale:project-notes`): check them first, save what you learn. Not needed when you're about to
+stop because there's no `scaleprof`.
 
 ## Requirement: a SCALE with scaleprof
 

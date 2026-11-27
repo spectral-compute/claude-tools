@@ -10,6 +10,7 @@ import csv
 import glob
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -52,7 +53,9 @@ def query(trace, sql):
     except FileNotFoundError:
         sys.exit(f"scaleprof-compare: {tp} not found (set TRACE_PROCESSOR, or run /scale:setup)")
     if result.returncode != 0:
-        sys.exit(f"scaleprof-compare: query on {trace} failed:\n{result.stderr.strip()}")
+        old = re.search(r"unrecogni[sz]ed|unknown (option|argument|flag)|invalid option", result.stderr, re.I)
+        hint = "\nthis trace_processor may be too old; it needs a newer one (/scale:setup)" if old else ""
+        sys.exit(f"scaleprof-compare: query on {trace} failed:\n{result.stderr.strip()}{hint}")
     return list(csv.DictReader(io.StringIO(result.stdout)))
 
 

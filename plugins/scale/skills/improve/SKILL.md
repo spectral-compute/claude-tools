@@ -66,7 +66,8 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
 | 8 | Re-measure | As stage 4, then `scale:compare` against the baseline; if budget remains, back to 6 (the bottleneck may have moved) | |
 | 9 | Report | Summary below; write it to `scale-improve.md` too | |
 
-**Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof`, stop the whole skill immediately and follow
+**Stage 1 blocker:** if `scale-locate` finds no SCALE with `scaleprof` (exit 1; on exit 2 run that `scaleprof help run`
+yourself and decide), stop the whole skill immediately and follow
 `scale:environment` ("scaleprof, never the legacy profiler"). Never fall back to the legacy `redscale_profiler`
 or `SCALE_PROFILE`, even if present.
 

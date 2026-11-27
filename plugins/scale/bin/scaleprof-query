@@ -17,6 +17,8 @@ fi
 target=$1
 shift
 rows=${SCALEPROF_QUERY_MAX_ROWS:-40}
+errors=$(mktemp)
+trap 'rm -f "$errors"' EXIT
 if [ -z "$tp" ]; then
     echo "scaleprof-query: trace_processor not found (set TRACE_PROCESSOR, or run /scale:setup)" >&2
     exit 127
@@ -43,8 +45,18 @@ for section; do
     fi
     echo "## $section"
     if [ -f "$target" ]; then
-        printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" "$target"
+        remote=""
     else
-        printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" --remote "$target"
+        remote="--remote"
+    fi
+    rc=0
+    # shellcheck disable=SC2086
+    printf '%s\n' "$sql" | "$tp" query --quiet --max-rows "$rows" $remote "$target" 2>"$errors" || rc=$?
+    cat "$errors" >&2
+    if [ "$rc" -ne 0 ]; then
+        if grep -qiE 'unrecogni[sz]ed|unknown (option|argument|flag)|invalid option' "$errors"; then
+            echo "scaleprof-query: this trace_processor may be too old; it needs a newer one (/scale:setup)" >&2
+        fi
+        exit $rc
     fi
 done

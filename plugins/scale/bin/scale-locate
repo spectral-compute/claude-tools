@@ -1,7 +1,7 @@
 #!/bin/sh
 # Report the active scaleenv (if any), find SCALE installs and the scaleprof each provides. Exits 0 and prints the
-# usable scaleprof paths, or exits 1 when none has scaleprof. The legacy redscale_profiler is reported only so it can
-# be ignored: never use it.
+# usable scaleprof paths, 1 when none has scaleprof, or 2 when none is usable but one couldn't be checked (timeout or
+# error). The legacy redscale_profiler is reported only so it can be ignored: never use it.
 #   scale-locate [<SCALE install dir or scaleprof binary>...]
 
 # The SCALE install that provides a file: the nearest ancestor directory with bin/scaleenv.
@@ -94,17 +94,28 @@ prefixes=$(
 )
 
 usable=""
+unchecked=""
 echo "SCALE installs found:"
 [ -n "$prefixes" ] || echo "  (none)"
 for d in $prefixes; do
     p="$d/bin/scaleprof"
-    if [ -x "$p" ] && env -u LD_LIBRARY_PATH timeout 20 "$p" help run 2>/dev/null | grep -q -- '--trace'; then
-        state="scaleprof: yes"
-        usable="$usable $p"
-    elif [ -x "$p" ]; then
-        state="scaleprof: present but too old (no --trace)"
-    else
+    if [ ! -x "$p" ]; then
         state="scaleprof: no"
+    else
+        help=$(env -u LD_LIBRARY_PATH timeout 60 "$p" help run 2>&1)
+        rc=$?
+        if printf '%s\n' "$help" | grep -q -- '--trace'; then
+            state="scaleprof: yes"
+            usable="$usable $p"
+        elif [ "$rc" -eq 124 ]; then
+            state="scaleprof: present, but 'help run' timed out after 60 s, so it wasn't checked"
+            unchecked="$unchecked $p"
+        elif [ "$rc" -ne 0 ]; then
+            state="scaleprof: present, but 'help run' failed (exit $rc: $(printf '%s\n' "$help" | head -1)), so it wasn't checked"
+            unchecked="$unchecked $p"
+        else
+            state="scaleprof: present but too old (no --trace)"
+        fi
     fi
     [ -f "$d/bin/scaleenv" ] || state="$state; no scaleenv here"
     [ "$d" = "$active" ] && state="$state; active scaleenv"
@@ -115,6 +126,25 @@ done
 ed=$(edition)
 echo "Edition: $ed"
 
+licence_reminder() {
+    if is_spectral_environment; then
+        reminder="does not apply (Spectral Compute environment)"
+    elif [ "${ed%% *}" = licensed ]; then
+        reminder="does not apply (licensed edition)"
+    elif is_development "$1"; then
+        reminder="does not apply (development or nightly build)"
+    else
+        reminder="applies (free or unknown edition, release build)"
+    fi
+    echo "Free-licence reminder: $reminder"
+}
+
+if [ -z "$usable" ] && [ -n "$unchecked" ]; then
+    echo "Couldn't check whether these have a working scaleprof:$unchecked"
+    echo "Run '<scaleprof> help run' yourself before concluding there is none."
+    licence_reminder "${active:-$(dirname "$(dirname "$(echo "$unchecked" | awk '{print $1}')")")}"
+    exit 2
+fi
 if [ -z "$usable" ]; then
     echo "No SCALE install with scaleprof found. Profiling needs a SCALE version that includes scaleprof."
     exit 1
@@ -122,17 +152,7 @@ fi
 echo "Usable scaleprof:"
 for p in $usable; do echo "  $p"; done
 
-chosen=${active:-$(dirname "$(dirname "$(echo "$usable" | awk '{print $1}')")")}
-if is_spectral_environment; then
-    reminder="does not apply (Spectral Compute environment)"
-elif [ "${ed%% *}" = licensed ]; then
-    reminder="does not apply (licensed edition)"
-elif is_development "$chosen"; then
-    reminder="does not apply (development or nightly build)"
-else
-    reminder="applies (free or unknown edition, release build)"
-fi
-echo "Free-licence reminder: $reminder"
+licence_reminder "${active:-$(dirname "$(dirname "$(echo "$usable" | awk '{print $1}')")")}"
 if [ -n "$active" ] && [ ! -x "$active/bin/scaleprof" ]; then
     echo "Note: the active scaleenv's install has no scaleprof; programs built in it can't be profiled with another"
     echo "install's scaleprof. Rebuild with an install that has it."
