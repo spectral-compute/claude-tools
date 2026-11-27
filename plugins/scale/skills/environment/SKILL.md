@@ -59,8 +59,10 @@ and handle it as below rather than treating it as a broken install.
 
 - Profile only with a `scaleprof` that `scale-locate` lists as usable, from the program's install. If that install
   lacks it but another has it, rebuild the program with that install in a separate build directory and say so.
-- **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE`
-  environment variable**, even if they're installed next to `scaleprof`. Ignore them and don't offer them.
+- **Never use `redscale_profiler`** (the legacy profiler of older SCALE versions) **or the `SCALE_PROFILE` environment
+  variable**, even if they're installed next to `scaleprof` or the user asks for them. Ignore them and don't offer
+  them, not even as something the user could run themselves. Answer as in the last bullet below: profiling needs a
+  SCALE with `scaleprof`.
 - **`SCALE_PROFILE` is dead.** Current SCALE ignores it apart from a warning (``SCALE_PROFILE is not supported; use
   `scaleprof run` ``) and records nothing. Never set it; if a script or the environment sets it, tell the user it does
   nothing now and that `scaleprof run` replaces it.

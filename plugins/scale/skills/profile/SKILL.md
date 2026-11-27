@@ -43,9 +43,13 @@ stop because there's no `scaleprof`.
 
 ## Requirement: a SCALE with scaleprof
 
-Follow `scale:environment` ("Which SCALE", "scaleprof, never the legacy profiler", "Running commands"): pick the
-install with `scale-locate`, never use `redscale_profiler` or `SCALE_PROFILE`, and stop if no install has `scaleprof`.
-`scaleprof help <command>` lists every option; check it rather than guessing.
+Profiling needs a SCALE that includes `scaleprof`. Never use the legacy `redscale_profiler` or `SCALE_PROFILE` (it
+does nothing in current SCALE), even if the user asks or they're all that's installed: say that profiling needs a
+newer SCALE (install guide: https://docs.scale-lang.com), ask whether another install has `scaleprof`, and stop. Don't
+offer the legacy tools as an alternative, and don't load other skills for that answer.
+
+Otherwise follow `scale:environment` ("Which SCALE", "Running commands"): pick the install with `scale-locate` and use
+the same one to build and run. `scaleprof help <command>` lists every option; check it rather than guessing.
 
 ## Record
 
