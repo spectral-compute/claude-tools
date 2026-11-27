@@ -106,10 +106,11 @@ Start with what doesn't need counters (from `summary -I '<kernel>'` or `longest-
 - **Local memory per thread > 0** means register spills or stack arrays in slow memory.
 
 If the launch configuration already explains the time (e.g. a grid far too small for the GPU), say so and skip
-counters. If counters aren't allowed or can't be collected (e.g. a shared machine), skip them: classify from the
-launch configuration and timings, and label the result unconfirmed. Otherwise collect counters for that kernel by
-loading the `scale:counters` skill if the machine isn't shared (on a shared one, suggest it instead). Never
-take timings from counter runs. Then:
+counters. Likewise skip them if nobody asked for them or they can't be collected (list them in the final summary):
+classify from the launch configuration and timings, and label the result unconfirmed. If the user or the project's
+instructions ask for counters, collect them for that kernel with `scaleprof run -o ctr.scaleprof --trace --counters basic
+--kernel-name '<regex>' --launch-skip 1 --launch-count 5 <program>` (options and cautions, including shared machines:
+the `scale:counters` skill). Never take timings from counter runs. Then:
 
 1. **Memory traffic.** Achieved bandwidth = (`FETCH_SIZE` + `WRITE_SIZE`) / kernel time, using the duration of the
    *same counted launches* (`summary -I` in the counter profile, or `longest-launches` on its trace). Compare with the

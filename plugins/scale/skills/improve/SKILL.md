@@ -23,7 +23,8 @@ Starting it authorises:
 - source edits on a dedicated `scale-improve` git branch, or, if the project isn't a git repo, in a copy next to it
   (`<project>-scale-improve/`); build directories and logs inside the project;
 - downloading Perfetto's `trace_processor` into `~/.local` if it's missing;
-- hardware counters only if the machine isn't shared (check below), and never `--dpm-profiling always`.
+- nothing that changes GPU state: hardware counters fix the GPU's clocks for everyone using it, so they run only if
+  the user or the project's instructions ask for them (`scale:counters`), and never with `--dpm-profiling always`.
 
 It never authorises: `sudo` or system-wide installs; changing, committing to or pushing the user's own branches;
 deleting the user's files; uploading anything or submitting bug reports; numerical changes beyond the project's own
@@ -46,8 +47,10 @@ running log for every stage; the `scale:optimize` loop's table goes there too) a
   the project's own tolerance or 1e-5 relative for floats) or, without an NVIDIA GPU, with the first SCALE build's
   output before any change.
 - **What may change**: kernels and host code in the project; not public APIs, tests, benchmarks or inputs.
-- **Time budget**: what the user said, otherwise stop after ~10 optimization iterations or two without gain.
-- **Shared machine?** Check as in `scale:environment` ("Is the machine shared?"); if it is, no counters.
+- **Time budget**: what the user or the project's instructions say, otherwise stop after ~10 optimisation iterations
+  or when `scale:optimize`'s stopping rule says so.
+- **Shared machine?** Check as in `scale:environment` ("Is the machine shared?"); it decides how counters are taken
+  if they were asked for (`scale:counters`), and how much to trust timings.
 
 ## Stages
 

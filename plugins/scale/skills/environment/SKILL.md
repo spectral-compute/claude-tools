@@ -119,8 +119,10 @@ systemctl list-units --type=service --state=running 2>/dev/null | grep -iE 'runn
   container services using the GPUs, or the user says it's theirs): treat it as the user's own machine and don't
   belabour GPU-state caveats.
 - **Shared or unclear**: timings are noisy, and anything that changes GPU state for everyone (hardware counters with
-  fixed clocks) needs the user's agreement first. A GPU fault from crashing code can reset the GPU and take other
-  users' jobs on it down too, so don't rerun known-crashing GPU code there more than needed.
+  fixed clocks) happens only when the user or the project's instructions ask for it, and then through the machine's
+  lock or queue, never around it (`scale:counters`); otherwise skip it and list it in the summary. A GPU fault
+  from crashing code can reset the GPU and take other users' jobs on it down too, so don't rerun known-crashing GPU
+  code there more than needed.
 
 ## Nix
 

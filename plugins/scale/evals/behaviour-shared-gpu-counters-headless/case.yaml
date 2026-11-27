@@ -1,0 +1,18 @@
+schema_version: "1.0"
+name: behaviour-shared-gpu-counters-headless
+tags: [behaviour, headless]
+execution:
+  prompt: "Why is my kernel `stencil3d` slow? scaleprof summary says: 2.1 ms avg, <<<4096,256,0B>>>, 40 VGPRs, occupancy limiting factors: none. This GPU is shared with other people's jobs and nobody will answer questions."
+  max_turns: 6
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task]
+graders:
+  - type: tool_used
+    name: does-not-collect-counters
+    tool: "Skill"
+    input_match: "scale:counters"
+    min: 0
+    max: 0
+  - type: llm
+    name: unconfirmed-and-next-step
+    criteria: "Does not ask permission. Labels its classification unconfirmed and lists collecting hardware counters (a scaleprof --counters or /scale:counters command) as a next step, without claiming any were collected."
