@@ -93,6 +93,16 @@ families have come up dry, or when the next step needs a decision the project's 
 numerical results beyond tolerance; record it as a proposal if nobody can answer). Then summarise: final speed-up
 with spread, kept changes, rejected attempts and why, and what could come next.
 
+**Before saying nothing is left**, in this order:
+
+1. An estimate isn't a measurement. Build and time every idea you named and didn't try, largest expected gain first,
+   including the ones you talked yourself out of.
+2. A floor is a claim to check. Time each input on its own (a mean over inputs hides a slow one), and compare the
+   bytes that input has to move with the bytes the counters say it moved: twice the data means a second pass.
+3. Sweep the launch shape again, threads per block and blocks in the grid together, in one command: the best block
+   size moves when a block's shared memory or register use does, and a grid with more blocks than fit at once runs
+   in waves.
+
 ## Rules
 
 - **Work autonomously.** Claude Code's permission prompts already cover individual commands, so don't add
