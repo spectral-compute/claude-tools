@@ -34,25 +34,64 @@ private arrays) and what declaring the block size would allow. It does this for 
 ## Likely bound
 
 With hardware counters (`scale:counters`), each kernel's summary gets a `Likely bound: <class> (...)` line with the
-figures behind it, and the first time a class appears, a `Next step to try:` line from scaleprof. `summary --brief`
-prints a few lines per kernel instead of every statistic, with the next step on the `Likely bound:` line itself; `--top
-<n>` keeps the `<n>` kernels that took the most time. Without counters one line saying no bound counters were collected
-follows the kernel list. The classes:
+figures behind it, and a line under it with the DRAM rate. Collect `FETCH_SIZE`, `WRITE_SIZE`, `MemUnitBusy`,
+`VALUBusy`, `MeanOccupancyPerCU` and `LDSBankConflict`; `L2CacheHit` and `LDSBankConflict` show when read. Kernels
+without them get no line; if none in the profile has them, one `Likely bound: unknown` line follows the kernel list.
+The classes, tried in this order, all on the counted launches' totals:
 
-- `memory (DRAM bandwidth, ...)`: DRAM traffic over the kernel's time is a large share of the GPU's bandwidth (the
-  published peak, or the measured streaming rate when `scaleprof bw` has a usable result, `isa-bw.md`). FETCH_SIZE and
-  WRITE_SIZE are DRAM-side: cache hits don't count.
-- `compute or issue (...)`: the vector ALU is busy.
-- `memory-instruction-bound (...)`: the memory pipeline is busy while the ALU is not. It includes stalls, so it doesn't
-  say the bandwidth or the access pattern is the problem: read `L2CacheHit` and DRAM traffic to split it
+- `too short to classify (...)`: the mean launch is under 10 us, which the counters can't measure well.
+- `memory (DRAM bandwidth, ...)`: FETCH_SIZE + WRITE_SIZE over the kernel's time is at least 60% of the measured
+  streaming rate (`scaleprof bw`, `isa-bw.md`), or 50% of the published peak when there is no usable measurement
+  (published for HBM on gfx90a and gfx94x only; elsewhere the line shows the achieved rate and "peak unknown").
+  FETCH_SIZE and WRITE_SIZE are DRAM-side: cache hits don't count. With only one of them read, the line says "at
+  least" and names the one not read, and the classes below are tried as usual.
+- `vector ALU and memory pipeline both busy`: VALUBusy at least 50% and MemUnitBusy at least 40%. The counters don't
+  say which one limits.
+- `compute or issue (...)`: VALUBusy at least 50%, with MemUnitBusy under 40% or not read.
+- `memory-instruction-bound (...)`: MemUnitBusy at least 40% with VALUBusy under 50%. It includes stalls, so it
+  doesn't say the bandwidth or the access pattern is the problem: read `L2CacheHit` and DRAM traffic to split it
   (`scale:analyze`, `method.md`, memory traffic).
-- `latency or synchronisation`: none of the above; counters can't see barriers.
-- `unclassified (not read: ...)`: the counters it needs weren't all collected; the line names the missing ones.
-- `too short to classify (...)`: the launches were too short for the counters to mean much.
+- `latency or synchronisation`: none of the above, with every counter that could have ruled a class in read; counters
+  can't see barriers.
+- `unclassified (not read: ...)`: a counter the classes needed wasn't read; the line names it, or says "peak DRAM
+  bandwidth unknown" when there is nothing to compare the traffic to.
 
-Low occupancy and LDS bank conflicts are added as extra notes. When occupancy is limited by shared memory, or bank
-conflicts are high, the `Next step to try:` line is about those first: they are measured, the class's general advice is
-not. The class is a pointer to the figures, not a verdict, and counters that include other work on the GPU are flagged.
+Low occupancy (theoretical at most 25% of the maximum waves, or achieved under half of theoretical) and high LDS bank
+conflicts (at least 25%) are added to whichever class applies. If `SQ_WAVES` shows other work on the GPU, the line says
+so. The class is a heuristic and a pointer to the figures, not a verdict.
 
-On GFX9, `VFetchInsts` and `VWriteInsts` leave out FLAT instructions, which is what global loads and stores are, so they
-read about 0 for most kernels: use `FlatVMemInsts` (`memory` set, `scale:counters`).
+The DRAM rate is against the measured streaming rate if there is a usable measurement, else the published peak. When
+some of a kernel's launches weren't counted (`--launch-skip`, `--launch-count`), the rate is a counted launch's bytes
+over the mean time of the uncounted ones and the second line says "without counters"; otherwise it's over the counted
+launches' time, "with counters", which serialising makes slower. "DRAM floor" is the time one launch's bytes would need
+at the reference rate, to compare with the kernel's time without counters; it can't be reached, and is shown from 5% of
+the reference.
+
+Every kernel with a class that has advice gets a `Next step to try:` line, one hedged suggestion for the class (cut
+bytes moved, cut instructions, cut memory operations and instructions together, cut loads, or look at barriers and
+occupancy). A suggestion is printed in full the first time a summary gives it; a later kernel with the same one gets
+`the same as for <kernel>` (`the same as above` for another shape of the same kernel). Three measured causes get their
+own suggestion, first, and replace the general latency one: occupancy limited by shared memory, occupancy limited by
+the block size, and high LDS bank conflicts. There is none for unclassified, too short or unknown results, nor for
+occupancy limited by registers, which the kernel's own section covers. The two occupancy suggestions need no counters:
+a profile without them gets `Likely bound: not measured (no bound counters), occupancy-limited (...)` and the
+suggestion.
+
+`scaleprof run` without counters ends with these suggestions for the kernels that took a tenth of the GPU time or more
+(`Next step to try for <kernel>:`), then a line saying the bound wasn't measured and how to measure it. With
+`--kernel-name`, it says when the kernels left out include one with a fifth of the GPU time or more.
+
+`summary --brief` cuts each kernel to its name and template arguments and up to four lines: share of kernel time,
+launches, mean time, block size and theoretical occupancy with its limit; registers and memory; the counters, with
+byte counters also per launch; and `Likely bound:` with `Next step to try:` on the same line, so a filter that keeps
+one keeps the other. When a kernel's launches differ in block size, shared memory per block or occupancy, the counters
+and the bound come per shape, each under a `Shape <<<grid, block, bytes>>>:` line (`N grids` when the grid differs)
+with its launches, mean time and occupancy: the three shapes with the most time, then how many more there are.
+`--top <n>` keeps the `<n>` kernels of each device that took the most time. `scaleprof run`'s table of top kernels
+labels kernels the same way.
+
+The thresholds come from gfx90a. On any other architecture the first kernel's block says so, once per summary, and
+older profiles (without the memory bus width) show "peak unknown".
+
+On GFX9, `VFetchInsts` and `VWriteInsts` leave out FLAT instructions, which is what global and scratch loads and
+stores are, so they read about 0 for most kernels: use `FlatVMemInsts` (`memory` set, `scale:counters`).
