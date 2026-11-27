@@ -105,6 +105,8 @@ Start with what doesn't need counters (from `summary -I '<kernel>'` or `longest-
   size" while using a tiny part of the GPU. "Maximum resident threads" shows how much of the whole device the launch
   can use. Low occupancy only hurts a kernel that is latency-bound (below), so don't call it the
   cause by itself. "Limit from VGPR usage" shows how many more registers the kernel could use before VGPRs limit it.
+  When VGPRs alone limit it, scaleprof's summary says how far under the allocation to get for the next step (and
+  what padding it leaves out): `scale:profile`, `scaleprof-output.md`.
 - **Local memory per thread > 0** means register spills or stack arrays in slow memory.
 
 If the launch configuration already explains the time (e.g. a grid far too small for the GPU), say so and skip
@@ -121,8 +123,14 @@ the `scale:counters` skill). Never take timings from counter runs. Then:
    bandwidth and say that you did.
    - Above ~60-70% of peak: **memory-bound**. Speedups come from moving fewer bytes: coalesced accesses, reuse through
      shared memory or cache, smaller data types, fusing kernels that re-read the same data.
-   - High `MemUnitBusy` with low achieved bandwidth: the memory pipeline is busy but not moving much data, typically
-     from uncoalesced or scattered accesses, or poor cache hit rates (`L2CacheHit` from the `memory` set).
+   - High `MemUnitBusy` with low achieved bandwidth: the memory pipeline is busy but not moving much data. Read
+     `L2CacheHit` (`memory` set) to tell two causes apart:
+     - low hit rate: uncoalesced or scattered accesses, or poor reuse in cache; fix the access pattern or layout.
+     - high hit rate with moderate DRAM traffic: **memory-instruction-bound**. The accesses are fine, but the kernel
+       issues too many vector loads for data already on chip (each thread reloading what neighbours or earlier
+       iterations loaded). Count loads per thread against what the algorithm needs (instruction counts, or the ISA),
+       then share the data through registers or shared memory, or hoist it out of loops. Coalescing, block shape and
+       occupancy changes won't fix it.
 2. **Compute.** Instruction counts (`VALUInsts`, `SALUInsts`, per thread as labelled) and, where the GPU has them,
    busy percentages (`VALUBusy`, `SALUBusy`, `ValuPipeIssueUtil` in the `compute` set). High VALU utilization:
    **compute-bound**. Reduce instructions (algebra, faster math flags if acceptable, less redundant work, fewer

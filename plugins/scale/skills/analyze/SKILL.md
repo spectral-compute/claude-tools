@@ -15,10 +15,14 @@ with `scaleprof-query <trace> <section>...` (on PATH with this plugin; no argume
 SQL, the trace layout and `trace_processor` usage are in the `scale:query` skill. If there's only a profile, make
 a trace: `scaleprof trace -o base.scaleprof.json.gz base.scaleprof`.
 
+Where `scaleprof help query` works it answers the common questions from the profile alone (`scale:query`). What `run`'s
+heading, `Likely bound:` and the register figures mean: `${CLAUDE_SKILL_DIR}/../profile/scaleprof-output.md`; `scaleprof isa`:
+`isa-bw.md` there.
+
 For a big trace or an investigation spanning several runs, consider delegating the query work to the
 `scaleprof-analyst` agent so the raw query output stays out of the conversation. If the user doesn't want subagents
 (or they aren't available), do the same work inline and keep the conversation lean: aggregate in SQL instead of
-dumping rows, read only the tail of logs, and summarize long outputs.
+dumping rows, read only the tail of logs, and summarise long outputs.
 
 **Needs a SCALE with `scaleprof`**: check with `scale-locate` (rules in `scale:environment`). Never
 use the legacy `redscale_profiler` or `SCALE_PROFILE`, even if present; if no install has `scaleprof`, stop and tell
@@ -53,7 +57,8 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
 - `cudaLaunchKernel` normally takes a few µs. When the GPU falls behind, launches wait for queue space and take as
   long as the work ahead of them: long launches usually mean a busy GPU, not slow launches.
 - Calls in the `sync` category blocked waiting for the GPU (`cudaStreamSynchronize`, `cudaMemcpy`, ...); their time
-  is GPU work they waited for, not host overhead. A `cudaMemcpyAsync` from pageable memory blocks too.
+  is GPU work they waited for, not host overhead. `run`'s idle line counts a call as waiting only when it
+  blocked, so one `cudaMemcpy` can be a wait and the next not. A `cudaMemcpyAsync` from pageable memory blocks too.
 - The program's first API call includes initialization, and the first launch of each kernel is often much slower.
   Exclude both from steady-state numbers.
 - Concurrent streams compete for the GPU, so a kernel can be slower in the program than alone.

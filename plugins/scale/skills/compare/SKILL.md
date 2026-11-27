@@ -37,6 +37,16 @@ If any differ, say so first; the comparison may still be useful, but not as a me
 
 ## Compare
 
+With newer scaleprof (where `scaleprof help diff` works), start with the profiles themselves:
+
+```sh
+scaleprof diff before.scaleprof after.scaleprof
+```
+
+It prints a total row, then each kernel's launches, total and mean GPU time (ns), change and ratio, arch VGPRs, local
+memory and occupancy on both sides, most changed first. Kernels are matched by name. For copies, idle time and the
+host side, use the traces:
+
 ```sh
 scaleprof trace -o before.scaleprof.json.gz before.scaleprof   # only for profiles recorded without --trace
 scaleprof trace -o after.scaleprof.json.gz after.scaleprof

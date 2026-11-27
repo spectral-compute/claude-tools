@@ -8,7 +8,7 @@ argument-hint: "<program> [args...]"
 
 **SCALE** (by Spectral Compute, https://docs.scale-lang.com) is a CUDA-compatible toolkit: its `nvcc` compiles
 unmodified CUDA programs for AMD GPUs, and its runtime implements the CUDA APIs on them. **`scaleprof`** is SCALE's
-profiler: it records API calls, kernels, copies, synchronization, NVTX ranges, allocations and optionally hardware
+profiler: it records API calls, kernels, copies, synchronisation, NVTX ranges, allocations and optionally hardware
 counters of programs running on SCALE on AMD GPUs, prints summaries, and writes Chrome JSON traces for
 [Perfetto](https://ui.perfetto.dev). It only profiles SCALE on AMD: on NVIDIA GPUs, SCALE-built programs use NVIDIA's
 own runtime, so use Nsight there (see `scale:environment`, "SCALE on AMD vs SCALE on NVIDIA").
@@ -59,7 +59,9 @@ scaleprof run -o base.scaleprof --trace ./app args...
 
 - Writes the profile to exactly the `-o` path and, with `--trace`, the trace to `<that path>.json.gz` (here
   `base.scaleprof.json.gz`), prints both paths, then the kernels that took the most GPU time. Child processes that
-  use SCALE are recorded too. `-o out/` writes `out/scale_profile.scaleprof`.
+  use SCALE are recorded too. `-o out/` writes `out/scale_profile.scaleprof`. The directory must already exist: `run`
+  fails with "cannot write to ..." otherwise, so `mkdir -p` it first.
+- Rebuild before profiling; a profile of a stale binary describes the old code.
 - Put `--` before the program if its arguments could look like scaleprof options.
 - Each shell command starts with a fresh environment: source `scaleenv` in the same command as `scaleprof`. Run long
   programs in the background with output to a log, and bound them with `timeout <seconds>` so a hang can't block the
@@ -80,6 +82,9 @@ Record only part of a long program:
 
 Work enqueued while recording is off is left out, so percentages are of the recorded time only.
 
+The heading and the `GPU idle` line `run` prints (busy %, real API time versus time waiting on the GPU) are explained
+in `${CLAUDE_SKILL_DIR}/scaleprof-output.md`.
+
 ## Summarize
 
 ```sh
@@ -95,6 +100,20 @@ Without `-I`, `summary` prints a block for every kernel: for programs with many 
 list `run` printed (or `scaleprof-query <trace> kernels`) and then `summary -I '<kernel>'` for the ones that matter;
 `-l` (every launch) only together with `-I`. `-I`/`-E` take regular expressions matched against demangled names (quote
 them; `--mangled` shows mangled names). Summaries are per process and long: narrow with `-I` or pipe through `head`.
+`--raw` prints plain nanoseconds and bytes for scripts. Fields compared with a device limit are followed by their
+percentage of that limit.
+
+`scaleprof query` has a shorter per-kernel view, one line per kernel with time,
+share, launch sizes, registers, shared and local memory, occupancy and its limiter:
+
+```sh
+scaleprof query -q 'SELECT * FROM scale_kernel_brief' base.scaleprof
+```
+
+`summary`'s kernel blocks also give the register split, the register cap and (with counters) a `Likely bound:` line;
+`${CLAUDE_SKILL_DIR}/scaleprof-output.md` explains each, read it before you quote them. Other tables and SQL on
+profiles: `scale:query`. `scaleprof diff before.scaleprof after.scaleprof` compares two profiles kernel by kernel
+(`scale:compare`).
 
 Report the top items with their share of GPU time, then, unless the user only wanted the numbers, continue with
 the `scale:analyze` skill to find out *why*; to compare against another run, `scale:compare`. A trace can be
@@ -102,6 +121,12 @@ made later from a profile: `scaleprof trace -o base.scaleprof.json.gz base.scale
 
 Profiling costs a few µs per API call and launch. To know how much it changes a given program, time it with and
 without `scaleprof run` (same warm-up and number of runs) and report the difference.
+
+## The code and the GPU's measured speed
+
+`scaleprof isa <program|lib|object>` shows the registers, instruction mix and (with `-d`) listing of each kernel's
+GPU code, statically, without a profile or GPU work; `scaleprof bw` measures the card's streaming rate for the
+`Likely bound:` line. Both are in `${CLAUDE_SKILL_DIR}/isa-bw.md`; read it before using either.
 
 ## Edge cases
 

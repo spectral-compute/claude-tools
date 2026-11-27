@@ -14,6 +14,40 @@ Interpreting the numbers is the `scale:analyze` skill's job; this one is about g
 `trace_processor`, the engine behind the Perfetto UI. Use it instead of reading trace JSON directly: traces get big,
 and SQL gives exact aggregates.
 
+## Profiles: `scaleprof query`
+
+Where `scaleprof help query` works, use it first: it takes profiles directly (no `trace` step), ships its own trace
+processor, and includes tables for the common questions:
+
+```sh
+scaleprof query -q 'SELECT * FROM scale_kernel_brief' base.scaleprof     # one line per kernel
+scaleprof query -q 'SELECT * FROM scale_gpu_utilisation' base.scaleprof  # GPU busy and idle, and why
+scaleprof diff before.scaleprof after.scaleprof                          # per kernel, before and after
+```
+
+| Table | Rows |
+|---|---|
+| `scale_kernel_brief` | one per kernel: rounded time, launch sizes, `arch_vgprs`, `agpr_range`, `vgprs_allocated`, memory, occupancy and limiter |
+| `scale_kernel_summary`, `scale_kernel` | per kernel, and per launch, in nanoseconds and full names |
+| `scale_kernel_counter` | one per launch and counter (`--counters` runs) |
+| `scale_api_call`, `scale_memop`, `scale_work`, `scale_nvtx`, `scale_dependency` | calls, copies and fills, both, NVTX ranges, arrows |
+| `scale_gpu_idle`, `scale_gpu_utilisation` | idle gaps: host late to call (`late_enqueue`), inside the call (`in_api_call`), or work already queued |
+
+- `SELECT * FROM <table> LIMIT 0` shows a table's columns; `share/scaleprof/sql/*.sql` in the SCALE install documents
+  each one.
+- `arch_vgprs` is what the code uses; `vgprs_allocated` is the padded allocation occupancy is worked out from.
+- `agpr_range` is `vgprs_allocated - arch_vgprs` (also in `scale_kernel_summary`). It includes allocation padding,
+  so kernels with no AGPRs can show a small non-zero value: an upper bound on
+  the AGPRs. `-fcuda-remarks` has the exact figures. `occupancy_limited_by` reads like `VGPRs (256 arch + up to 96
+  AGPR/padding = 352)` when VGPRs limit and the allocation exceeds arch.
+- `scale_gpu_utilisation` is where `scaleprof run`'s "busy %" comes from (kernel and copy intervals, first to last
+  work), so the two agree.
+- Counter values are per launch, so `avg()` of a percentage is a mean of ratios; `scaleprof summary`'s average comes
+  from summed inputs and can differ.
+- `--session <name>` keeps a profile loaded for many queries, as `trace_processor server` does below.
+
+The rest of this skill is for traces, installs without `scaleprof query`, and the trace processor's own tables.
+
 ## Getting it
 
 ```sh
@@ -73,7 +107,7 @@ Slice arguments are under `args.`; read one with `extract_arg(arg_set_id, '<key>
   `args.waited for`, `args.blocked`.
 - Errors: `args.API` (the call that failed), `args.error message`.
 - Kernels: `args.config.grid`, `args.config.block` (as `XxYxZ` strings), `args.config.VGPRs per thread`,
-  `args.config.SGPRs per warp`, `args.config.static shared memory (B)`, `args.config.dynamic shared memory (B)`,
+  `args.config.arch VGPRs per thread` (gfx90a and later CDNA), `args.config.SGPRs per warp`, `args.config.static shared memory (B)`, `args.config.dynamic shared memory (B)`,
   `args.config.local memory per thread (B)`, `args.occupancy.theoretical (%)`, `args.occupancy.limited by`,
   `args.launch` (nth launch of that kernel), `args.stream`, `args.queued (µs)`, `args.graph`, `args.graph node`,
   and with `--counters`, `args.counters.<name> (<unit>)`.
