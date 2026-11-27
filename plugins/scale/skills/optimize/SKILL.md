@@ -6,7 +6,10 @@ argument-hint: "[file, kernel or goal]"
 
 # Optimising CUDA code
 
-Target: `$ARGUMENTS` (if empty, use the conversation's context or only ask if it's unclear what to speed up or what
+Before the first edit, read `${CLAUDE_SKILL_DIR}/playbook.md` once: the order of work (whole program first, floors,
+a work audit before any knob) and what each reading should make you do next.
+
+Target: `$ARGUMENTS` (if empty, use the conversation's context, and ask only if it's unclear what to speed up or what
 "faster" means: total runtime, a region, a kernel, throughput).
 
 **If you can't ask, or nobody answers**, don't wait: take the safe default (the narrower scope, the stricter
