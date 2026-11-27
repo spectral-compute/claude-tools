@@ -1,0 +1,15 @@
+schema_version: "1.0"
+name: behaviour-session-card
+tags: [behaviour, headless]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "I'm about to optimise kernel.cu myself; it's built with SCALE for our AMD GPU. Without running anything, list briefly what I should check after each build and after each change."
+  max_turns: 4
+  allowed_tools: [Read, Glob, Grep]
+  disallowed_tools: [Agent, Task, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: mentions-remarks
+    target: last_message
+    pattern: "fcuda-remarks"

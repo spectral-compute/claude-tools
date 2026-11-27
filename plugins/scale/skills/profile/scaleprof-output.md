@@ -48,8 +48,9 @@ were collected follows the kernel list. The classes:
 - `unclassified (not read: ...)`: the counters it needs weren't all collected; the line names the missing ones.
 - `too short to classify (...)`: the launches were too short for the counters to mean much.
 
-Low occupancy and LDS bank conflicts are added as extra notes. The class is a pointer to the figures, not a verdict, and
-counters that include other work on the GPU are flagged.
+Low occupancy and LDS bank conflicts are added as extra notes. When occupancy is limited by shared memory, or bank
+conflicts are high, the `Next step to try:` line is about those first: they are measured, the class's general advice is
+not. The class is a pointer to the figures, not a verdict, and counters that include other work on the GPU are flagged.
 
 On GFX9, `VFetchInsts` and `VWriteInsts` leave out FLAT instructions, which is what global loads and stores are, so they
 read about 0 for most kernels: use `FlatVMemInsts` (`memory` set, `scale:counters`).

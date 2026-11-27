@@ -75,6 +75,8 @@ costs registers and issue slots. `-fcuda-remarks` reports each one that the comp
 what blocks it, and `scaleprof isa` counts them. The usual blocker is a `__syncthreads()` before the load: load
 before the barrier, or pass data no thread writes during the kernel as a `const T* __restrict__` kernel parameter,
 which the compiler treats as read-only for the whole kernel, so such loads can be scalar loads even after a barrier.
+A small table can also be passed by value in a struct kernel argument: its entries are then kernel arguments, which
+are always read with scalar loads.
 
 Write warp shuffles, reductions and scans as plain CUDA (`__shfl*_sync`, `__reduce*_sync`, shuffle loops): the
 compiler maps them to AMD's DPP and permute instructions where it can and recognises warp reduction and prefix-sum

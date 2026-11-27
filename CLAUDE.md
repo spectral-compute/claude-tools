@@ -6,7 +6,7 @@ A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, name `scale
 
 | Plugin | Contents | Depends on |
 |---|---|---|
-| `scale` | all skills (profiling: profile, analyze, compare, query, regression, counters, setup, view, report; porting, debug, cmake, optimize, scale-tuning, cross-compare, improve, try-repo; environment, report-bug, licensing, project-notes); agents scaleprof-analyst, scale-repro; `bin/` helpers | – |
+| `scale` | all skills (profiling: profile, analyze, compare, query, regression, counters, setup, view, report; porting, debug, cmake, optimize, scale-tuning, cross-compare, improve, try-repo; environment, report-bug, licensing, project-notes); agents scaleprof-analyst, scale-repro; `bin/` helpers; SessionStart hook printing a tuning card in CUDA projects | – |
 | `scale-lsp` | skill configure; `.lsp.json` + `bin/scale-clangd`; SessionStart hook warning about a duplicate scale-lsp | – |
 | `scale-all` | nothing of its own | scale, scale-lsp |
 

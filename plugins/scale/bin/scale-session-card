@@ -1,0 +1,27 @@
+#!/bin/sh
+# SessionStart hook: print a short tuning card in projects with CUDA sources. Skills aren't always loaded; this is.
+# Prints nothing otherwise.
+dir=${CLAUDE_PROJECT_DIR:-.}
+for f in "$dir"/*.cu "$dir"/*.cuh "$dir"/*/*.cu "$dir"/*/*.cuh "$dir"/*/*/*.cu "$dir"/*/*/*.cuh; do
+    [ -e "$f" ] && break
+    f=
+done
+[ -n "$f" ] || exit 0
+cat <<'CARD'
+SCALE plugin: tuning CUDA on AMD (skills: scale:optimize, scale:analyze, scale:scale-tuning).
+The order that matters:
+1. Fix what the build output already flags (`-fcuda-remarks`: spills, or scratch at the register cap: declare the block
+   size), then rank kernels by time share. If the GPU idles a fifth of the run or more (`scaleprof run` prints busy %),
+   fix the host side first.
+2. Before any knob, read the hottest kernel's innermost loops in full and audit them: per output, list each value
+   loaded or computed more than once and remove those first, all of a repeated term, not part of it.
+3. Then knobs (block shape, launch bounds, unroll, flags): one sweep per command, and re-sweep after a restructure.
+4. About to stop, or out of ideas: re-profile, re-rank, and take the biggest untried item from step 2, not another knob.
+- When the project's instructions give a hardware-counter command, run it once the first restructure is in and
+  whenever a change doesn't do what you expected: `scaleprof summary` on that profile prints a `Likely bound:` line
+  per kernel (memory traffic, memory instructions, ALU, shared-memory bank conflicts, occupancy) and a next step.
+  For a kernel that uses shared memory, add `LDSBankConflict` to that command's counters.
+- A wave-uniform value (table entry, coefficient) that the build reports as kept in a vector load costs every lane a
+  load and a register: load it before the barrier, or pass data no thread writes during the kernel as a
+  `const T* __restrict__` kernel parameter (a small table can also go by value, in a struct argument).
+CARD
