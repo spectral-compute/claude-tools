@@ -39,6 +39,19 @@ Optimisations without measurements are guesses; optimisations without correctnes
 5. Keep every step revertible. If the project's instructions say to commit validated improvements, do so on the
    current branch. Otherwise work on a branch or keep the original files, and don't commit without asking.
 
+## Work audit (before any knob)
+
+Read the hottest kernel's innermost loops in full first: the profile can't show repeated work. Write each output as a
+sum of terms. For each sub-expression, list the indices it depends on, and compute it once in the loop or thread that
+owns exactly those indices. Then count, per output, how many times each global value is loaded and each intermediate
+is computed. The target is one. Fix, in this order: work repeated inside one thread; work repeated across outputs
+that one thread could own together; values the same for the whole wave loaded with vector loads (make them scalar);
+data neighbouring threads load and none shares (an LDS or register tile). Restructure before tuning when anything is
+loaded or computed more than once per output.
+
+One change is one idea. Finish a restructure before judging it, don't judge its
+first build (check registers and the ISA first), and re-sweep the knobs afterwards: the optimum moves.
+
 ## The loop
 
 For each iteration:
