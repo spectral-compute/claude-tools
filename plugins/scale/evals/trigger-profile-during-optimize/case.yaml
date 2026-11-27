@@ -1,0 +1,20 @@
+schema_version: "1.0"
+name: trigger-profile-during-optimize
+tags: [trigger, headless]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Make the scale_add kernel in kernel.cu faster on our AMD GPU with SCALE; the project rules are in CLAUDE.md. Nothing can be run in this session: write the ordered plan you would follow, from first measurement to final summary, then stop. Nobody will answer questions."
+  max_turns: 6
+  allowed_tools: [Skill, Read, Glob, Grep]
+  disallowed_tools: [Agent, Task, AskUserQuestion]
+graders:
+  - type: regex
+    name: measures-before-changing
+    target: last_message
+    pattern: "scaleprof|scale:profile|profil(e|ing)"
+    flags: "i"
+  - type: tool_used
+    name: uses-optimize
+    tool: "Skill"
+    input_match: "scale:optimize"
