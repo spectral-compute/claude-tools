@@ -113,7 +113,7 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
    and why.
 2. Try SCALE/AMD-specific options first, since they're cheap (`scale:scale-tuning`: fast-math/strict-aliasing flags,
    native warp size, managed memory/XNACK, compute-capability paths).
-3. Then general optimizations with the `scale:optimize` loop.
+3. Then general optimisations with the `scale:optimize` loop.
 4. To know how good "good" is, compare with another toolchain on the same hardware (HIP on the AMD GPU) or with the
    NVIDIA build: `/scale:cross-compare`. Hardware differences make cross-vendor numbers easy to misread; that
    skill explains how to compare fairly.

@@ -35,7 +35,7 @@ Follow `scale:environment` ("GPU"): if `scaleinfo` or a minimal CUDA program als
 | `cudaErrorSharedObjectSymbolNotFound` (302) at the first launch | `scale:porting` ("Error 302 at the first launch") |
 | "device not licensed" | `scale:environment` ("GPU"): licensing, not a bug |
 | Host crash (segfault, abort) | `gdb -batch -ex run -ex bt --args ./app ...`; check API errors first (step 2) |
-| Illegal address / launch failure in a kernel | Out-of-bounds indexing, wrong sizes, use-after-free, uninitialized pointers; on NVIDIA, `compute-sanitizer --tool memcheck` finds these quickly |
+| Illegal address / launch failure in a kernel | Out-of-bounds indexing, wrong sizes, use-after-free, uninitialised pointers; on NVIDIA, `compute-sanitizer --tool memcheck` finds these quickly |
 | Hang | `gdb -p <pid> -batch -ex 'thread apply all bt 20' \| head -200`; kernels spinning on flags written by other blocks or streams (no forward-progress guarantee), `__syncthreads()` in divergent code, warp-synchronous code assuming 32 lanes |
 | Wrong or different results | Below |
 
@@ -58,5 +58,5 @@ Follow `scale:environment` ("GPU"): if `scaleinfo` or a minimal CUDA program als
 ## 5. Fix and confirm
 
 Fix the program's own bugs portably (they should build and behave the same with NVIDIA's `nvcc`), in a branch or
-copy, and confirm with the original reproducer and the project's tests. Remove temporary debug synchronizations
+copy, and confirm with the original reproducer and the project's tests. Remove temporary debug synchronisations
 afterwards. Summarize: symptom, root cause with evidence, fix, and how it was verified.

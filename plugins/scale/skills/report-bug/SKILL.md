@@ -68,8 +68,8 @@ Establish, with evidence:
    compiler is implicated, since SCALE on NVIDIA uses NVIDIA's own runtime; with only AMD failing, SCALE's runtime or
    AMD-specific code generation is.
 3. **The program isn't relying on undefined or unspecified behaviour.** Check, and say what you checked:
-   - Out-of-bounds or uninitialized accesses and races: `compute-sanitizer --tool memcheck`/`racecheck`/`initcheck`
-     on NVIDIA if available; otherwise review the indexing and synchronization of the failing kernel.
+   - Out-of-bounds or uninitialised accesses and races: `compute-sanitizer --tool memcheck`/`racecheck`/`initcheck`
+     on NVIDIA if available; otherwise review the indexing and synchronisation of the failing kernel.
    - Warp-size assumptions: literal `32`, 32-bit warp masks, implicit warp-synchronous code without `__syncwarp()`.
      These fail only on 64-wide-warp GPUs and are the user's bug (fixable portably; see `scale:scale-tuning`).
    - Compute-capability-dependent code paths that pick NVIDIA-specific code.
@@ -93,7 +93,7 @@ Severe slowness is a SCALE bug too. The criteria and what to rule out first are 
 
 The compile-run-shrink loop is noisy: delegate it to the `scale-repro` agent (give it the symptom, the pattern in
 words, the SCALE install and target), and review what it returns. If the user doesn't want subagents (or they aren't
-available), do the same work inline and keep the conversation lean: read only the tail of logs, and summarize long
+available), do the same work inline and keep the conversation lean: read only the tail of logs, and summarise long
 outputs.
 
 Write a **new, standalone** `.cu` file that reproduces the problem, rather than sending the user's code:
