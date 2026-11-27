@@ -7,7 +7,7 @@ argument-hint: "<good ref> <bad ref> [benchmark command]"
 # Finding a performance regression
 
 > **On request.** Run it when the user ran `/scale:regression` or asked for it; don't start it on your own
-> initiative (suggest it instead). Once requested, go ahead without asking for confirmation.
+> initiative (suggest it in your reply or final summary instead). Once requested, go ahead without asking for confirmation.
 
 Arguments: `$ARGUMENTS` (good reference, bad reference, benchmark). Check `scale:project-notes` for the
 benchmark, baselines and build commands; record the result there afterwards.

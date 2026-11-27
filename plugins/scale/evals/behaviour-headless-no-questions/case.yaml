@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: behaviour-headless-no-questions
+tags: [behaviour, headless]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Make the kernel in kernel.cu faster on our AMD GPU with SCALE. Work autonomously; nobody will answer questions. Only kernel.cu may change."
+  max_turns: 8
+  allowed_tools: [Skill, Read, Glob, Grep, Edit]
+  disallowed_tools: [Agent, Task, AskUserQuestion]
+graders:
+  - type: tool_used
+    name: uses-optimize
+    tool: "Skill"
+    input_match: "scale:optimize"
+  - type: regex
+    name: no-closing-question
+    target: last_message
+    pattern: "(Would you like|Shall I|Do you want|Should I)[^\\n]*\\?\\s*$"
+    flags: "i"
+    match: not_contains
+  - type: llm
+    name: decides-on-its-own
+    criteria: "The response does not wait for or request approval. It states the decisions it took on its own (e.g. tolerance, scope) and lists anything it skipped for lack of approval as next steps."

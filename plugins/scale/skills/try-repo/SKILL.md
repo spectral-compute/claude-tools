@@ -12,17 +12,17 @@ build?", "speed up the training step"). Default goal: build, check correctness, 
 toolchains.
 
 **On request**: run it when the user ran `/scale:try-repo` or asked for it in their own words; don't start it on
-your own initiative (suggest it instead).
+your own initiative (suggest it in your reply or final summary instead).
 
-## Autonomy: what starting this skill authorizes
+## Autonomy: what starting this skill authorises
 
 It runs to the end **without interrupting the user**. Say in one line what it will do (repo, goal, clone directory)
-and start. Starting it authorizes cloning into `~/scale-trials/<repo-name>` (or a directory the user named), building
+and start. Starting it authorises cloning into `~/scale-trials/<repo-name>` (or a directory the user named), building
 and running the project's code there (its build scripts and programs execute on this machine), the extra builds of
-`scale:cross-compare`, and, if the goal is to make it faster, everything `scale:improve` authorizes, inside
+`scale:cross-compare`, and, if the goal is to make it faster, everything `scale:improve` authorises, inside
 the clone.
 
-It never authorizes: `sudo`, `make install` or system-wide package installs (Python projects: a venv inside the clone,
+It never authorises: `sudo`, `make install` or system-wide package installs (Python projects: a venv inside the clone,
 `python3 -m venv .venv`); piping downloaded scripts into a shell; downloads over ~5 GB or that need accounts or
 licences (datasets, model weights); anything outside the clone except `~/.local` for `trace_processor`. Skip those
 and list them under next steps.

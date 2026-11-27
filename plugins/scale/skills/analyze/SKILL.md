@@ -40,7 +40,8 @@ Start with `scale-project-notes show` and reuse what still applies; save what yo
   confirmation questions: act, then report what you did. Ask first only before destructive or outward-facing steps:
   deleting or overwriting the user's files, changing their git history or branches, `sudo` or system-wide installs,
   affecting other users of a shared GPU, sending anything off the machine, or changing the program's numerical
-  results beyond its tolerance.
+  results beyond its tolerance. Commits the project's instructions ask for are fine; if nobody can answer, take the
+  safe default and list it in the summary.
 - **Keep traces local**: no uploads, no share links.
 
 ## Reading timings correctly

@@ -24,7 +24,8 @@ If arguments were given, the program to profile is: `$ARGUMENTS`
   confirmation questions: act, then report what you did. Ask first only before destructive or outward-facing steps:
   deleting or overwriting the user's files, changing their git history or branches, `sudo` or system-wide installs,
   affecting other users of a shared GPU, sending anything off the machine, or changing the program's numerical
-  results beyond its tolerance.
+  results beyond its tolerance. Commits the project's instructions ask for are fine; if nobody can answer, take the
+  safe default and list it in the summary.
 - **Forward every `warning:`, `error:` and `note:`** that `scaleprof` or the program prints to the user, verbatim,
   with what it means for the results. Never drop them to make a summary look clean.
 - **Numbers come from the data**: cite the value and the command that produced it.

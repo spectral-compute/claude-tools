@@ -7,7 +7,7 @@ description: Check that SCALE, scaleprof, the AMD GPU and Perfetto's trace_proce
 
 > **On request.** Run it when the user ran `/scale:setup`, asked for it, or started a
 > `/scale:improve` or `/scale:try-repo` run that includes it; don't start it on your own initiative
-> (suggest it instead). Once requested, go ahead without asking for confirmation.
+> (suggest it in your reply or final summary instead). Once requested, go ahead without asking for confirmation.
 
 Check each item, fix what can be fixed at user level (e.g. installing `trace_processor` into `~/.local`), and report a
 short table of what's OK, what you fixed and what needs the user (system-level changes, a newer SCALE).

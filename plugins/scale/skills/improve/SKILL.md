@@ -12,12 +12,12 @@ below): load each once, when a stage first needs it, keep using it from context 
 it with the defaults below replacing its "ask the user" steps.
 
 **On request**: run it when the user ran `/scale:improve`, asked for it in their own words, or started a
-`scale:try-repo` run that continues here; don't start it on your own initiative (suggest it instead).
+`scale:try-repo` run that continues here; don't start it on your own initiative (suggest it in your reply or final summary instead).
 
-## Autonomy: what starting this skill authorizes
+## Autonomy: what starting this skill authorises
 
 It runs to the end **without interrupting the user**; that is its point. Say in one line what it will do and start.
-Starting it authorizes:
+Starting it authorises:
 
 - building and running the project, including the extra builds of `scale:cross-compare` (hipify only on copies);
 - source edits on a dedicated `scale-improve` git branch, or, if the project isn't a git repo, in a copy next to it
@@ -25,7 +25,7 @@ Starting it authorizes:
 - downloading Perfetto's `trace_processor` into `~/.local` if it's missing;
 - hardware counters only if the machine isn't shared (check below), and never `--dpm-profiling always`.
 
-It never authorizes: `sudo` or system-wide installs; changing, committing to or pushing the user's own branches;
+It never authorises: `sudo` or system-wide installs; changing, committing to or pushing the user's own branches;
 deleting the user's files; uploading anything or submitting bug reports; numerical changes beyond the project's own
 tolerance; downloads over ~5 GB or that need accounts or licences. Skip those and list them under next steps.
 

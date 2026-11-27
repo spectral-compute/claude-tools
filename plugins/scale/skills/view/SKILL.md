@@ -8,7 +8,7 @@ argument-hint: "<trace.json.gz | profile.scaleprof>..."
 
 > **On request.** Run it when the user ran `/scale:view`, asked for it, or started a
 > `/scale:improve` or `/scale:try-repo` run that includes it; don't start it on your own initiative
-> (suggest it instead). Once requested, go ahead without asking for confirmation.
+> (suggest it in your reply or final summary instead). Once requested, go ahead without asking for confirmation.
 
 Arguments: `$ARGUMENTS`. If none, use the latest trace from this conversation.
 

@@ -8,7 +8,7 @@ argument-hint: "[toolchains to compare, e.g. scale-amd hip]"
 
 > **On request.** Run it when the user ran `/scale:cross-compare`, asked for it, or started a
 > `/scale:improve` or `/scale:try-repo` run that includes it; don't start it on your own initiative
-> (suggest it instead). Once requested, go ahead without asking for confirmation.
+> (suggest it in your reply or final summary instead). Once requested, go ahead without asking for confirmation.
 
 Requested comparison: `$ARGUMENTS`. If unspecified, compare every configuration available on this machine (below),
 with the project's own benchmark or tests, and say which.
@@ -48,7 +48,7 @@ Detect what exists: `nvidia-smi`, `nvptx-arch`, `amdgpu-arch`, `command -v hipcc
 - Subagents: delegate heavy, noisy steps (trace analysis to `scaleprof-analyst`, reproducers to `scale-repro`) so the
   conversation keeps only results. If the user doesn't want subagents (or they aren't available), do the same work
   inline and keep the conversation lean: aggregate in SQL instead of dumping rows, read only the tail of logs, and
-  summarize long outputs.
+  summarise long outputs.
 - One build directory per configuration (`build-cuda/`, `build-scale-amd/`, ...), never reusing or modifying the
   user's own build directory or build files. Fresh shells per configuration, so environments don't leak (each
   `scaleenv` in its own `bash -c '...'`).
@@ -105,7 +105,7 @@ one optional note at the end; otherwise don't mention licensing.
 4. Performance: end-to-end median and spread per configuration; per-kernel table; which comparisons are
    like-for-like and which compare different hardware.
 5. **Where each configuration wins**: see below.
-6. Findings and next steps (optimizations via `scale:optimize`/`scale:scale-tuning`, bugs via `scale:report-bug`).
+6. Findings and next steps (optimisations via `scale:optimize`/`scale:scale-tuning`, bugs via `scale:report-bug`).
 
 ### Where each configuration wins
 

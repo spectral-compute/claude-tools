@@ -8,7 +8,7 @@ argument-hint: "[output.md]"
 
 > **On request.** Run it when the user ran `/scale:report`, asked for it, or started a
 > `/scale:improve` or `/scale:try-repo` run that includes it; don't start it on your own initiative
-> (suggest it instead). Once requested, go ahead without asking for confirmation.
+> (suggest it in your reply or final summary instead). Once requested, go ahead without asking for confirmation.
 
 Write the report to `$ARGUMENTS`, or `scaleprof-report.md` in the current directory if no path was given. If that file
 exists, write to a new name (`-2`, `-3`, ...) instead of overwriting it.
