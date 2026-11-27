@@ -3,7 +3,25 @@
     "SessionStart": [
       {
         "matcher": "startup|clear|compact",
-        "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/scale-session-card\"", "timeout": 10}]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/scale-session-card\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/scale-first-look\"",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

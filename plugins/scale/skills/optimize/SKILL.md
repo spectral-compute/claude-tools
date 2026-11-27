@@ -15,8 +15,9 @@ Target: `$ARGUMENTS` (if empty, use the conversation's context, and ask only if 
 **If you can't ask, or nobody answers**, don't wait: take the safe default (the narrower scope, the stricter
 tolerance, skipping what needs approval), say what you decided, and carry on. List skipped steps in the final summary.
 
-Measure, change one thing, check it's still correct, measure again, keep or revert. Optimisations without
-measurements are guesses; optimisations without correctness checks are bugs.
+Measure, work out what limits each hot kernel, put every finding that has its own evidence into the first change,
+check it's still correct, measure again, keep or revert; after that first change, one idea per measurement.
+Optimisations without measurements are guesses; optimisations without correctness checks are bugs.
 
 ## Before changing code
 
@@ -91,7 +92,8 @@ with spread, kept changes, rejected attempts and why, and what could come next.
   to make numbers look better.
 - **Never trade correctness for speed silently.** Removing a `__syncthreads()`, `cudaDeviceSynchronize()`, bounds
   check or atomic needs a reason why it was unnecessary, and passing tests on one input isn't proof for races.
-- **One change per measurement**, so each gain can be attributed.
+- **One idea per measurement** after the first change, so each gain can be attributed. The first change can carry
+  several findings when each has its own evidence (a counter, a compiler remark, the code).
 - **Keep the metric meaning the same.** If a change removes blocking calls inside NVTX ranges the user measures, those
   ranges start measuring only the time to enqueue work: keep a sync at the range end, or switch to GPU time per range
   (`scaleprof-query <trace> nvtx-breakdown`), and say which. Host timing without a sync measures only the enqueue cost,

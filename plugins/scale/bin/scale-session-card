@@ -17,12 +17,14 @@ The order that matters:
    loaded or computed more than once and remove those first, all of a repeated term, not part of it.
 3. Then knobs (block shape, launch bounds, unroll, flags): one sweep per command, and re-sweep after a restructure.
 4. About to stop, or out of ideas: re-profile, re-rank, and take the biggest untried item from step 2, not another knob.
-- When the project's instructions give a hardware-counter command, run it once the first restructure is in and
-  whenever a change doesn't do what you expected: `scaleprof summary --brief` on that profile prints a `Likely bound:`
-  line per kernel (memory traffic, memory instructions, ALU, shared-memory bank conflicts, occupancy) with a next step
-  on the same line. It is short: read it whole rather than through a filter.
-  For a kernel that uses shared memory, add `LDSBankConflict` to that command's counters.
+- Before the first edit: run the hardware counters for every kernel (the project's counter command if its
+  instructions give one) and read `scaleprof summary --brief` on that profile whole: a `Likely bound:` line per kernel
+  (memory traffic, memory instructions, ALU, shared-memory bank conflicts, occupancy) with a next step on the same
+  line. Write down per hot kernel what one thread loads, computes and stores per output and what limits it, then make
+  the first change. After it, one idea per measurement. Read the counters again
+  whenever a change doesn't do what you expected.
 - A wave-uniform value (table entry, coefficient) that the build reports as kept in a vector load costs every lane a
   load and a register: load it before the barrier, or pass data no thread writes during the kernel as a
-  `const T* __restrict__` kernel parameter (a small table can also go by value, in a struct argument).
+  `const T* __restrict__` kernel parameter (a small table can also go by value, in a struct argument). The same goes
+  for a read-only table copied into shared memory: read from such a parameter, it needs no shared memory at all.
 CARD

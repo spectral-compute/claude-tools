@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# PostToolUse hook on Bash: the first time a session's command output holds a scaleprof profile, and the first time it
+# holds measured `Likely bound:` lines, add what to do with them before the next edit. Prints nothing otherwise.
+import json
+import os
+import re
+import sys
+import tempfile
+
+COUNTERS = "FETCH_SIZE,WRITE_SIZE,MemUnitBusy,VALUBusy,MeanOccupancyPerCU,LDSBankConflict"
+
+LOOK = f"""SCALE plugin, at the first profile of a session. Before the first edit to a kernel:
+1. Read the hardware counters now rather than after the first change, for every kernel (no `--kernel-name`): the \
+project's counter command if its instructions give one, otherwise `scaleprof run -f -o <dir>/counters.scaleprof \
+--counters {COUNTERS} <program>`. Then `scaleprof summary --brief <that profile>`, unfiltered: a few lines per kernel \
+with its `Likely bound:` and `Next step to try:`.
+2. Read the hot kernels' source and work out, for each, what one thread loads, computes and stores per output and what \
+the figures say limits it. Write that down in a line per kernel before editing, in the project's own log if it has \
+one (as an idea or plan entry), otherwise in the notes file (`scale-project-notes path`).
+3. Make the first change. After it, one idea per measurement, and a parameter's values swept in one command.
+Reasoning at this point costs less than one wasted build-and-measure round."""
+
+BOUND = """SCALE plugin: each `Next step to try:` above rests on its own counters. Try them one at a time, \
+measuring after each. A kernel without a bound line had no counters read \
+(check `--kernel-name`)."""
+
+
+def main():
+    try:
+        ev = json.load(sys.stdin)
+    except ValueError:
+        return
+    r = ev.get("tool_response") or {}
+    out = (str(r.get("stdout", "")) + "\n" + str(r.get("stderr", ""))) if isinstance(r, dict) else str(r)
+    found = []
+    if "Top kernels by GPU time" in out:
+        found.append(("look", LOOK))
+    if re.search(r"Likely bound: (?!unknown|not measured)", out):
+        found.append(("bound", BOUND))
+    if not found:
+        return
+    session = re.sub(r"[^A-Za-z0-9-]", "", str(ev.get("session_id")))
+    state = os.path.join(tempfile.gettempdir(), f"scale-first-look-{session}")
+    try:
+        seen = set(open(state).read().split())
+    except OSError:
+        seen = set()
+    # A profile that already has its bounds needs no pointer at the counters.
+    if "bound" in seen | {k for k, _ in found}:
+        seen.add("look")
+    lines = [text for key, text in found if key not in seen]
+    if not lines:
+        return
+    try:
+        with open(state, "w") as f:
+            f.write(" ".join(sorted(seen | {k for k, _ in found})))
+    except OSError:
+        pass
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n".join(lines)}}))
+
+
+if __name__ == "__main__":
+    main()
