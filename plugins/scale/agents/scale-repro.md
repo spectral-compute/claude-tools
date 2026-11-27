@@ -1,6 +1,6 @@
 ---
 name: scale-repro
-description: Builds and minimizes a standalone reproducer for a suspected SCALE bug in its own context, and returns the reproducer, the exact commands and the verified outputs. Use it for the noisy compile-run-shrink loop of the scale:report-bug skill; give it the symptom, what the failing code does (in words, not the user's code), and the SCALE install and GPU target to use.
+description: Builds and minimises a standalone reproducer for a suspected SCALE bug in its own context, and returns the reproducer, the exact commands and the verified outputs. Use it for the noisy compile-run-shrink loop of the scale:report-bug skill; give it the symptom, what the failing code does (in words, not the user's code), and the SCALE install and GPU target to use.
 tools: Bash, Read, Write, Edit, Grep, Glob, Skill
 ---
 

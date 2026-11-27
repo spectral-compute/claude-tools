@@ -1,6 +1,6 @@
 ---
 name: view
-description: Open a scaleprof trace in the Perfetto UI in the browser, including over SSH. Use only when the user explicitly asks to see a trace visually - e.g. "open the trace", "show me the timeline", "view it in Perfetto" - or runs /scale:view; never on your own initiative - suggest it instead.
+description: Open a scaleprof trace in the Perfetto UI, including over SSH. Use only when the user explicitly asks to see a trace visually - e.g. "open the trace", "show me the timeline", "view it in Perfetto" - or runs /scale:view; never on your own initiative - suggest it instead.
 argument-hint: "<trace.json.gz | profile.scaleprof>..."
 ---
 

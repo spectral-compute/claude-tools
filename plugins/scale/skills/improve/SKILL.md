@@ -1,6 +1,6 @@
 ---
 name: improve
-description: Autonomous end-to-end loop for a CUDA project that has never used SCALE - set up SCALE, build it for the AMD GPU, verify correctness, profile, cross-check against other toolchains where available, optimize step by step, re-measure, and report, without interrupting the user. Use only when the user explicitly asks for the whole loop - e.g. "get my project running fast on AMD", "port and optimize this end to end", "do the whole thing" - or runs /scale:improve; never on your own initiative - suggest it instead.
+description: Autonomous end-to-end loop for a CUDA project new to SCALE: set up, build for AMD, verify, profile, optimize, report. Use only when the user explicitly asks for the whole loop - e.g. "get my project running fast on AMD", "port and optimize this end to end", "do the whole thing" - or runs /scale:improve; never on your own initiative - suggest it instead.
 argument-hint: "[goal, e.g. \"make the solver step faster\"]"
 ---
 

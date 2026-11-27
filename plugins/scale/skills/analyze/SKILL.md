@@ -1,6 +1,6 @@
 ---
 name: analyze
-description: Find out why a CUDA program running on SCALE/AMD is slow from a scaleprof profile or trace, and what to change. Use when the user asks why a program or kernel is slow, whether it's GPU- or host-bound, memory- or compute-bound, what limits occupancy, why the GPU is idle, or what to optimize, or has a `.scaleprof` profile or scaleprof `.json`/`.json.gz` trace to interpret - e.g. "why is this slow", "what's the bottleneck", "look at this profile". Not for programs running on NVIDIA GPUs (scaleprof doesn't record those).
+description: Find out why a CUDA program running on SCALE/AMD is slow from a scaleprof profile or trace, and what to change. Use when the user asks why a program or kernel is slow, whether it's GPU- or host-bound, memory- or compute-bound, what limits occupancy, why the GPU is idle, or what to optimize, or has a `.scaleprof` profile or scaleprof `.json`/`.json.gz` trace to interpret - e.g. "why is this slow", "what's the bottleneck", "look at this profile" - and to decide what to change when optimising a kernel. Not for programs running on NVIDIA GPUs (scaleprof doesn't record those).
 argument-hint: "[profile.scaleprof | trace.json.gz]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: try-repo
-description: Autonomously clone a CUDA project from a git URL, build and run it with SCALE on the AMD GPU, cross-check against other toolchains where available, profile it, and optionally run the improve loop - towards the user's goal, without interrupting them. Use only when the user explicitly asks to try a repository with SCALE - e.g. "try <url> with SCALE", "does this repo work on SCALE", "how fast is <project> on our AMD GPU" - or runs /scale:try-repo; never on your own initiative - suggest it instead.
+description: Clone a CUDA project from a git URL and build, run, cross-check and profile it with SCALE on the AMD GPU. Use only when the user explicitly asks to try a repository with SCALE - e.g. "try <url> with SCALE", "does this repo work on SCALE", "how fast is <project> on our AMD GPU" - or runs /scale:try-repo; never on your own initiative - suggest it instead.
 argument-hint: "<git-url> [goal]"
 ---
 

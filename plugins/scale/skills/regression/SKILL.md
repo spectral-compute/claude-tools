@@ -1,6 +1,6 @@
 ---
 name: regression
-description: Find when and why a CUDA program on SCALE/AMD got slower - bisect project commits (git bisect) or SCALE versions/builds with a timed benchmark and a noise-aware threshold, then profile both sides to show what changed. Builds and runs the program many times. Use only when the user explicitly asks to find a performance regression, e.g. "it got slower after the update", "which commit made this slower", "bisect this slowdown", "was it the new SCALE version" (or runs /scale:regression); never on your own initiative - suggest it instead.
+description: Find when and why a CUDA program on SCALE/AMD got slower by bisecting commits or SCALE versions. Use only when the user explicitly asks to find a performance regression - e.g. "it got slower after the update", "which commit made this slower", "bisect this slowdown", "was it the new SCALE version" - or runs /scale:regression; never on your own initiative - suggest it instead.
 argument-hint: "<good ref> <bad ref> [benchmark command]"
 ---
 
