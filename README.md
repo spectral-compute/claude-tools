@@ -1,7 +1,6 @@
 # SCALE Claude Plugins
 
-Claude Code plugins for SCALE, mainly `scaleprof` profiling. Experimental, written by Claude, not human-reviewed.
-Not part of [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools) for that reason.
+Claude Code plugins for SCALE, mainly `scaleprof` profiling.
 
 | Plugin | Description |
 |---|---|
