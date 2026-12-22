@@ -42,12 +42,14 @@ Claude uses most of them on its own when they fit; all can also be run with `/<p
 Agents: `scaleprof-analyst` (trace analysis) and `scale-repro` (bug reproducers) keep noisy work out of the
 conversation. Helper commands are listed in each plugin's README.
 
-Install everything:
+Install everything, from a terminal:
 
+```sh
+claude plugin marketplace add spectral-compute/claude-tools
+claude plugin install scale-all@scale
 ```
-/plugin marketplace add spectral-compute/claude-tools
-/plugin install scale-all@scale
-```
+
+Then restart Claude Code.
 
 `scale-lsp` needs a `.clangd` file in your project (Claude can write it: `/scale-lsp:configure`); see
 [its README](plugins/scale-lsp/README.md). If a `scale-lsp` from another marketplace is enabled as well, Claude is

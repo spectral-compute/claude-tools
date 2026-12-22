@@ -8,11 +8,13 @@ in the [main README](../../README.md); all are also available as `/scale:<skill>
 
 ## Install
 
+```sh
+claude plugin marketplace add spectral-compute/claude-tools
+claude plugin install scale-all@scale
 ```
-/plugin marketplace add spectral-compute/claude-tools
-/plugin install scale-all@scale      # with the scale-lsp language server
-/plugin install scale@scale          # skills only
-```
+
+Then restart Claude Code. This includes the `scale-lsp` language server; for the skills only, install `scale@scale`
+instead of `scale-all@scale`.
 
 ## Agents
 

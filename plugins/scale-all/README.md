@@ -10,7 +10,9 @@ Installs everything in one go; no skills of its own. It depends on:
 
 ## Install
 
+```sh
+claude plugin marketplace add spectral-compute/claude-tools
+claude plugin install scale-all@scale
 ```
-/plugin marketplace add spectral-compute/claude-tools
-/plugin install scale-all@scale
-```
+
+Then restart Claude Code.

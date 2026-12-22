@@ -9,10 +9,12 @@ references, hover and diagnostics, including diagnostics inside inline PTX `asm`
 
 Installed with the `scale-all` plugin, or on its own:
 
+```sh
+claude plugin marketplace add spectral-compute/claude-tools
+claude plugin install scale-lsp@scale
 ```
-/plugin marketplace add spectral-compute/claude-tools
-/plugin install scale-lsp@scale
-```
+
+Then restart Claude Code.
 
 If you also have `scale-lsp` enabled from another marketplace, a session-start hook tells
 Claude to suggest disabling one of the two; it prints nothing otherwise.
