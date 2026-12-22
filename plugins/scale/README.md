@@ -9,7 +9,7 @@ in the [main README](../../README.md); all are also available as `/scale:<skill>
 ## Install
 
 ```
-/plugin marketplace add https://code.spectralcompute.com/luna/_claude-plugins.git
+/plugin marketplace add spectral-compute/claude-tools
 /plugin install scale-all@scale      # with the scale-lsp language server
 /plugin install scale@scale          # skills only
 ```

@@ -154,6 +154,6 @@ the program's own undefined behaviour: follow the `scale:report-bug` skill.
 
 ## Code intelligence
 
-This plugin installs `scale-lsp`, SCALE's clangd language server: go-to-definition, references, hover and SCALE
+The `scale-lsp` plugin (installed with `scale-all`) runs SCALE's clangd language server: go-to-definition, references, hover and SCALE
 compiler diagnostics (including inside inline PTX) for `.cu` files. Use it while editing CUDA code. If the project has
 no `.clangd` yet, set it up with the `scale-lsp:configure` (from the `scale-lsp` plugin, if installed) skill.

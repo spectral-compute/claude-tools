@@ -51,8 +51,8 @@ chmod +x ~/.local/bin/trace_processor
 ## 3. Code intelligence (optional)
 
 For go-to-definition, hover and SCALE compiler diagnostics (including inline PTX) when Claude edits `.cu` files, the
-`scale-lsp` plugin (installed with `scale` and `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` (from the
-`scale-lsp` plugin, if installed) skill writes and checks the project's `.clangd`. With only `scaleprof` installed,
+`scale-lsp` plugin (installed with `scale-all`) runs SCALE's clangd. Its `scale-lsp:configure` (from the
+`scale-lsp` plugin, if installed) skill writes and checks the project's `.clangd`. With only `scale` installed,
 suggest `/plugin install scale-all@scale`.
 
 ## 4. Smoke test (optional, if the user has a program ready)

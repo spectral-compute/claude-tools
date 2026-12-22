@@ -11,6 +11,6 @@ Installs everything in one go; no skills of its own. It depends on:
 ## Install
 
 ```
-/plugin marketplace add https://code.spectralcompute.com/luna/_claude-plugins.git
+/plugin marketplace add spectral-compute/claude-tools
 /plugin install scale-all@scale
 ```

@@ -44,13 +44,13 @@ conversation. Helper commands are listed in each plugin's README.
 Install everything:
 
 ```
-/plugin marketplace add https://code.spectralcompute.com/luna/_claude-plugins.git
+/plugin marketplace add spectral-compute/claude-tools
 /plugin install scale-all@scale
 ```
 
 `scale-lsp` needs a `.clangd` file in your project (Claude can write it: `/scale-lsp:configure`); see
-[its README](plugins/scale-lsp/README.md). If claude-tools' `scale-lsp` is enabled as well, Claude is told at session
-start to suggest disabling one of the two copies.
+[its README](plugins/scale-lsp/README.md). If a `scale-lsp` from another marketplace is enabled as well, Claude is
+told at session start to suggest disabling one of the two copies.
 
 ## Other harnesses
 
@@ -58,7 +58,7 @@ Claude Code is the primary target; elsewhere it's best effort. Skills use the Ag
 some rely on Claude Code features (plugin `bin/` helpers on `PATH`, `${CLAUDE_SKILL_DIR}`, subagents, plugin
 dependencies).
 
-- **Codex**: `codex plugin marketplace add <this repo>` reads `.agents/plugins/marketplace.json`; install `scale` (and
+- **Codex**: `codex plugin marketplace add spectral-compute/claude-tools` reads `.agents/plugins/marketplace.json`; install `scale` (and
   `scale-lsp` if wanted).
 - **Gemini CLI / Antigravity**: each plugin directory has a `gemini-extension.json` and can be installed as an
   extension.

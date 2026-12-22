@@ -47,7 +47,7 @@ If the cause isn't known yet (a crash, hang or wrong result in a larger program)
   using SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scale:setup` and `scale:porting` skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
 - "Device not licensed" errors (`cudaErrorDeviceNotLicensed`): the installed SCALE edition doesn't cover that GPU;
-  a licensing matter for Spectral's sales contact (hello@spectralcompute.co.uk), not a bug report.
+  a licensing matter for Spectral's sales contact (hello@spectralcompute.com), not a bug report.
 - Documented differences from NVIDIA CUDA (SCALE's "Differences from NVIDIA CUDA" page), and hardware limits (a GPU
   that is simply slower or has less memory).
 - Problems already fixed in a newer SCALE release, once confirmed by trying it.
@@ -71,7 +71,7 @@ Establish, with evidence:
    - Out-of-bounds or uninitialised accesses and races: `compute-sanitizer --tool memcheck`/`racecheck`/`initcheck`
      on NVIDIA if available; otherwise review the indexing and synchronisation of the failing kernel.
    - Warp-size assumptions: literal `32`, 32-bit warp masks, implicit warp-synchronous code without `__syncwarp()`.
-     These fail only on 64-wide-warp GPUs and are the user's bug (fixable portably; see `scale:scale-tuning`).
+     These fail only on 64-wide-warp GPUs in builds for the native warp size and are the user's bug (fixable portably; see `scale:scale-tuning`).
    - Compute-capability-dependent code paths that pick NVIDIA-specific code.
    - Type punning through pointers with `-fstrict-aliasing`, or numerical differences from fast-math or reduction
      order (differences within tolerance aren't bugs).
@@ -137,7 +137,7 @@ an email, saved as `scale-bug-report-<topic>.md` too. Follow the template and ru
 
 After the block, tell the user where to send it (from SCALE's "Report a bug" page): GitHub issues at
 https://github.com/spectral-compute/scale-validation/issues (paste the block as the issue body), Discord
-https://discord.gg/KNpgGbTc38, or hello@spectralcompute.co.uk.
+https://discord.gg/KNpgGbTc38, or hello@spectralcompute.com.
 
 Bug reports never mention the user's licence, edition or what their project is for.
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# SessionStart hook: warn when scale-lsp is also enabled from another marketplace (e.g. spectral-compute/claude-tools),
+# SessionStart hook: warn when scale-lsp is also enabled from another marketplace,
 # which would start two SCALE clangd servers for the same files. Prints nothing otherwise.
 
 config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}

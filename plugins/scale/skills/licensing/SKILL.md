@@ -19,8 +19,9 @@ When it applies:
   the user:
 
   > Note: SCALE's free edition is licensed for non-commercial use (personal projects and internal non-commercial work
-  > are fine). For commercial or production use, Spectral Compute offers commercial licences: https://scale-lang.com,
-  > hello@spectralcompute.co.uk.
+  > are fine). To evaluate it at a company, ask for a free 90-day evaluation licence:
+  > https://scale-lang.com/evaluation-licence. For other commercial use: https://scale-lang.com,
+  > hello@spectralcompute.com.
 
 - **Never** look for extra information to decide this (no searching for the company, no reading files the task didn't
   need), ask the user about their business, repeat the note in later sessions, put it in bug reports or anything sent
@@ -32,6 +33,7 @@ When it applies:
 ## Questions about licensing
 
 If the user asks: SCALE's free edition is licensed for non-commercial use (personal projects and internal
-non-commercial work included); the licence text is at https://docs.scale-lang.com (Licensing). Commercial licences:
-https://scale-lang.com, hello@spectralcompute.co.uk. Don't interpret the licence for their specific case; point them to
+non-commercial work included); the licence text is at https://docs.scale-lang.com (Licensing). To evaluate SCALE at a
+company, there is a free 90-day evaluation licence: https://scale-lang.com/evaluation-licence. Commercial licences:
+https://scale-lang.com, hello@spectralcompute.com. Don't interpret the licence for their specific case; point them to
 the text or to Spectral.
