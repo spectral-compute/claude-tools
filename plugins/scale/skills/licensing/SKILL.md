@@ -1,6 +1,6 @@
 ---
 name: licensing
-description: SCALE free-edition licensing etiquette - whether and how to mention that SCALE's free edition is licensed for non-commercial use, and how to respect the licence while working. Use when finishing a summary or report for a SCALE user (other scale skills point here), when "device not licensed" errors appear, or when the user asks about SCALE's licence or editions - e.g. "can I use SCALE for work", "do I need a licence".
+description: SCALE free-edition licensing etiquette - whether and how to mention that SCALE's free edition is licensed for non-commercial use, and how to respect the licence while working. Use when finishing a summary or report for a SCALE user (other scale skills point here), or when the user asks about SCALE's licence or editions - e.g. "can I use SCALE for work", "do I need a licence".
 ---
 
 # SCALE's free licence
@@ -27,8 +27,7 @@ When it applies:
   need), ask the user about their business, repeat the note in later sessions, put it in bug reports or anything sent
   to Spectral, or refuse or slow down help because of it.
 - **Respect the licence yourself**: don't decompile, disassemble or otherwise reverse-engineer SCALE's own binaries
-  and libraries (inspecting the user's own compiled kernels is fine), don't remove or alter SCALE's notices, and don't
-  help work around licence checks such as "device not licensed" errors.
+  and libraries (inspecting the user's own compiled kernels is fine), and don't remove or alter SCALE's notices.
 
 ## Questions about licensing
 

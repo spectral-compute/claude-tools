@@ -2,8 +2,8 @@
 
 > Part of the experimental, unreviewed [SCALE Claude Plugins](../../README.md).
 
-Skills for working on CUDA code with [SCALE](https://docs.scale-lang.com) on AMD GPUs: profiling with `scaleprof`,
-debugging, porting and CMake, optimization, cross-toolchain comparisons and SCALE bug reports. The full skill list is
+Skills for working with [SCALE](https://docs.scale-lang.com), which compiles CUDA and HIP for AMD and NVIDIA GPUs:
+profiling with `scaleprof` (AMD only), debugging, porting and CMake, optimization, cross-toolchain comparisons and SCALE bug reports. The full skill list is
 in the [main README](../../README.md); all are also available as `/scale:<skill>`.
 
 ## Install

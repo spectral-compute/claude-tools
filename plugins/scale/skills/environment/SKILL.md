@@ -1,11 +1,11 @@
 ---
 name: environment
-description: How to find and use the right SCALE install and run commands with it - installs and the active scaleenv, kinds of builds and editions, SCALE on AMD vs NVIDIA, the scaleprof requirement (never the legacy redscale_profiler or SCALE_PROFILE), GPU checks and "device not licensed" errors, shared machines, Nix, and running long commands. Use before building, running or profiling anything with SCALE, and for setup questions - e.g. "which SCALE am I using", "how do I use scaleenv", "nvcc isn't SCALE's", "no GPU found", "SCALE on NixOS".
+description: How to find and use the right SCALE install and run commands with it - installs and the active scaleenv, kinds of builds and editions, SCALE on AMD vs NVIDIA, the scaleprof requirement (never the legacy redscale_profiler or SCALE_PROFILE), GPU checks, shared machines, Nix, and running long commands. Use before building, running or profiling anything with SCALE, and for setup questions - e.g. "which SCALE am I using", "how do I use scaleenv", "nvcc isn't SCALE's", "no GPU found", "SCALE on NixOS".
 ---
 
 # The SCALE environment
 
-**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs; its `nvcc` replaces NVIDIA's, and
+**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA and HIP for AMD and NVIDIA GPUs; its `nvcc` replaces NVIDIA's, and
 `scaleenv` points build systems at it. Check the project notes first (`scale:project-notes`): most of this only
 needs detecting once per project.
 
@@ -103,11 +103,6 @@ minimal CUDA program, fails or crashes at startup, the problem is the system, no
 ```sh
 amdgpu-arch 2>/dev/null || amd-smi static --asic 2>/dev/null | grep -E 'MARKET_NAME|TARGET_GRAPHICS_VERSION'
 ```
-
-`cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
-edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing
-matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.com for an edition
-that covers the GPU, and stop work that needs that GPU.
 
 ## Is the machine shared?
 

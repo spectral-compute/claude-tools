@@ -1,6 +1,7 @@
 # SCALE Claude Plugins
 
-Claude Code plugins for SCALE, mainly `scaleprof` profiling.
+Claude Code plugins for [SCALE](https://docs.scale-lang.com), which compiles CUDA and HIP for AMD and NVIDIA GPUs.
+Profiling with `scaleprof` is for AMD GPUs only.
 
 | Plugin | Description |
 |---|---|

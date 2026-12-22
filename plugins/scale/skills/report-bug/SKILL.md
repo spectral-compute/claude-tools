@@ -46,8 +46,6 @@ If the cause isn't known yet (a crash, hang or wrong result in a larger program)
   of the build's rpath/`LD_LIBRARY_PATH`, missing system packages, out of disk or memory. Fix them with the user,
   using SCALE's troubleshooting docs (https://docs.scale-lang.com) and the `scale:setup` and `scale:porting` skills.
 - The program's own bugs and undefined behaviour (step 1), including code that only worked by luck with NVIDIA.
-- "Device not licensed" errors (`cudaErrorDeviceNotLicensed`): the installed SCALE edition doesn't cover that GPU;
-  a licensing matter for Spectral's sales contact (hello@spectralcompute.com), not a bug report.
 - Documented differences from NVIDIA CUDA (SCALE's "Differences from NVIDIA CUDA" page), and hardware limits (a GPU
   that is simply slower or has less memory).
 - Problems already fixed in a newer SCALE release, once confirmed by trying it.

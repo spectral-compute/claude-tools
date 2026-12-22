@@ -6,7 +6,7 @@ argument-hint: "[program or symptom]"
 
 # Debugging CUDA programs on SCALE
 
-**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs. Problem: `$ARGUMENTS`.
+**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA and HIP for AMD and NVIDIA GPUs. Problem: `$ARGUMENTS`.
 
 Work from the outside in, and keep evidence for each step (command, output) so the conclusion can be checked. Check
 `scale:project-notes` first; record what you find there.
@@ -33,7 +33,6 @@ Follow `scale:environment` ("GPU"): if `scaleinfo` or a minimal CUDA program als
 |---|---|
 | Build or link error, compiler crash | `scale:porting` ("Fix what the compiler finds"); a compiler crash on valid code is SCALE's |
 | `cudaErrorSharedObjectSymbolNotFound` (302) at the first launch | `scale:porting` ("Error 302 at the first launch") |
-| "device not licensed" | `scale:environment` ("GPU"): licensing, not a bug |
 | Host crash (segfault, abort) | `gdb -batch -ex run -ex bt --args ./app ...`; check API errors first (step 2) |
 | Illegal address / launch failure in a kernel | Out-of-bounds indexing, wrong sizes, use-after-free, uninitialised pointers; on NVIDIA, `compute-sanitizer --tool memcheck` finds these quickly |
 | Hang | `gdb -p <pid> -batch -ex 'thread apply all bt 20' \| head -200`; kernels spinning on flags written by other blocks or streams (no forward-progress guarantee), `__syncthreads()` in divergent code, warp-synchronous code assuming 32 lanes |

@@ -6,7 +6,7 @@ argument-hint: "[goal, e.g. \"make the solver step faster\"]"
 
 # Improve a CUDA project with SCALE, autonomously
 
-**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs; `scaleprof` is its profiler. Goal:
+**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA and HIP for AMD and NVIDIA GPUs; `scaleprof` is its profiler. Goal:
 `$ARGUMENTS`. This skill orchestrates the other `scale:` skills (as named
 below): load each once, when a stage first needs it, keep using it from context instead of reloading, and follow
 it with the defaults below replacing its "ask the user" steps.

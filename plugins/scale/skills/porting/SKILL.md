@@ -6,7 +6,7 @@ argument-hint: "[project dir or problem]"
 
 # Porting CUDA code to SCALE
 
-**SCALE** (https://docs.scale-lang.com) builds CUDA code unmodified for AMD GPUs: its `nvcc` accepts NVIDIA's
+**SCALE** (https://docs.scale-lang.com) builds CUDA and HIP code unmodified for AMD and NVIDIA GPUs: its `nvcc` accepts NVIDIA's
 command line, and `scaleenv` points build systems at it. Porting is mostly *building, verifying and measuring*, not
 rewriting. Context: `$ARGUMENTS`.
 
@@ -98,10 +98,6 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
   NVIDIA doesn't (e.g. `nvtxNameCuda*` without `#include <nvtx3/nvToolsExtCudaRt.h>`). Make the smallest portable fix
   (in a branch or copy), tell the user, then build the reference.
 - `SCALE_EXCEPTIONS=1` makes every CUDA API error throw with a description, which exposes errors the program ignores.
-- `cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
-  edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing
-  matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.com for an edition
-  that covers the GPU, and stop work that needs that GPU.
 - Built for the native warp size (`-DSCALE_WARP_SIZE=SCALE_WARP_SIZE_NATIVE`, or SCALE's `clang`), warp-size assumptions
   are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
 - Crashes, hangs or wrong results: debug them with `scale:debug`.

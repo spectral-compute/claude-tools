@@ -1,6 +1,6 @@
 {
   "name": "scale",
-  "description": "Experimental closed-loop CUDA development and profiling with SCALE for Claude Code",
+  "description": "Experimental plugins for developing with SCALE, which compiles CUDA and HIP for AMD and NVIDIA GPUs",
   "owner": {
     "name": "Spectral Compute"
   },
@@ -13,7 +13,7 @@
     },
     {
       "name": "scale",
-      "description": "Profile, debug, port and optimize CUDA programs on AMD GPUs with SCALE: scaleprof profiling and trace analysis, porting and CMake help, measured optimization, CUDA/SCALE/HIP comparisons, and SCALE bug reports with minimal reproducers.",
+      "description": "Work with SCALE, which compiles CUDA and HIP for AMD and NVIDIA GPUs: porting, debugging and CMake help, measured optimization, CUDA/SCALE/HIP comparisons, bug reports with minimal reproducers, and scaleprof profiling and trace analysis on AMD GPUs.",
       "source": "./plugins/scale",
       "category": "development"
     },
