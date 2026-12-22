@@ -6,7 +6,7 @@ argument-hint: "<git-url> [goal]"
 
 # Try a CUDA project from its URL, autonomously
 
-**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs; `scaleprof` is its profiler.
+**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA and HIP for AMD and NVIDIA GPUs; `scaleprof` is its profiler.
 Arguments: `$ARGUMENTS`: the repository URL, then optionally the goal (e.g. "how fast is it on our MI300?", "does it
 build?", "speed up the training step"). Default goal: build, check correctness, profile, and compare with other
 toolchains.

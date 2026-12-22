@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "scale",
   "version": "0.28.1",
-  "description": "Profile, debug, port and optimize CUDA programs on AMD GPUs with SCALE: scaleprof profiling and trace analysis, porting and CMake help, measured optimization, CUDA/SCALE/HIP comparisons, and SCALE bug reports with minimal reproducers.",
+  "description": "Work with SCALE, which compiles CUDA and HIP for AMD and NVIDIA GPUs: porting, debugging and CMake help, measured optimization, CUDA/SCALE/HIP comparisons, bug reports with minimal reproducers, and scaleprof profiling and trace analysis on AMD GPUs.",
   "author": {
     "name": "Spectral Compute"
   },

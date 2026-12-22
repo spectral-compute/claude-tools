@@ -6,7 +6,7 @@ argument-hint: "[file or question]"
 
 # Tuning CUDA code for SCALE on AMD GPUs
 
-**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA for AMD GPUs with its own `nvcc`. Code tuned for
+**SCALE** (https://docs.scale-lang.com) compiles unmodified CUDA and HIP for AMD and NVIDIA GPUs with its own `nvcc`. Code tuned for
 NVIDIA usually runs well, but some assumptions don't carry over. Topic: `$ARGUMENTS`.
 
 This describes SCALE as a user sees it in public releases. When the work is on SCALE's own source, that source
