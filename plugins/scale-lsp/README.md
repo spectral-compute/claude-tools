@@ -5,18 +5,16 @@
 Runs SCALE's clangd as Claude Code's language server for CUDA (`.cu`, `.cuh`) and C/C++ files: go-to-definition,
 references, hover and diagnostics, including diagnostics inside inline PTX `asm` blocks.
 
-Based on `scale-lsp` from [spectral-compute/claude-tools](https://github.com/spectral-compute/claude-tools) (MIT).
-
 ## Install
 
-Installed with the `scale` and `scale-all` plugins, or on its own:
+Installed with the `scale-all` plugin, or on its own:
 
 ```
-/plugin marketplace add https://code.spectralcompute.com/luna/_claude-plugins.git
+/plugin marketplace add spectral-compute/claude-tools
 /plugin install scale-lsp@scale
 ```
 
-If you also have `scale-lsp` enabled from another marketplace (such as `spectral-compute`), a session-start hook tells
+If you also have `scale-lsp` enabled from another marketplace, a session-start hook tells
 Claude to suggest disabling one of the two; it prints nothing otherwise.
 
 ## Skill

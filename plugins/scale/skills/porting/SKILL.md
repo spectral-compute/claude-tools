@@ -74,7 +74,8 @@ definition) is the program's to fix; an undefined CUDA API or library function i
 SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not just errors:
 
 - **Warp-mask truncation warnings** (a `__ballot_sync`/`__activemask` result stored in a 32-bit integer) are real bugs
-  on 64-wide-warp GPUs (GFX9/CDNA). Fix with `auto`. A literal `32` used as the warp size is the same bug; use
+  on 64-wide-warp GPUs (GFX9/CDNA) when building for the native warp size. SCALE's `nvcc` emulates 32-wide warps by
+  default, where such code works. Fix with `auto`. A literal `32` used as the warp size is the same bug; use
   `warpSize`. Details in the `scale:scale-tuning` skill.
 - Implicit conversion and undefined-behaviour warnings are often genuine bugs that NVIDIA's compiler let through.
 - Fixes should keep the code building with NVIDIA's `nvcc`. If a SCALE-specific path is unavoidable, guard it with
@@ -99,9 +100,10 @@ SCALE's compiler is clang-based and stricter than NVIDIA's. Read warnings, not j
 - `SCALE_EXCEPTIONS=1` makes every CUDA API error throw with a description, which exposes errors the program ignores.
 - `cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
   edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing
-  matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.co.uk for an edition
+  matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.com for an edition
   that covers the GPU, and stop work that needs that GPU.
-- Warp-size assumptions are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
+- Built for the native warp size (`-DSCALE_WARP_SIZE=SCALE_WARP_SIZE_NATIVE`, or SCALE's `clang`), warp-size assumptions
+  are the most common cause of wrong results that appear only on 64-wide-warp GPUs.
 - Crashes, hangs or wrong results: debug them with `scale:debug`.
 - Correct with NVIDIA CUDA but wrong or crashing with SCALE: don't conclude either way yet. `scale:report-bug`
   lists how to tell a SCALE bug from undefined behaviour that NVIDIA happens to tolerate.

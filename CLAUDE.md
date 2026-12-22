@@ -19,7 +19,7 @@ From a checkout (or the repo URL):
 
 ```sh
 claude plugin marketplace add <path-or-url-of-this-repo>
-claude plugin install scale-all@scale          # or one plugin, e.g. scaleprof@scale
+claude plugin install scale-all@scale          # or one plugin, e.g. scale@scale
 ```
 
 Then the user restarts Claude Code. In other harnesses (see the README), the agent puts each plugin's `bin/`
@@ -54,7 +54,6 @@ without touching the user's config, use a throwaway config dir: `CLAUDE_CONFIG_D
   `gemini-extension.json`, and `.agents/plugins/marketplace.json` (Codex); `scripts/check` regenerates them and fails
   if they were stale. Don't edit the generated files by hand. Skills stay Claude Code-first; other harnesses may not
   substitute `${CLAUDE_SKILL_DIR}`/`$ARGUMENTS`, put plugin `bin/` on PATH, or support plugin dependencies.
-- `scale-lsp` is an adapted copy of the plugin in spectral-compute/claude-tools; keep its `.lsp.json` command pointing
-  at `bin/scale-clangd`.
+- Keep `scale-lsp`'s `.lsp.json` command pointing at `bin/scale-clangd`.
 - The README stays short and modest: experimental, written by Claude, not human-reviewed.
 - Commits: short subject, `Co-Authored-By: Claude` trailer.

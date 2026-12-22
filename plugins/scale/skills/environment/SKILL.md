@@ -27,7 +27,7 @@ So everything that lives in SCALE's runtime applies to SCALE on AMD only:
 - **`scaleprof`** records through SCALE's runtime: it profiles SCALE-on-AMD programs only. For SCALE on NVIDIA (or
   NVIDIA CUDA), use NVIDIA's tools (`nsys`, `ncu`, `compute-sanitizer`).
 - **Runtime environment variables** (`SCALE_EXCEPTIONS`, `SCALE_DETECT_LEAKS`, `SCALE_AMD_XNACK`,
-  `REDSCALE_CRASH_*`) do nothing on NVIDIA.
+  `SCALE_CRASH_*`) do nothing on NVIDIA.
 - SCALE on NVIDIA therefore still needs a real NVIDIA CUDA install: `scaleenv sm_XX` points `CUDACXX` at SCALE's
   compiler but the CUDA paths at NVIDIA's toolkit. SCALE on AMD needs nothing from NVIDIA.
 - On NVIDIA, a difference between SCALE's and NVIDIA's builds points at SCALE's compiler (code generation, headers,
@@ -106,7 +106,7 @@ amdgpu-arch 2>/dev/null || amd-smi static --asic 2>/dev/null | grep -E 'MARKET_N
 
 `cudaErrorDeviceNotLicensed` / `CUDA_ERROR_DEVICE_NOT_LICENSED` ("device not licensed") means the installed SCALE
 edition isn't licensed for that GPU (for example the free edition with some data-center GPUs). It's a licensing
-matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.co.uk for an edition
+matter, not a bug: tell the user, point them to https://scale-lang.com or hello@spectralcompute.com for an edition
 that covers the GPU, and stop work that needs that GPU.
 
 ## Is the machine shared?

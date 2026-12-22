@@ -45,7 +45,8 @@ Follow `scale:environment` ("GPU"): if `scaleinfo` or a minimal CUDA program als
    each kernel and find the first one that differs.
 2. Usual causes, most common first:
    - **Warp size**: literal `32`, 32-bit warp masks from `__ballot_sync`/`__activemask`, shuffles assuming 32 lanes;
-     wrong only on 64-wide-warp GPUs (GFX9/CDNA). See `scale:scale-tuning`.
+     wrong only on 64-wide-warp GPUs (GFX9/CDNA) in builds for the native warp size; SCALE's `nvcc` emulates 32 by
+     default. See `scale:scale-tuning`.
    - **Uninitialized memory** that happens to be zero on NVIDIA (`compute-sanitizer --tool initcheck` there).
    - **Races** (shared memory without barriers, missing stream ordering); `compute-sanitizer --tool racecheck` on
      NVIDIA.

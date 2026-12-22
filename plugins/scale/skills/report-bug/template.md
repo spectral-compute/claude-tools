@@ -47,8 +47,8 @@ above were run on the reporter's machine; the analysis may contain mistakes.*
 ````
 
 - Keep the AI disclaimer at the end of the block; don't remove or reword it to sound human-written.
-- For GPU crashes, add a note on the extra detail available with `REDSCALE_CRASH_REPORT_DETAILED=1` (trap handler
-  details: registers and some symbol names) or `REDSCALE_CRASH_DUMP=<file>` (writes the crashing kernel's machine
+- For GPU crashes, add a note on the extra detail available with `SCALE_CRASH_REPORT_DETAILED=1` (trap handler
+  details: registers and some symbol names) or `SCALE_CRASH_DUMP=<prefix>` (writes the crashing kernel's machine
   code, i.e. part of the user's compiled program). Explain what each shares; the user decides whether to include it.
 - Only verbatim outputs that were actually produced go in the block. Nothing from the user's own code, paths or data
   unless the project passed the public open-source checks above (then links only, at the published commit) or the
